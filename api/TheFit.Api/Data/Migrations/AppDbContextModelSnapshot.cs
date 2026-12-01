@@ -105,6 +105,54 @@ namespace TheFit.Api.Data.Migrations
                     b.ToTable("Coaches");
                 });
 
+            modelBuilder.Entity("TheFit.Api.Domain.MediaItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Credit")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NeedsConfirmation")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Media");
+                });
+
             modelBuilder.Entity("TheFit.Api.Domain.PriceItem", b =>
                 {
                     b.Property<int>("Id")
@@ -227,8 +275,16 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<int?>("GoogleReviewCount")
                         .HasColumnType("integer");
 
+                    b.Property<string>("HeroImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
+
+                    b.Property<string>("LogoUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
 
                     b.Property<double>("Longitude")
                         .HasColumnType("double precision");
@@ -240,6 +296,10 @@ namespace TheFit.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<string>("ShareImageUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -342,6 +402,35 @@ namespace TheFit.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Role")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.MediaItem", b =>
+                {
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Alt", b1 =>
+                        {
+                            b1.Property<int>("MediaItemId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("MediaItemId");
+
+                            b1.ToTable("Media");
+
+                            b1
+                                .ToJson("Alt")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MediaItemId");
+                        });
+
+                    b.Navigation("Alt")
                         .IsRequired();
                 });
 

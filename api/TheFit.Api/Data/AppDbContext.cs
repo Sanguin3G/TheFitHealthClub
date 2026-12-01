@@ -10,6 +10,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<PriceItem> PriceItems => Set<PriceItem>();
     public DbSet<ClassSession> ClassSessions => Set<ClassSession>();
     public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<MediaItem> Media => Set<MediaItem>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -19,6 +20,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(x => x.BrandName).HasMaxLength(120);
             e.Property(x => x.Phone).HasMaxLength(20);
             e.Property(x => x.ZaloPhone).HasMaxLength(20);
+            e.Property(x => x.LogoUrl).HasMaxLength(300);
+            e.Property(x => x.HeroImageUrl).HasMaxLength(300);
+            e.Property(x => x.ShareImageUrl).HasMaxLength(300);
             e.OwnsOne(x => x.Tagline, o => o.ToJson());
             e.OwnsOne(x => x.Address, o => o.ToJson());
             e.OwnsOne(x => x.Announcement, o => o.ToJson());
@@ -53,6 +57,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.Property(x => x.AuthorName).HasMaxLength(120);
             e.Property(x => x.Text).HasMaxLength(2000);
             e.Property(x => x.Language).HasMaxLength(5);
+        });
+
+        b.Entity<MediaItem>(e =>
+        {
+            e.Property(x => x.Url).HasMaxLength(300);
+            e.Property(x => x.Category).HasConversion<string>().HasMaxLength(32);
+            e.Property(x => x.Credit).HasMaxLength(200);
+            e.OwnsOne(x => x.Alt, o => o.ToJson());
         });
     }
 

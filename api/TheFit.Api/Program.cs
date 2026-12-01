@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using TheFit.Api.Data;
 using TheFit.Api.Features.Public;
 
@@ -36,9 +37,19 @@ builder.Services.AddRateLimiter(o =>
 
 var app = builder.Build();
 
+// Uploaded and seeded photos. Production: mount a volume and set Media__Root=/data/media.
+var mediaRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, app.Configuration["Media:Root"] ?? "media"));
+Directory.CreateDirectory(mediaRoot);
+
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(mediaRoot),
+    RequestPath = "/media",
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "public, max-age=604800",
+});
 app.UseRateLimiter();
 app.UseOutputCache();
 
@@ -51,7 +62,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     var seedPath = Path.Combine(app.Environment.ContentRootPath, app.Configuration["Seed:Path"] ?? "seed/content.json");
-    await DbSeeder.SeedAsync(db, seedPath, app.Logger);
+    await DbSeeder.SeedAsync(db, seedPath, mediaRoot, app.Logger);
 }
 
 app.Run();

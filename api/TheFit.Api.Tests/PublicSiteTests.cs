@@ -30,6 +30,19 @@ public sealed class PublicSiteTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal("The Fit Gym & Pilates", site.BrandName);
         Assert.NotEmpty(site.Prices);
         Assert.DoesNotContain(site.Coaches, c => c.Name == "Hidden coach");
+        Assert.NotEmpty(site.Gallery);
+    }
+
+    [Fact]
+    public async Task Seeded_logo_is_served_from_media()
+    {
+        var client = factory.CreateClient();
+        var site = await client.GetFromJsonAsync<SiteDto>("/api/public/site", Json.Options);
+
+        var response = await client.GetAsync(site!.LogoUrl);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
     }
 }
 

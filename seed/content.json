@@ -17,6 +17,9 @@
     "latitude": 20.9582905,
     "longitude": 107.0077779,
     "googleMapsUrl": "https://maps.google.com/?cid=17417658999600818406",
+    "logoUrl": "/media/logo.webp",
+    "heroImageUrl": "/media/gym-floor.webp",
+    "shareImageUrl": "/media/share-cover.webp",
     "openingHours": [
       { "day": "Monday", "opens": "07:00:00", "closes": "21:00:00" },
       { "day": "Tuesday", "opens": "07:00:00", "closes": "21:00:00" },
@@ -98,6 +101,38 @@
       "day": "Friday", "startTime": "19:30:00", "durationMinutes": 45, "capacity": 4,
       "name": { "vi": "Giãn cơ sâu", "en": "Deep stretch", "zh": "深度拉伸" },
       "sortOrder": 1, "needsConfirmation": true
+    }
+  ],
+  "media": [
+    {
+      "url": "/media/gym-floor.webp", "category": "Gym", "width": 1920, "height": 1440, "sortOrder": 1,
+      "alt": { "vi": "Sàn tập gym với đèn hắt vàng", "en": "Gym floor with warm cove lighting", "zh": "暖色灯带下的健身区" },
+      "credit": "Google Maps · The Fit Gym & Pilates Private", "needsConfirmation": true
+    },
+    {
+      "url": "/media/gym-machines.webp", "category": "Gym", "width": 1200, "height": 1920, "sortOrder": 2,
+      "alt": { "vi": "Máy tập tạ đĩa và gương lớn", "en": "Plate-loaded machines and mirrors", "zh": "挂片式器械与镜墙" },
+      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+    },
+    {
+      "url": "/media/gym-dark-floor.webp", "category": "Gym", "width": 1920, "height": 1440, "sortOrder": 3,
+      "alt": { "vi": "Khu tạ và máy tập", "en": "Weights and machine area", "zh": "力量训练区" },
+      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+    },
+    {
+      "url": "/media/pilates-reformers.webp", "category": "Pilates", "width": 1920, "height": 1080, "sortOrder": 1,
+      "alt": { "vi": "Phòng Pilates với máy reformer gỗ", "en": "Pilates room with wooden reformers", "zh": "配备木质核心床的普拉提室" },
+      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+    },
+    {
+      "url": "/media/pilates-mat-studio.webp", "category": "Pilates", "width": 1716, "height": 1920, "sortOrder": 2,
+      "alt": { "vi": "Phòng tập thảm và giãn cơ", "en": "Mat and stretching studio", "zh": "垫上训练与拉伸室" },
+      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+    },
+    {
+      "url": "/media/gym-lounge.webp", "category": "Space", "width": 1920, "height": 1080, "sortOrder": 1,
+      "alt": { "vi": "Khu ghế nghỉ và máy chạy bộ", "en": "Lounge and cardio area", "zh": "休息区与有氧区" },
+      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
     }
   ],
   "reviews": [

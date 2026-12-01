@@ -39,12 +39,18 @@ public static class PublicEndpoints
             .Select(x => new ReviewDto(x.Id, x.AuthorName, x.Source, x.Rating, x.Text, x.Language, x.SourceUrl, x.ReviewedOn))
             .ToListAsync(ct);
 
+        var gallery = await db.Media.AsNoTracking()
+            .Where(x => x.IsVisible).OrderBy(x => x.Category).ThenBy(x => x.SortOrder)
+            .Select(x => new MediaDto(x.Id, x.Url, x.Alt, x.Category, x.Width, x.Height))
+            .ToListAsync(ct);
+
         return Results.Ok(new SiteDto(
             site.BrandName, site.Tagline, site.Phone, site.ZaloPhone, site.Email, site.Address,
             site.Latitude, site.Longitude, site.GoogleMapsUrl, site.OpeningHours, site.Socials,
             site.AnnouncementEnabled ? site.Announcement : null,
             site.GoogleRating, site.GoogleReviewCount,
-            coaches, prices, schedule, reviews));
+            site.LogoUrl, site.HeroImageUrl, site.ShareImageUrl,
+            coaches, prices, schedule, reviews, gallery));
     }
 }
 
@@ -53,7 +59,11 @@ public sealed record SiteDto(
     LocalizedText Address, double Latitude, double Longitude, string GoogleMapsUrl,
     List<OpeningHours> OpeningHours, SocialLinks Socials, LocalizedText? Announcement,
     double? GoogleRating, int? GoogleReviewCount,
-    List<CoachDto> Coaches, List<PriceDto> Prices, List<SessionDto> Schedule, List<ReviewDto> Reviews);
+    string? LogoUrl, string? HeroImageUrl, string? ShareImageUrl,
+    List<CoachDto> Coaches, List<PriceDto> Prices, List<SessionDto> Schedule, List<ReviewDto> Reviews,
+    List<MediaDto> Gallery);
+
+public sealed record MediaDto(int Id, string Url, LocalizedText Alt, MediaCategory Category, int Width, int Height);
 
 public sealed record CoachDto(int Id, string Name, LocalizedText Role, LocalizedText Bio, string? PhotoUrl);
 

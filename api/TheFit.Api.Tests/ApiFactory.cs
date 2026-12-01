@@ -11,11 +11,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly string _connectionString =
         $"Host=localhost;Port=5433;Database=thefit_test_{Guid.NewGuid():N};Username=thefit;Password=thefit_dev_only";
 
+    private readonly string _mediaRoot = Path.Combine(Path.GetTempPath(), $"thefit_media_{Guid.NewGuid():N}");
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", _connectionString);
         builder.UseSetting("Seed:Path", Path.Combine(RepoRoot(), "seed", "content.json"));
+        builder.UseSetting("Media:Root", _mediaRoot);
     }
 
     public AppDbContext CreateDbContext() => Services.CreateScope().ServiceProvider.GetRequiredService<AppDbContext>();
@@ -25,6 +28,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     async Task IAsyncLifetime.DisposeAsync()
     {
         await using (var db = CreateDbContext()) await db.Database.EnsureDeletedAsync();
+        if (Directory.Exists(_mediaRoot)) Directory.Delete(_mediaRoot, recursive: true);
         await base.DisposeAsync();
     }
 

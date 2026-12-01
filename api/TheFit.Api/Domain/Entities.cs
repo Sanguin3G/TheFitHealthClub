@@ -30,6 +30,11 @@ public sealed class SiteSettings : ITimestamped
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public string GoogleMapsUrl { get; set; } = "";
+    /// <summary>Paths under /media, swappable by the owner.</summary>
+    public string? LogoUrl { get; set; }
+    public string? HeroImageUrl { get; set; }
+    /// <summary>Preview image when the site is shared on Zalo / Facebook.</summary>
+    public string? ShareImageUrl { get; set; }
     public List<OpeningHours> OpeningHours { get; set; } = [];
     public SocialLinks Socials { get; set; } = new();
     public bool AnnouncementEnabled { get; set; }
@@ -85,6 +90,20 @@ public sealed class ClassSession : ContentItem
     public int Capacity { get; set; } = 4;
     public int? CoachId { get; set; }
     public Coach? Coach { get; set; }
+}
+
+public enum MediaCategory { Gym, Pilates, Space, Team, Promo }
+
+/// <summary>A photo in the gallery. Files live under the media root and are served at /media.</summary>
+public sealed class MediaItem : ContentItem
+{
+    public string Url { get; set; } = "";
+    public LocalizedText Alt { get; set; } = new();
+    public MediaCategory Category { get; set; }
+    public int Width { get; set; }
+    public int Height { get; set; }
+    /// <summary>Where the photo came from, e.g. "Facebook · The Fit Gym & Pilates".</summary>
+    public string? Credit { get; set; }
 }
 
 public enum ReviewSource { Google, Facebook, Zalo, Website, InPerson }

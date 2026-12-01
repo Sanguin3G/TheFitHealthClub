@@ -36,3 +36,6 @@ npm-debug.log*
 # Local uploads / scratch
 uploads/
 *.log
+
+# Local media roots (photos are seeded from seed/media)
+api/**/media/
