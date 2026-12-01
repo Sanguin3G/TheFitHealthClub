@@ -6,6 +6,9 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   devServer: { port: 3100 }, // 3000 is taken by Dockhand
 
+  // Smooth page-to-page transitions (View Transitions API); browsers without it just switch.
+  experimental: { viewTransition: true },
+
   modules: [
     '@nuxtjs/i18n',
     '@nuxtjs/color-mode',
@@ -16,16 +19,17 @@ export default defineNuxtConfig({
     '@nuxtjs/robots',
     'nuxt-schema-org',
     '@nuxt/icon',
+    '@vueuse/nuxt',
   ],
 
   // Phosphor duotone for UI, Simple Icons for brand logos; bundled locally, no icon CDN.
   icon: {
     mode: 'svg',
-    serverBundle: { collections: ['ph', 'simple-icons', 'circle-flags'] },
+    serverBundle: { collections: ['ph', 'simple-icons', 'flag'] },
     clientBundle: { scan: true },
   },
 
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/menu.css'],
 
   runtimeConfig: {
     apiBase: 'http://localhost:5080', // NUXT_API_BASE; private network URL in production
@@ -39,6 +43,7 @@ export default defineNuxtConfig({
     strategy: 'prefix_except_default',
     baseUrl: siteUrl,
     detectBrowserLanguage: false,
+    customRoutes: 'meta', // localized paths via definePageMeta({ i18n: { paths } })
     locales: [
       { code: 'vi', language: 'vi-VN', name: 'Tiếng Việt', file: 'vi.json' },
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
