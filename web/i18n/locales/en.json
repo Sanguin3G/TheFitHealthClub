@@ -1,12 +1,73 @@
 {
-  "nav": { "prices": "Prices", "schedule": "Schedule", "coaches": "Coaches", "reviews": "Reviews", "visit": "Contact", "menu": "Menu", "close": "Close" },
-  "hero": { "cta": "Chat on Zalo for a trial", "rating": "{rating} · {count} reviews on Google" },
-  "prices": { "title": "Prices", "contact": "Contact us", "Gym": "Gym", "PersonalTraining": "1:1 training", "Pilates": "Pilates", "Stretching": "Stretching" },
-  "schedule": { "title": "Pilates schedule", "capacity": "Max {n} people", "empty": "Schedule coming soon." },
-  "coaches": { "title": "Coaches" },
-  "reviews": { "title": "What members say", "on": "on {source}" },
-  "visit": { "title": "Visit us", "hours": "Opening hours", "closed": "Closed", "googleMaps": "Open Google Maps", "appleMaps": "Open Apple Maps" },
-  "contact": { "label": "Contact", "zalo": "Zalo", "messenger": "Messenger", "call": "Call", "directions": "Directions", "tiktok": "TikTok", "facebook": "Facebook" },
-  "theme": { "system": "System", "light": "Light", "dark": "Dark" },
-  "days": { "Monday": "Monday", "Tuesday": "Tuesday", "Wednesday": "Wednesday", "Thursday": "Thursday", "Friday": "Friday", "Saturday": "Saturday", "Sunday": "Sunday" }
+  "nav": {
+    "space": "The space",
+    "prices": "Prices",
+    "schedule": "Schedule",
+    "coaches": "Coaches",
+    "reviews": "Reviews",
+    "visit": "Contact",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "hero": {
+    "cta": "Chat on Zalo for a trial",
+    "rating": "{rating} · {count} reviews on Google"
+  },
+  "prices": {
+    "title": "Prices",
+    "contact": "Contact us",
+    "Gym": "Gym",
+    "PersonalTraining": "1:1 training",
+    "Pilates": "Pilates",
+    "Stretching": "Stretching"
+  },
+  "schedule": {
+    "title": "Pilates schedule",
+    "capacity": "Max {n} people",
+    "empty": "Schedule coming soon."
+  },
+  "coaches": {
+    "title": "Coaches"
+  },
+  "reviews": {
+    "title": "What members say",
+    "on": "on {source}"
+  },
+  "visit": {
+    "title": "Visit us",
+    "hours": "Opening hours",
+    "closed": "Closed",
+    "googleMaps": "Open Google Maps",
+    "appleMaps": "Open Apple Maps"
+  },
+  "contact": {
+    "label": "Contact",
+    "zalo": "Zalo",
+    "messenger": "Messenger",
+    "call": "Call",
+    "directions": "Directions",
+    "tiktok": "TikTok",
+    "facebook": "Facebook"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "days": {
+    "Monday": "Monday",
+    "Tuesday": "Tuesday",
+    "Wednesday": "Wednesday",
+    "Thursday": "Thursday",
+    "Friday": "Friday",
+    "Saturday": "Saturday",
+    "Sunday": "Sunday"
+  },
+  "gallery": {
+    "title": "The space",
+    "Gym": "Gym floor",
+    "Pilates": "Pilates rooms",
+    "Space": "Lounge",
+    "Team": "Team"
+  }
 }

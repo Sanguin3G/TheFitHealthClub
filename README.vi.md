@@ -11,7 +11,8 @@ Chủ phòng tập tự sửa mọi nội dung (bảng giá, lịch tập, HLV, 
 |---|---|
 | `web/` | Nuxt 4 (Vue), render phía server; giao diện VI / EN / 中文, `/admin` |
 | `api/` | ASP.NET Core 10 minimal API, EF Core, PostgreSQL |
-| `seed/` | Nội dung ban đầu lấy từ nguồn công khai, nạp vào database trống |
+| `seed/` | Nội dung và ảnh ban đầu lấy từ Facebook / Google Maps của phòng tập, nạp vào database trống |
+| Ảnh | API lưu trong `Media:Root` (Railway: volume tại `/data/media`), phục vụ qua `/media/…` |
 | Hosting | Railway (Singapore) sau Cloudflare, tên miền `.vn` |
 
 API không mở ra internet: chỉ server Nuxt gọi tới, qua mạng nội bộ của Railway.

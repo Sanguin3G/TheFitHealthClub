@@ -1,14 +1,15 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const localePath = useLocalePath()
+const { data: site } = useSite()
 const colorMode = useColorMode()
 const menuOpen = ref(false)
 
 const links = computed(() => [
+  { id: 'space', label: t('nav.space') },
   { id: 'prices', label: t('nav.prices') },
   { id: 'schedule', label: t('nav.schedule') },
   { id: 'coaches', label: t('nav.coaches') },
-  { id: 'reviews', label: t('nav.reviews') },
   { id: 'visit', label: t('nav.visit') },
 ])
 
@@ -29,8 +30,9 @@ watch(menuOpen, open => {
   <header class="header cove">
     <div class="wrap header__row">
       <NuxtLink :to="localePath('/')" class="header__brand" @click="menuOpen = false">
-        <span class="header__mark" aria-hidden="true">TF</span>
-        <span>The Fit</span>
+        <img v-if="site?.logoUrl" :src="site.logoUrl" alt="" width="36" height="36" class="header__logo">
+        <span v-else class="header__mark" aria-hidden="true">TF</span>
+        <span>{{ site?.brandName ?? 'The Fit' }}</span>
       </NuxtLink>
 
       <nav class="header__nav" aria-label="Main">
@@ -64,12 +66,14 @@ watch(menuOpen, open => {
   display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
   background: var(--brand); color: var(--on-brand); border: 1px solid var(--accent); font-size: 0.65rem; letter-spacing: 0;
 }
+.header__logo { width: 2.25rem; height: 2.25rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--accent), 0 0 12px -2px var(--glow); }
 .header__nav { display: none; gap: 1.5rem; font-size: 0.9rem; }
 .header__brand { text-decoration: none; white-space: nowrap; }
 .header__tools a, .header__tools button { white-space: nowrap; }
 .header__tools button { display: inline-flex; align-items: center; gap: 0.3rem; }
 @media (max-width: 479px) {
   .header__row { gap: 0.75rem; }
+  .header__logo + span { display: none; } /* the logo already reads "The Fit" */
   .header__tools { gap: 0.5rem; }
   .header__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }

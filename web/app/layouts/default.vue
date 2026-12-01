@@ -2,6 +2,8 @@
 const { data: site } = useSite()
 const localized = useLocalized()
 const i18nHead = useLocaleHead()
+const { public: { siteUrl } } = useRuntimeConfig()
+const absolute = (path?: string | null) => (path ? new URL(path, siteUrl).href : undefined)
 
 useHead(() => ({
   htmlAttrs: { lang: i18nHead.value.htmlAttrs?.lang },
@@ -10,7 +12,22 @@ useHead(() => ({
   titleTemplate: (title?: string) => (title ? `${title} · The Fit Gym & Pilates` : 'The Fit Gym & Pilates'),
 }))
 
-useSeoMeta({ description: () => localized(site.value?.tagline) })
+// Favicon follows the owner's logo, so changing the logo in admin changes it everywhere.
+useHead(() => ({
+  link: site.value?.logoUrl
+    ? [
+        { rel: 'icon', type: 'image/webp', href: site.value.logoUrl },
+        { rel: 'apple-touch-icon', href: site.value.logoUrl },
+      ]
+    : [],
+}))
+
+useSeoMeta({
+  description: () => localized(site.value?.tagline),
+  ogSiteName: () => site.value?.brandName,
+  ogImage: () => absolute(site.value?.shareImageUrl),
+  twitterCard: 'summary_large_image',
+})
 </script>
 
 <template>

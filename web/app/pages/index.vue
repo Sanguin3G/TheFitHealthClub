@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Day, PriceCategory } from '~/types/site'
+import type { Day, MediaCategory, PriceCategory } from '~/types/site'
 
 const { t, locale } = useI18n()
 const { data: site } = await useSite()
@@ -18,6 +18,13 @@ const scheduleByDay = computed(() =>
   days
     .map(d => ({ day: d, sessions: site.value?.schedule.filter(s => s.day === d) ?? [] }))
     .filter(g => g.sessions.length))
+
+// Gym floor (dark), then Pilates (light), then shared spaces.
+const galleryOrder: MediaCategory[] = ['Gym', 'Pilates', 'Space', 'Team']
+const galleryGroups = computed(() =>
+  galleryOrder
+    .map(c => ({ category: c, items: site.value?.gallery.filter(m => m.category === c) ?? [] }))
+    .filter(g => g.items.length))
 
 const vnd = new Intl.NumberFormat('vi-VN')
 const formatPrice = (value: number | null) => (value == null ? t('prices.contact') : `${vnd.format(value)}₫`)
@@ -62,7 +69,15 @@ if (site.value) {
       <span class="wrap">{{ localized(site.announcement) }}</span>
     </p>
 
-    <section class="hero">
+    <section class="hero" :class="{ 'hero--photo': site.heroImageUrl }">
+      <img
+        v-if="site.heroImageUrl"
+        :src="site.heroImageUrl"
+        alt=""
+        class="hero__photo"
+        fetchpriority="high"
+        decoding="async"
+      >
       <div class="wrap hero__inner">
         <p class="hero__brand">{{ site.brandName }}</p>
         <h1 class="hero__title">
@@ -74,9 +89,25 @@ if (site.value) {
       </div>
     </section>
 
-    <section id="prices" class="section">
+    <section v-if="site.gallery.length" id="space" class="section">
       <div class="wrap">
         <p class="section__label">01</p>
+        <h2 class="section__title">{{ t('gallery.title') }}</h2>
+        <div v-for="group in galleryGroups" :key="group.category" class="floor" :class="`floor--${group.category.toLowerCase()}`">
+          <h3 class="group__title">{{ t(`gallery.${group.category}`) }}</h3>
+          <div class="floor__grid" :class="{ 'floor__grid--single': group.items.length === 1 }">
+            <figure v-for="(m, i) in group.items" :key="m.id" class="shot" :class="{ 'shot--lead': i === 0 }">
+              <img :src="m.url" :alt="localized(m.alt)" :width="m.width" :height="m.height" loading="lazy" decoding="async">
+              <figcaption class="muted">{{ localized(m.alt) }}</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="prices" class="section">
+      <div class="wrap">
+        <p class="section__label">02</p>
         <h2 class="section__title">{{ t('prices.title') }}</h2>
         <div class="columns">
           <div v-for="group in pricesByCategory" :key="group.category" class="board">
@@ -93,7 +124,7 @@ if (site.value) {
 
     <section id="schedule" class="section">
       <div class="wrap">
-        <p class="section__label">02</p>
+        <p class="section__label">03</p>
         <h2 class="section__title">{{ t('schedule.title') }}</h2>
         <p v-if="!scheduleByDay.length" class="muted">{{ t('schedule.empty') }}</p>
         <div class="columns">
@@ -112,7 +143,7 @@ if (site.value) {
 
     <section v-if="site.coaches.length" id="coaches" class="section">
       <div class="wrap">
-        <p class="section__label">03</p>
+        <p class="section__label">04</p>
         <h2 class="section__title">{{ t('coaches.title') }}</h2>
         <article v-for="c in site.coaches" :key="c.id" class="coach">
           <NuxtImg v-if="c.photoUrl" :src="c.photoUrl" :alt="c.name" width="320" height="400" loading="lazy" class="coach__photo" />
@@ -127,7 +158,7 @@ if (site.value) {
 
     <section v-if="site.reviews.length" id="reviews" class="section">
       <div class="wrap">
-        <p class="section__label">04</p>
+        <p class="section__label">05</p>
         <h2 class="section__title">{{ t('reviews.title') }}</h2>
         <figure v-for="r in site.reviews" :key="r.id" class="quote">
           <blockquote class="serif" :lang="r.language">“{{ r.text }}”</blockquote>
@@ -143,7 +174,7 @@ if (site.value) {
     <section id="visit" class="section">
       <div class="wrap columns">
         <div>
-          <p class="section__label">05</p>
+          <p class="section__label">06</p>
           <h2 class="section__title">{{ t('visit.title') }}</h2>
           <p class="visit__address"><Icon name="ph:map-pin-duotone" size="1.4em" /> <span>{{ localized(site.address) }}</span></p>
           <p class="visit__links">
@@ -192,8 +223,54 @@ if (site.value) {
 .visit__address { display: flex; gap: 0.5rem; align-items: flex-start; }
 .visit__links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 1rem; }
 
+/* Hero over the real gym floor: photo, darkened toward the text, cove glow on top, fading into the page. */
+.hero--photo { color: #f1ece3; min-height: min(72vh, 40rem); display: grid; align-items: end; }
+.hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 30%; z-index: -2; }
+@media (min-width: 768px) { .hero--photo { min-height: min(88vh, 46rem); } }
+.hero--photo::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(214 170 98 / 0.25), transparent 60%),
+    linear-gradient(90deg, rgb(12 15 13 / 0.88), rgb(12 15 13 / 0.45) 60%, rgb(12 15 13 / 0.2)),
+    linear-gradient(180deg, transparent 55%, var(--bg));
+}
+.hero--photo .hero__brand, .hero--photo .hero__accent, .hero--photo .hero__stars { color: #d0ab70; }
+.hero--photo .hero__rating { color: rgb(241 236 227 / 0.8); }
+.hero { isolation: isolate; }
+
+/* "Two floors, two moods": the gym band is always dark, the Pilates band always light. */
+.floor { margin-inline: calc(var(--gutter) * -1); padding: 1.5rem var(--gutter) 1.75rem; border-radius: var(--radius); }
+.floor + .floor { margin-top: 1.5rem; }
+.floor--gym {
+  --text: #ece8e0; --muted: #a39f96; --accent: #d0ab70; --line: #2c3330;
+  background: radial-gradient(100% 40% at 50% 0, rgb(214 170 98 / 0.16), transparent 70%), #121614;
+  color: var(--text);
+}
+.floor--pilates {
+  --text: #1b1f1c; --muted: #5f5c55; --accent: #8a6a3f; --line: #d4cdbf;
+  background: linear-gradient(180deg, #f6f2ea, #ece6da);
+  color: var(--text);
+}
+.floor__grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shot { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+.shot img {
+  width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 24px -14px rgb(0 0 0 / 0.6);
+}
+.shot figcaption { font-size: 0.8rem; margin-top: 0.4rem; }
+.shot--lead { grid-column: 1 / -1; }
+.shot--lead img { aspect-ratio: 16 / 10; }
+
 @media (min-width: 768px) {
   .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; }
   .coach { grid-template-columns: 20rem 1fr; gap: 2rem; }
+  .floor { margin-inline: 0; padding: 2rem; }
+  /* Lead photo on the left spanning two rows; the rest stack on the right. */
+  .floor__grid { grid-template-columns: 2fr 1fr; grid-auto-rows: 15rem; }
+  .floor__grid--single { grid-template-columns: 1fr; grid-auto-rows: 26rem; }
+  .shot img { flex: 1; min-height: 0; height: 100%; aspect-ratio: auto; }
+  .shot--lead { grid-column: 1; grid-row: span 2; }
+  .floor__grid--single .shot--lead { grid-row: span 1; }
+  .shot:nth-child(2):last-child { grid-row: span 2; }
 }
 </style>

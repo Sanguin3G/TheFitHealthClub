@@ -11,7 +11,8 @@ The owner edits all content (prices, timetable, coaches, reviews, hours) from an
 |---|---|
 | `web/` | Nuxt 4 (Vue), server-rendered; site in VI / EN / 中文, `/admin` |
 | `api/` | ASP.NET Core 10 minimal API, EF Core, PostgreSQL |
-| `seed/` | Starting content from public sources, loaded into an empty database |
+| `seed/` | Starting content and photos from his Facebook / Google Maps, loaded into an empty database |
+| Photos | Stored by the API under `Media:Root` (Railway: a volume at `/data/media`), served at `/media/…` |
 | Hosting | Railway (Singapore) behind Cloudflare, domain `.vn` |
 
 The API is never public: only the Nuxt server talks to it, over Railway's private network.

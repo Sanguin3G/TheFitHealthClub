@@ -26,6 +26,9 @@ export interface Review {
   text: string, language: string, sourceUrl: string | null, reviewedOn: string | null
 }
 
+export type MediaCategory = 'Gym' | 'Pilates' | 'Space' | 'Team' | 'Promo'
+export interface Media { id: number, url: string, alt: LocalizedText, category: MediaCategory, width: number, height: number }
+
 export interface Site {
   brandName: string
   tagline: LocalizedText
@@ -41,8 +44,12 @@ export interface Site {
   announcement: LocalizedText | null
   googleRating: number | null
   googleReviewCount: number | null
+  logoUrl: string | null
+  heroImageUrl: string | null
+  shareImageUrl: string | null
   coaches: Coach[]
   prices: Price[]
   schedule: Session[]
   reviews: Review[]
+  gallery: Media[]
 }
