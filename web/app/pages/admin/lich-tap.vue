@@ -355,7 +355,7 @@ watchEffect(() => {
           <PButton label="Thêm ngày" severity="secondary" outlined size="small" @click="openSpecial()"><template #icon><Icon name="ph:plus" /></template></PButton>
         </div>
       </div>
-      <p v-if="!upcoming(special.items.value).length" class="muted">Không có ngày đặc biệt sắp tới. Bấm "Thêm ngày lễ" để chọn nhanh các ngày nghỉ Tết, 30/4, 2/9…</p>
+      <AdminEmpty v-if="!upcoming(special.items.value).length" icon="ph:calendar-check-duotone" title="Không có ngày nghỉ sắp tới" text="Bấm &quot;Thêm ngày lễ&quot; để chọn nhanh Tết, 30/4, 2/9…" />
       <table v-else class="list">
         <tbody>
           <tr v-for="s in upcoming(special.items.value)" :key="s.id">
@@ -374,7 +374,7 @@ watchEffect(() => {
     <!-- One-off changes -->
     <section class="panel">
       <h2><Icon name="ph:arrows-clockwise-duotone" /> Thay đổi riêng từng buổi</h2>
-      <p v-if="!upcoming(exceptions.items.value).length" class="muted">Không có thay đổi sắp tới. Chuyển lịch sang "Theo ngày" rồi bấm vào một lớp để huỷ hoặc đổi buổi đó.</p>
+      <AdminEmpty v-if="!upcoming(exceptions.items.value).length" icon="ph:swap-duotone" title="Không có buổi nào bị huỷ hay đổi" text="Chuyển lịch sang &quot;Theo ngày&quot; rồi bấm vào một lớp để huỷ hoặc đổi riêng buổi đó." />
       <table v-else class="list">
         <tbody>
           <tr v-for="e in upcoming(exceptions.items.value)" :key="e.id">

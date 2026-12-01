@@ -16,15 +16,18 @@ const site = ref<Site>()
 const week = ref<ScheduleWeek>()
 const changes = ref<ChangeEntry[]>([])
 const stats = ref<AdminReportPreview>()
+const statsFailed = ref(false)
+const loaded = ref(false)
 
 onMounted(async () => {
   refresh()
   ;[site.value, week.value, changes.value, stats.value] = await Promise.all([
     $fetch<Site>('/api/public/site'),
     $fetch<ScheduleWeek>(`/api/public/schedule?from=${today}&days=7`),
-    api.get<ChangeEntry[]>('changes'),
-    api.get<AdminReportPreview>('reports/preview?period=weekly').catch(() => undefined),
+    api.get<ChangeEntry[]>('changes').catch(() => []),
+    api.get<AdminReportPreview>('reports/preview?period=weekly').catch(() => { statsFailed.value = true; return undefined }),
   ])
+  loaded.value = true
 })
 
 const hour = new Date().getHours()
@@ -45,7 +48,12 @@ const coachName = (id: number | null) => site.value?.coaches.find(c => c.id === 
 const todayClasses = computed(() => (week.value?.classes ?? []).filter(c => c.date === today))
 // No group class today: show the next few this week instead of an empty box.
 const nextClasses = computed(() => (week.value?.classes ?? []).filter(c => c.date > today && c.status !== 'Cancelled').slice(0, 3))
-const dayShort = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit' })
+// Short day label that fits a phone row: "T4 02/12", "CN 06/12".
+const dayShort = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00`)
+  const wd = d.getDay() === 0 ? 'CN' : `T${d.getDay() + 1}`
+  return `${wd} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+}
 const classLabel = (c: Occurrence) => typeOf(c.classTypeId)?.name.vi ?? 'Lớp'
 
 // ── To do: urgent things first, then the content checklist folded into one group ──
@@ -92,7 +100,7 @@ const progress = computed(() => {
   return { pct: total ? Math.round((1 - left / total) * 100) : 100, left, total }
 })
 
-// ── Shortcuts ──
+// ── Shortcuts ("Xem trang web" already sits in the sidebar) ──
 const quick = [
   { to: '/admin/anh', icon: 'ph:camera-plus-duotone', label: 'Thêm ảnh' },
   { to: '/admin/bang-gia', icon: 'ph:currency-circle-dollar-duotone', label: 'Đổi giá' },
@@ -103,6 +111,7 @@ const quick = [
 ]
 
 // ── This week on the website ──
+const hasTraffic = computed(() => !!stats.value && (stats.value.pageViews + stats.value.contactClicks + stats.value.totalEnquiries) > 0)
 const delta = computed(() => {
   const s = stats.value
   if (!s) return ''
@@ -144,15 +153,22 @@ watchEffect(() => {
       </div>
     </header>
 
-    <div class="grid">
-      <!-- Today -->
-      <section class="panel">
-        <h2><Icon name="ph:sun-horizon-duotone" /> Hôm nay</h2>
-        <p class="today__hours"><Icon name="ph:clock-duotone" /> Mở cửa <strong>{{ hours ?? '…' }}</strong></p>
+    <!-- Shortcuts: a toolbar right under the greeting -->
+    <nav class="quick" aria-label="Làm nhanh">
+      <NuxtLink v-for="q in quick" :key="q.label" :to="q.to" class="quick__item"><Icon :name="q.icon" /> {{ q.label }}</NuxtLink>
+    </nav>
 
-        <div v-if="todayClasses.length">
-          <p class="sub">Lớp nhóm hôm nay</p>
-          <ul class="classes">
+    <!-- Two columns that flow on their own, so a short panel never leaves a gap beside a tall one -->
+    <div class="cols">
+      <div class="col">
+        <!-- Today -->
+        <section class="panel o-today">
+          <div class="panel__head">
+            <h2><Icon name="ph:sun-horizon-duotone" /> Hôm nay</h2>
+            <span class="today__hours"><Icon name="ph:clock-duotone" /> {{ hours ?? '…' }}</span>
+          </div>
+
+          <ul v-if="todayClasses.length" class="classes">
             <li v-for="c in todayClasses" :key="`${c.slotId}-${c.start}`" :class="{ 'is-off': c.status === 'Cancelled' }">
               <i :style="{ background: typeOf(c.classTypeId)?.color }" />
               <strong>{{ c.start.slice(0, 5) }}</strong> {{ classLabel(c) }}
@@ -161,102 +177,114 @@ watchEffect(() => {
               <span v-else-if="c.status === 'Changed'" class="chip chip--warn">Đổi lịch</span>
             </li>
           </ul>
-        </div>
-        <div v-else-if="week">
-          <p class="sub">Hôm nay không có lớp nhóm. Lớp sắp tới:</p>
-          <ul v-if="nextClasses.length" class="classes">
-            <li v-for="c in nextClasses" :key="`${c.slotId}-${c.date}`">
-              <i :style="{ background: typeOf(c.classTypeId)?.color }" />
-              <span class="classes__day">{{ dayShort(c.date) }}</span>
-              <strong>{{ c.start.slice(0, 5) }}</strong> {{ classLabel(c) }}
-              <span class="muted">{{ coachName(c.coachId) }}</span>
+          <template v-else-if="week">
+            <template v-if="nextClasses.length">
+              <p class="sub">Hôm nay không có lớp nhóm. Lớp sắp tới:</p>
+              <ul class="classes">
+                <li v-for="c in nextClasses" :key="`${c.slotId}-${c.date}`">
+                  <i :style="{ background: typeOf(c.classTypeId)?.color }" />
+                  <span class="classes__day">{{ dayShort(c.date) }}</span>
+                  <strong>{{ c.start.slice(0, 5) }}</strong> {{ classLabel(c) }}
+                  <span class="muted">{{ coachName(c.coachId) }}</span>
+                </li>
+              </ul>
+            </template>
+            <AdminEmpty v-else icon="ph:calendar-blank-duotone" title="Không có lớp nhóm trong 7 ngày tới" text="Buổi tập 1-1 vẫn diễn ra như thường. Lớp nhóm hằng tuần thêm ở trang Lịch tập." />
+          </template>
+          <p v-else class="muted">Đang tải…</p>
+          <NuxtLink to="/admin/lich-tap" class="more">Mở lịch tập →</NuxtLink>
+        </section>
+
+        <!-- Website this week -->
+        <section class="panel o-web">
+          <div class="panel__head">
+            <h2><Icon name="ph:chart-line-up-duotone" /> Trang web 7 ngày qua</h2>
+            <NuxtLink to="/admin/bao-cao" class="more">Chi tiết →</NuxtLink>
+          </div>
+          <template v-if="stats">
+            <template v-if="hasTraffic">
+              <dl class="nums">
+                <div><dt>Lượt xem trang</dt><dd>{{ stats.pageViews }}</dd><small class="muted">{{ delta }}</small></div>
+                <div><dt>Bấm liên hệ</dt><dd>{{ stats.contactClicks }}</dd><small class="muted">Zalo, gọi, mở form…</small></div>
+                <div><dt>Khách hỏi tư vấn</dt><dd>{{ stats.totalEnquiries }}</dd><small class="muted">{{ stats.joinedEnquiries }} đã đăng ký tập</small></div>
+              </dl>
+              <p v-if="stats.topPages.length" class="muted top">Xem nhiều: {{ stats.topPages.slice(0, 3).map(p => `${p.name} (${p.count})`).join(' · ') }}</p>
+            </template>
+            <AdminEmpty v-else icon="ph:chart-line-duotone" title="Chưa có lượt xem nào trong 7 ngày qua" text="Số liệu tự đếm mỗi khi có người mở trang web: không dùng cookie, không lưu tên hay số điện thoại của khách." />
+          </template>
+          <AdminEmpty v-else-if="statsFailed" icon="ph:cloud-warning-duotone" title="Chưa tải được số liệu" text="Thử tải lại trang sau ít phút. Nếu vẫn vậy, bấm “Báo lỗi” ở thanh dưới cùng." />
+          <p v-else class="muted">Đang tải…</p>
+        </section>
+      </div>
+
+      <div class="col">
+        <!-- To do -->
+        <section class="panel o-todo">
+          <h2><Icon name="ph:list-checks-duotone" /> Việc cần làm</h2>
+          <ul v-if="tasks.length" class="tasks">
+            <li v-for="t in tasks" :key="t.text" :class="{ 'is-urgent': t.urgent }">
+              <Icon :name="t.icon" class="tasks__icon" />
+              <span>{{ t.text }}</span>
+              <NuxtLink :to="t.to" class="tasks__go">{{ t.action }} →</NuxtLink>
             </li>
           </ul>
-          <p v-else class="muted">Không có lớp nhóm nào trong 7 ngày tới.</p>
-        </div>
-        <NuxtLink to="/admin/lich-tap" class="more">Mở lịch tập →</NuxtLink>
-      </section>
+          <AdminEmpty v-else-if="summary && !toCheck.length" tone="good" icon="ph:check-circle-duotone" title="Không còn việc gì cần làm" text="Khách mới, đánh giá mới hay lỗi trang web sẽ hiện ở đây khi có." />
+          <p v-else-if="!summary" class="muted">Đang tải…</p>
 
-      <!-- To do -->
-      <section class="panel">
-        <h2><Icon name="ph:list-checks-duotone" /> Việc cần làm</h2>
-        <ul v-if="tasks.length" class="tasks">
-          <li v-for="t in tasks" :key="t.text" :class="{ 'is-urgent': t.urgent }">
-            <Icon :name="t.icon" class="tasks__icon" />
-            <span>{{ t.text }}</span>
-            <NuxtLink :to="t.to" class="tasks__go">{{ t.action }} →</NuxtLink>
-          </li>
-        </ul>
-        <p v-else-if="summary && !toCheck.length" class="done"><Icon name="ph:confetti-duotone" /> Không còn việc gì. Trang web đã sẵn sàng!</p>
-
-        <div v-if="toCheck.length" class="check">
-          <div class="check__head">
-            <span><Icon name="ph:seal-question-duotone" /> Nội dung cần kiểm tra</span>
-            <span class="muted">Đã kiểm tra {{ progress.pct }}% · còn {{ progress.left }} mục</span>
+          <div v-if="toCheck.length" class="check">
+            <div class="check__head">
+              <span><Icon name="ph:seal-question-duotone" /> Nội dung cần kiểm tra</span>
+              <span class="muted">Đã kiểm tra {{ progress.pct }}% · còn {{ progress.left }} mục</span>
+            </div>
+            <div class="bar" role="progressbar" :aria-valuenow="progress.pct" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: `${progress.pct}%` }" /></div>
+            <div class="check__chips">
+              <NuxtLink v-for="c in toCheck" :key="c.key" :to="c.to" class="check__chip">{{ c.text }}</NuxtLink>
+            </div>
+            <p class="muted check__hint">Lấy từ Facebook / Google Maps hoặc viết tạm. Bấm "Đúng rồi" khi đã kiểm tra, hoặc sửa rồi lưu.</p>
           </div>
-          <div class="bar" role="progressbar" :aria-valuenow="progress.pct" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: `${progress.pct}%` }" /></div>
-          <div class="check__chips">
-            <NuxtLink v-for="c in toCheck" :key="c.key" :to="c.to" class="check__chip">{{ c.text }}</NuxtLink>
-          </div>
-          <p class="muted check__hint">Lấy từ Facebook / Google Maps hoặc viết tạm. Bấm "Đúng rồi" khi đã kiểm tra, hoặc sửa rồi lưu.</p>
-        </div>
-      </section>
-    </div>
+        </section>
 
-    <!-- Shortcuts: one row -->
-    <nav class="quick" aria-label="Làm nhanh">
-      <NuxtLink v-for="q in quick" :key="q.label" :to="q.to" class="quick__item"><Icon :name="q.icon" /> {{ q.label }}</NuxtLink>
-      <a href="/" target="_blank" class="quick__item"><Icon name="ph:globe-duotone" /> Xem trang web</a>
-    </nav>
-
-    <div class="grid">
-      <!-- Website this week -->
-      <section class="panel">
-        <div class="panel__head">
-          <h2><Icon name="ph:chart-line-up-duotone" /> Trang web 7 ngày qua</h2>
-          <NuxtLink to="/admin/bao-cao" class="more">Chi tiết →</NuxtLink>
-        </div>
-        <dl v-if="stats" class="nums">
-          <div><dt>Lượt xem trang</dt><dd>{{ stats.pageViews }}</dd><small class="muted">{{ delta }}</small></div>
-          <div><dt>Bấm liên hệ</dt><dd>{{ stats.contactClicks }}</dd><small class="muted">Zalo, gọi, mở form…</small></div>
-          <div><dt>Khách hỏi tư vấn</dt><dd>{{ stats.totalEnquiries }}</dd><small class="muted">{{ stats.joinedEnquiries }} đã đăng ký tập</small></div>
-        </dl>
-        <p v-if="stats?.topPages.length" class="muted top">Xem nhiều: {{ stats.topPages.slice(0, 3).map(p => `${p.name} (${p.count})`).join(' · ') }}</p>
-      </section>
-
-      <!-- Recent changes -->
-      <section class="panel">
-        <h2><Icon name="ph:clock-counter-clockwise-duotone" /> Thay đổi gần đây</h2>
-        <p v-if="!changes.length" class="muted">Chưa có thay đổi nào. Mỗi lần bạn lưu, một dòng sẽ hiện ở đây.</p>
-        <ul v-else class="changes">
-          <li v-for="c in changes.slice(0, 6)" :key="c.id">
-            <span class="chip">{{ actionLabels[c.action] ?? c.action }}</span>
-            <span class="changes__what">{{ areaLabels[c.area] ?? c.area }}<template v-if="c.title">: {{ c.title }}</template></span>
-            <span class="muted changes__when">{{ ago(c.at) }}</span>
-          </li>
-        </ul>
-      </section>
+        <!-- Recent changes -->
+        <section class="panel o-changes">
+          <h2><Icon name="ph:clock-counter-clockwise-duotone" /> Thay đổi gần đây</h2>
+          <ul v-if="changes.length" class="changes">
+            <li v-for="c in changes.slice(0, 6)" :key="c.id">
+              <span class="chip">{{ actionLabels[c.action] ?? c.action }}</span>
+              <span class="changes__what">{{ areaLabels[c.area] ?? c.area }}<template v-if="c.title">: {{ c.title }}</template></span>
+              <span class="muted changes__when">{{ ago(c.at) }}</span>
+            </li>
+          </ul>
+          <AdminEmpty v-else-if="loaded" icon="ph:note-pencil-duotone" title="Chưa có thay đổi nào" text="Mỗi lần bạn lưu, một dòng sẽ hiện ở đây: sửa gì, lúc nào." />
+          <p v-else class="muted">Đang tải…</p>
+        </section>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
 .cap::first-letter { text-transform: uppercase; }
-.grid { display: grid; gap: 1.25rem; align-items: start; }
-@media (min-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cols { display: grid; gap: 1.25rem; align-items: start; }
+.col { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+@media (min-width: 1000px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* One column: what needs doing comes right after today. */
+@media (max-width: 999px) {
+  .col { display: contents; }
+  .o-today { order: 1; } .o-todo { order: 2; } .o-web { order: 3; } .o-changes { order: 4; }
+}
 
-.today__hours { display: flex; align-items: center; gap: 0.4rem; }
+.today__hours { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.35rem; }
 .classes { list-style: none; margin: 0; padding: 0; display: grid; }
 .classes li { display: flex; align-items: center; gap: 0.55rem; padding: 0.4rem 0; border-bottom: 1px dashed var(--line); font-size: 0.92rem; }
 .classes li:last-child { border-bottom: 0; }
 .classes li i { width: 0.55rem; height: 0.55rem; border-radius: 50%; flex-shrink: 0; }
 .classes li.is-off { opacity: 0.6; text-decoration: line-through; }
-.classes__day { min-width: 5.5rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.classes li .muted { margin-left: auto; font-size: 0.85rem; }
+.classes__day { min-width: 4.6rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.classes li strong { font-variant-numeric: tabular-nums; }
+.classes li .muted { margin-left: auto; font-size: 0.85rem; text-align: right; }
 .more { font-size: 0.9rem; justify-self: start; }
 
-.done { display: flex; align-items: center; gap: 0.5rem; color: #2d7a55; }
 .tasks { list-style: none; margin: 0; padding: 0; display: grid; }
 .tasks li { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.25rem; border-bottom: 1px solid var(--line); }
 .tasks li:last-child { border-bottom: 0; }
@@ -279,9 +307,9 @@ watchEffect(() => {
 .bar { height: 0.5rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand-hi), var(--accent)); transition: width 0.6s ease; }
 
-.quick { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.quick { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .quick__item {
-  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.85rem; text-decoration: none; font-size: 0.9rem;
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; text-decoration: none; font-size: 0.88rem;
   border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text);
 }
 .quick__item:hover { border-color: var(--accent); }
