@@ -254,6 +254,52 @@ public sealed class ContactRequest : ITimestamped, IHasId
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
+public enum ReportStatus { New, Fixed, Ignored }
+
+/// <summary>"Báo lỗi": something on the website or admin didn't work. Goes to the developer.</summary>
+public sealed class ProblemReport : ITimestamped, IHasId
+{
+    public int Id { get; set; }
+    public string Description { get; set; } = "";
+    /// <summary>Page the visitor was on.</summary>
+    public string? PageUrl { get; set; }
+    /// <summary>Optional phone, Zalo or email to follow up.</summary>
+    public string? Contact { get; set; }
+    /// <summary>Reference code shown on the error screen, if they came from one.</summary>
+    public string? ErrorCode { get; set; }
+    public string? UserAgent { get; set; }
+    /// <summary>"website" or "admin".</summary>
+    public string Source { get; set; } = "website";
+    public ReportStatus Status { get; set; } = ReportStatus.New;
+    public string? AdminNote { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public enum AlertLevel { Info, Warning, Critical }
+
+/// <summary>
+/// Something the owner should know about: sign-ins, blocked spam, server errors. Repeats of the same kind within an hour
+/// add to Count on one unread row instead of flooding the list.
+/// </summary>
+public sealed class AdminAlert
+{
+    public long Id { get; set; }
+    public DateTimeOffset FirstAt { get; set; }
+    public DateTimeOffset LastAt { get; set; }
+    public AlertLevel Level { get; set; }
+    /// <summary>Machine key, e.g. "login-failed", "spam-blocked", "server-error".</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>Plain Vietnamese: what happened.</summary>
+    public string Title { get; set; } = "";
+    /// <summary>Plain Vietnamese: what to do about it (may be empty when nothing is needed).</summary>
+    public string? Advice { get; set; }
+    /// <summary>For the developer: IPs, paths, error codes.</summary>
+    public string? Technical { get; set; }
+    public int Count { get; set; } = 1;
+    public bool IsRead { get; set; }
+}
+
 /// <summary>One line of "recent changes" on the admin home screen.</summary>
 public sealed class ChangeLogEntry
 {

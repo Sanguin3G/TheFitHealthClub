@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Identity;
 using TheFit.Api.Domain;
+using TheFit.Api.Features;
 
 namespace TheFit.Api.Features.Admin;
 
@@ -26,10 +27,10 @@ public static class AuthEndpoints
     public sealed record CodeRequest(string Code);
     public sealed record TwoFactorDto(bool Enabled, string? SharedKey, string? AuthenticatorUri);
 
-    private static async Task<IResult> Login(LoginRequest req, SignInManager<AppUser> signIn, UserManager<AppUser> users)
+    private static async Task<IResult> Login(LoginRequest req, SignInManager<AppUser> signIn, UserManager<AppUser> users, AlertLog alerts, HttpContext http)
     {
         var user = await users.FindByEmailAsync(req.Email.Trim());
-        if (user is null) return Failed();
+        if (user is null) return await Failed();
 
         var result = await signIn.PasswordSignInAsync(user, req.Password, req.Remember, lockoutOnFailure: true);
         if (result.RequiresTwoFactor)
@@ -43,11 +44,29 @@ public static class AuthEndpoints
         }
 
         if (result.IsLockedOut)
-            return Results.Problem(title: "locked", detail: "Too many failed attempts. Try again in 15 minutes.", statusCode: StatusCodes.Status423Locked);
-        return result.Succeeded ? Results.Ok(new LoginResult(RequiresTwoFactor: false)) : Failed();
+        {
+            await alerts.RaiseAsync("login-locked", AlertLevel.Critical,
+                "Tài khoản quản trị bị tạm khoá 15 phút vì nhập sai mật khẩu 5 lần",
+                "Nếu đó là bạn: đợi 15 phút rồi đăng nhập lại. Nếu không phải bạn: có người đang thử đoán mật khẩu. Hãy đổi mật khẩu thật mạnh và bật Xác minh 2 bước ở trang Tài khoản.",
+                $"{req.Email} · {AlertLog.Who(http)}");
+            return Results.Problem(title: "locked", detail: "Đăng nhập sai 5 lần liên tiếp nên tài khoản tạm khoá 15 phút để chống dò mật khẩu. Đợi 15 phút rồi thử lại.", statusCode: StatusCodes.Status423Locked);
+        }
+        if (!result.Succeeded) return await Failed();
+        await alerts.RaiseAsync("login-ok", AlertLevel.Info,
+            "Có người vừa đăng nhập trang quản trị",
+            "Nếu không phải bạn hoặc người bạn cho phép: đổi mật khẩu ngay và bật Xác minh 2 bước.",
+            $"{user.Email} · {AlertLog.Who(http)}");
+        return Results.Ok(new LoginResult(RequiresTwoFactor: false));
 
         // Same answer for unknown email and wrong password, so accounts can't be probed.
-        static IResult Failed() => Results.Problem(title: "invalid", detail: "Email or password is incorrect.", statusCode: StatusCodes.Status401Unauthorized);
+        async Task<IResult> Failed()
+        {
+            await alerts.RaiseAsync("login-failed", AlertLevel.Warning,
+                "Có lần đăng nhập trang quản trị bị sai mật khẩu",
+                "Nếu là bạn gõ nhầm thì không sao. Nếu thấy nhiều lần mà bạn không đăng nhập: có người đang thử đoán mật khẩu, hãy bật Xác minh 2 bước.",
+                $"{req.Email} · {AlertLog.Who(http)}");
+            return Results.Problem(title: "invalid", detail: "Email hoặc mật khẩu chưa đúng. Kiểm tra chữ hoa, chữ thường và tắt bộ gõ tiếng Việt khi nhập mật khẩu.", statusCode: StatusCodes.Status401Unauthorized);
+        }
     }
 
     private static async Task<IResult> Logout(SignInManager<AppUser> signIn)
@@ -95,7 +114,7 @@ public static class AuthEndpoints
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
         var valid = await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, req.Code.Replace(" ", ""));
-        if (!valid) return Results.ValidationProblem(new Dictionary<string, string[]> { ["code"] = ["The code is not valid."] });
+        if (!valid) return Results.ValidationProblem(new Dictionary<string, string[]> { ["code"] = ["Mã 6 số chưa đúng hoặc đã hết hạn. Mã đổi mỗi 30 giây: nhập mã đang hiện trong ứng dụng xác thực. Nếu vẫn sai, kiểm tra giờ trên điện thoại có đặt tự động không."] });
 
         await users.SetTwoFactorEnabledAsync(user, true);
         var recovery = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, 8);
@@ -107,7 +126,7 @@ public static class AuthEndpoints
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
         var valid = await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, req.Code.Replace(" ", ""));
-        if (!valid) return Results.ValidationProblem(new Dictionary<string, string[]> { ["code"] = ["The code is not valid."] });
+        if (!valid) return Results.ValidationProblem(new Dictionary<string, string[]> { ["code"] = ["Mã 6 số chưa đúng hoặc đã hết hạn. Mã đổi mỗi 30 giây: nhập mã đang hiện trong ứng dụng xác thực. Nếu vẫn sai, kiểm tra giờ trên điện thoại có đặt tự động không."] });
 
         await users.SetTwoFactorEnabledAsync(user, false);
         await users.ResetAuthenticatorKeyAsync(user);

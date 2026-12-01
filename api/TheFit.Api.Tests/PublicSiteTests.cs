@@ -45,6 +45,31 @@ public sealed class PublicSiteTests(ApiFactory factory) : IClassFixture<ApiFacto
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
     }
+
+    [Fact]
+    public async Task Website_review_waits_for_approval()
+    {
+        var client = factory.CreateClient();
+
+        var sent = await client.PostAsJsonAsync("/api/public/review",
+            new { authorName = "Minh", rating = 5, text = "Phòng tập sạch, HLV nhiệt tình.", website = "", token = "pass" });
+        var site = await client.GetFromJsonAsync<SiteDto>("/api/public/site", Json.Options);
+
+        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+        Assert.DoesNotContain(site!.Reviews, r => r.AuthorName == "Minh");
+        await using var db = factory.CreateDbContext();
+        Assert.Contains(db.Reviews, r => r.AuthorName == "Minh" && r.Source == ReviewSource.Website && !r.IsVisible);
+    }
+
+    [Fact]
+    public async Task Errors_carry_a_reference_code()
+    {
+        var response = await factory.CreateClient().PostAsJsonAsync("/api/public/report", new { description = "short", token = "pass" });
+        var problem = await response.Content.ReadFromJsonAsync<System.Text.Json.Nodes.JsonObject>();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Matches("^[0-9a-f]{8}$", problem!["code"]!.GetValue<string>());
+    }
 }
 
 public sealed class LocalizedTextTests

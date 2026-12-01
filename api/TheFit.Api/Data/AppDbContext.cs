@@ -20,6 +20,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<FaqItem> Faqs => Set<FaqItem>();
     public DbSet<ContactRequest> ContactRequests => Set<ContactRequest>();
     public DbSet<ChangeLogEntry> ChangeLog => Set<ChangeLogEntry>();
+    public DbSet<ProblemReport> ProblemReports => Set<ProblemReport>();
+    public DbSet<AdminAlert> Alerts => Set<AdminAlert>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -99,6 +101,29 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.AdminNote).HasMaxLength(2000);
             e.HasIndex(x => new { x.Status, x.CreatedAt });
+        });
+
+        b.Entity<ProblemReport>(e =>
+        {
+            e.Property(x => x.Description).HasMaxLength(2000);
+            e.Property(x => x.PageUrl).HasMaxLength(500);
+            e.Property(x => x.Contact).HasMaxLength(120);
+            e.Property(x => x.ErrorCode).HasMaxLength(40);
+            e.Property(x => x.UserAgent).HasMaxLength(300);
+            e.Property(x => x.Source).HasMaxLength(10);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.AdminNote).HasMaxLength(2000);
+            e.HasIndex(x => new { x.Status, x.CreatedAt });
+        });
+
+        b.Entity<AdminAlert>(e =>
+        {
+            e.Property(x => x.Level).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Kind).HasMaxLength(40);
+            e.Property(x => x.Title).HasMaxLength(300);
+            e.Property(x => x.Advice).HasMaxLength(600);
+            e.Property(x => x.Technical).HasMaxLength(2000);
+            e.HasIndex(x => new { x.IsRead, x.LastAt });
         });
 
         b.Entity<ChangeLogEntry>(e =>

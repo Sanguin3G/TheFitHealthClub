@@ -32,6 +32,7 @@ public static partial class ContentEndpoints
 
         admin.MapGet("/changes", async (AppDbContext db) => await db.ChangeLog.AsNoTracking().OrderByDescending(x => x.At).Take(15).ToListAsync());
         admin.MapRequestEndpoints();
+        admin.MapAlertEndpoints();
     }
 
     // ───────────────────────────── Generic list endpoints ─────────────────────────────
@@ -147,7 +148,7 @@ public static partial class ContentEndpoints
     }
 
     private static Dictionary<string, string[]>? ValidateClassType(ClassType c) =>
-        Require(c.Name.Vi, "name") ?? (HexColor().IsMatch(c.Color) ? null : Error("color", "Use a colour like #a8743a."));
+        Require(c.Name.Vi, "name") ?? (HexColor().IsMatch(c.Color) ? null : Error("color", "Màu chưa đúng dạng. Hãy chọn lại màu trong bảng màu."));
 
     [System.Text.RegularExpressions.GeneratedRegex("^#[0-9a-fA-F]{6}$")]
     private static partial System.Text.RegularExpressions.Regex HexColor();
@@ -189,7 +190,7 @@ public static partial class ContentEndpoints
 
     private static async Task<IResult> UpdateSettings(SiteSettings f, AppDbContext db)
     {
-        var contactError = f.Contacts.Any(c => c.Kind == ContactKind.Phone && !string.IsNullOrWhiteSpace(c.Value)) ? null : Error("contacts", "Add at least one phone number.");
+        var contactError = f.Contacts.Any(c => c.Kind == ContactKind.Phone && !string.IsNullOrWhiteSpace(c.Value)) ? null : Error("contacts", "Cần ít nhất một số điện thoại trong phần Liên hệ (nút Gọi trên trang dùng số này).");
         if ((Require(f.BrandName, "brandName") ?? contactError) is { } errors) return Results.ValidationProblem(errors);
         var t = await db.SiteSettings.OrderBy(x => x.Id).FirstAsync();
 
@@ -216,7 +217,7 @@ public static partial class ContentEndpoints
     private static IResult Upload(IFormFile file, IConfiguration config, IWebHostEnvironment env)
     {
         if (file.Length is 0 or > ImageProcessor.MaxBytes)
-            return Results.ValidationProblem(Error("file", "Choose an image up to 15 MB."));
+            return Results.ValidationProblem(Error("file", "Ảnh lớn hơn 15 MB. Hãy chọn ảnh nhỏ hơn, hoặc gửi ảnh qua Zalo cho mình rồi tải ảnh đã nén về."));
 
         var mediaRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, config["Media:Root"] ?? "media"));
         try
@@ -226,7 +227,7 @@ public static partial class ContentEndpoints
         }
         catch (InvalidDataException)
         {
-            return Results.ValidationProblem(Error("file", "This file is not a supported image (JPG, PNG or WebP)."));
+            return Results.ValidationProblem(Error("file", "File này không phải ảnh JPG, PNG hay WebP. Ảnh HEIC của iPhone: mở ảnh, chọn Chia sẻ → Lưu dạng JPG rồi tải lên lại."));
         }
     }
 
@@ -250,6 +251,10 @@ public static partial class ContentEndpoints
                 faqs = await db.Faqs.CountAsync(x => x.NeedsConfirmation),
             },
             newRequests = await db.ContactRequests.CountAsync(x => x.Status == RequestStatus.New),
+            newReports = await db.ProblemReports.CountAsync(x => x.Status == ReportStatus.New),
+            pendingReviews = await db.Reviews.CountAsync(x => x.Source == ReviewSource.Website && !x.IsVisible && x.NeedsConfirmation),
+            unreadAlerts = await db.Alerts.CountAsync(x => !x.IsRead),
+            urgentAlerts = await db.Alerts.CountAsync(x => !x.IsRead && x.Level == AlertLevel.Critical),
             totals = new
             {
                 coaches = await db.Coaches.CountAsync(),
@@ -264,8 +269,8 @@ public static partial class ContentEndpoints
     }
 
     internal static Dictionary<string, string[]>? Require(string? value, string field) =>
-        string.IsNullOrWhiteSpace(value) ? Error(field, "This field is required.") : null;
+        string.IsNullOrWhiteSpace(value) ? Error(field, "Ô này chưa được điền.") : null;
 
-    internal static Dictionary<string, string[]> Error(string field, string message = "This value is not valid.") =>
+    internal static Dictionary<string, string[]> Error(string field, string message = "Giá trị này chưa hợp lệ.") =>
         new() { [field] = [message] };
 }

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using TheFit.Api.Data;
 using TheFit.Api.Domain;
+using TheFit.Api.Features;
 using TheFit.Api.Features.Admin;
 using TheFit.Api.Features.Public;
 
@@ -17,8 +18,9 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpClient<ITurnstile, CloudflareTurnstile>(c => c.Timeout = TimeSpan.FromSeconds(10));
-builder.Services.AddSingleton<ContactMailer>();
-builder.Services.AddProblemDetails();
+builder.Services.AddSingleton<Mailer>();
+builder.Services.AddSingleton<AlertLog>();
+builder.Services.AddErrorCodes();
 builder.Services.AddOutputCache(o => o.AddBasePolicy(p => p.Expire(TimeSpan.FromSeconds(60))));
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -36,7 +38,8 @@ builder.Services
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddSignInManager()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddErrorDescriber<VietnameseIdentityErrors>();
 
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
 builder.Services.ConfigureApplicationCookie(o =>
@@ -66,6 +69,15 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.OnRejected = (ctx, _) =>
+    {
+        var http = ctx.HttpContext;
+        http.RequestServices.GetRequiredService<AlertLog>().Raise("rate-limited", AlertLevel.Warning,
+            "Một máy gửi quá nhiều yêu cầu trong thời gian ngắn và đã bị chặn tạm",
+            "Thường là bot hoặc ai đó bấm liên tục; trang tự chặn rồi tự mở lại sau vài phút. Nếu thấy lặp lại nhiều ngày, báo cho người phát triển.",
+            $"{http.Request.Method} {http.Request.Path} · {AlertLog.Who(http)}");
+        return ValueTask.CompletedTask;
+    };
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
         RateLimitPartition.GetFixedWindowLimiter(
             ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -74,10 +86,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
-    // Contact form: 3 messages per 10 minutes per IP is plenty for a real visitor.
+    // Visitor forms (contact, problem report, review) share one budget: 5 per 10 minutes per IP is plenty for a person.
     o.AddPolicy("contact", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 3, Window = TimeSpan.FromMinutes(10) }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
 });
 
 var app = builder.Build();

@@ -16,6 +16,8 @@ public static class PublicEndpoints
         group.MapGet("/site", GetSite);
         group.MapGet("/schedule", GetSchedule);
         app.MapContactEndpoint();
+        app.MapReportEndpoint();
+        app.MapReviewEndpoint();
     }
 
     private static async Task<IResult> GetSite(AppDbContext db, TimeProvider clock, CancellationToken ct)
