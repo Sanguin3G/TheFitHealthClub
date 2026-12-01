@@ -71,3 +71,16 @@ cd web && npm run typecheck
 
 `main` = bản đang chạy thật · `develop` = staging · làm việc trên `feat/…`, `fix/…`, `chore/…` tách từ `develop`.
 Chi tiết: [CONTRIBUTING.vi.md](CONTRIBUTING.vi.md).
+
+### Railway
+
+Dự án `the-fit`, môi trường `production`, đặt tại Singapore, tự triển khai `main` mỗi lần merge:
+
+| Service | Nguồn | Ghi chú |
+| --- | --- | --- |
+| `web` | `web/Dockerfile` (thư mục `/web`) | có tên miền công khai, cổng 3000 |
+| `api` | `api/Dockerfile` | chỉ mạng nội bộ; volume `/data` chứa ảnh; kiểm tra `/health` |
+| `Postgres` | template của Railway | chỉ mạng nội bộ |
+
+`web`: `NUXT_API_BASE=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_SITE_ENV` (`staging` để Google không lập chỉ mục khi còn dùng địa chỉ `*.up.railway.app`; đổi sang `production` khi có tên miền thật).
+`api`: `ConnectionStrings__Default` (ghép từ biến của Postgres), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Mật khẩu và khoá chỉ nằm trong biến của Railway, không bao giờ nằm trong repo.
