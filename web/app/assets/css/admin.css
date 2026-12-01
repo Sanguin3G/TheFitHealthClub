@@ -17,7 +17,11 @@
 .list { width: 100%; border-collapse: collapse; }
 .list td, .list th { padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
 .list tr:last-child td { border-bottom: 0; }
-.list td:first-child { display: flex; align-items: center; gap: 0.5rem; }
+/* The first cell stays a real table cell (a flex cell breaks the row lines); its contents line up inline instead. */
+.list td:first-child > :is(img, .thumb, .iconify, .swatch) { vertical-align: middle; margin-right: 0.5rem; }
+.list td:first-child > span:not(.chip) { display: inline-block; vertical-align: middle; max-width: calc(100% - 5rem); }
+.list td:first-child .chip { margin-left: 0.35rem; vertical-align: middle; }
+.list td:first-child strong + span:not(.chip) { margin-left: 0.4rem; }
 .list .num { text-align: right; white-space: nowrap; }
 .list a { display: inline-flex; align-items: center; gap: 0.3rem; }
 

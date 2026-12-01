@@ -11,6 +11,10 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
+    "@fullcalendar/core": "6.1.20",
+    "@fullcalendar/interaction": "6.1.20",
+    "@fullcalendar/timegrid": "6.1.20",
+    "@fullcalendar/vue3": "6.1.20",
     "@nuxt/fonts": "^1.2.2",
     "@nuxt/icon": "^2.6.4",
     "@nuxt/image": "^2.2.1",
