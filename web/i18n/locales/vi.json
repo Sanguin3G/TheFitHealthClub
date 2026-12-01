@@ -67,7 +67,9 @@
     "title": "Không gian",
     "Gym": "Khu gym",
     "Pilates": "Phòng Pilates",
-    "Space": "Khu nghỉ",
-    "Team": "Đội ngũ"
+    "Space": "Lễ tân & khu nghỉ",
+    "Team": "Đội ngũ",
+    "all": "Xem tất cả {n} ảnh",
+    "less": "Thu gọn"
   }
 }

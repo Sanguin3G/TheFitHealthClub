@@ -67,7 +67,9 @@
     "title": "The space",
     "Gym": "Gym floor",
     "Pilates": "Pilates rooms",
-    "Space": "Lounge",
-    "Team": "Team"
+    "Space": "Reception & lounge",
+    "Team": "Team",
+    "all": "See all {n} photos",
+    "less": "Show less"
   }
 }
