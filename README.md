@@ -32,7 +32,8 @@ dotnet run --project api/TheFit.Api
 cd web && npm install && npm run dev
 ```
 
-The first API start creates the database and loads `seed/content.json`.
+WSL stops Debian (and the containers) when nothing is attached: keep a terminal open with `wsl -d Debian`.
+The first API start creates the database and loads `seed/content.json`; to reload the seed, drop the database (`dotnet ef database drop -f` in `api/TheFit.Api`) and restart the API.
 Run the production images instead: `docker compose --profile full up -d --build` → http://localhost:3101.
 
 ## Tests

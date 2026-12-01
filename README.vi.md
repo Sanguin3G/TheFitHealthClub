@@ -32,7 +32,8 @@ dotnet run --project api/TheFit.Api
 cd web && npm install && npm run dev
 ```
 
-Lần chạy API đầu tiên sẽ tạo database và nạp `seed/content.json`.
+WSL sẽ tắt Debian (và các container) khi không còn gì kết nối: giữ một terminal mở với `wsl -d Debian`.
+Lần chạy API đầu tiên sẽ tạo database và nạp `seed/content.json`; muốn nạp lại seed thì xoá database (`dotnet ef database drop -f` trong `api/TheFit.Api`) rồi chạy lại API.
 Chạy bản production thay thế: `docker compose --profile full up -d --build` → http://localhost:3101.
 
 ## Kiểm thử
