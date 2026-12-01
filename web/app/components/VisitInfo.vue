@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { Site } from '~/types/site'
 
-const props = defineProps<{ site: Site }>()
+// `stacked`: details above hours (contact page, beside the map); otherwise side by side.
+const props = defineProps<{ site: Site, stacked?: boolean }>()
+const today = dayOf(vnToday())
 const { t } = useI18n()
 const localized = useLocalized()
 const fmt = useFormat()
@@ -9,7 +11,7 @@ const links = useContactLinks(toRef(props, 'site'))
 </script>
 
 <template>
-  <div v-if="links" class="columns">
+  <div v-if="links" :class="stacked ? 'stack' : 'columns'">
     <div class="visit">
       <p class="visit__row"><Icon name="ph:map-pin-duotone" size="1.3em" /><span>{{ localized(site.address) }}</span></p>
       <p class="visit__row"><Icon name="ph:phone-duotone" size="1.3em" /><a :href="links.call">{{ site.phone }}</a></p>
@@ -26,7 +28,7 @@ const links = useContactLinks(toRef(props, 'site'))
     </div>
     <div class="board">
       <h3 class="group__title"><Icon name="ph:clock-duotone" /> {{ t('visit.hours') }}</h3>
-      <div v-for="h in site.openingHours" :key="h.day" class="leader">
+      <div v-for="h in site.openingHours" :key="h.day" class="leader" :class="{ 'is-today': h.day === today }">
         <span>{{ fmt.day(h.day) }}</span>
         <span class="leader__fill" aria-hidden="true" />
         <span :class="{ muted: !h.opens }">{{ h.opens ? `${fmt.hhmm(h.opens)}–${fmt.hhmm(h.closes)}` : t('visit.closed') }}</span>
@@ -49,4 +51,7 @@ const links = useContactLinks(toRef(props, 'site'))
 .visit__links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; }
 .visit__links a { display: inline-flex; align-items: center; gap: 0.35rem; }
 .special__title { margin-top: 1.25rem; }
+.stack { display: grid; gap: 1.75rem; align-content: start; }
+.is-today { font-weight: 600; }
+.is-today > :first-child::after { content: ' •'; color: var(--accent); }
 </style>
