@@ -8,7 +8,7 @@ const open = useLocalStorage<Record<string, boolean>>('thefit-admin-inspector-se
 const toggle = (k: string) => { open.value = { ...open.value, [k]: !open.value[k] } }
 
 // Reload the preview after every successful save so the owner sees the change.
-const previewKey = computed(() => `${inspector.value.previewPath}-${api.savedAt.value}`)
+const previewKey = computed(() => `${inspector.value.previewPath}-${api.saveCount.value}`)
 const pct = (v: number, t: number) => (t ? Math.round((v / t) * 100) : 0)
 </script>
 

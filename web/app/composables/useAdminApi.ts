@@ -20,6 +20,7 @@ function problemText(e: unknown): string {
 export function useAdminApi() {
   const toast = useToast()
   const savedAt = useState<string | null>('admin-saved-at', () => null)
+  const saveCount = useState('admin-save-count', () => 0)
 
   async function call<T>(method: Method, path: string, body?: unknown, quiet = false): Promise<T> {
     try {
@@ -28,7 +29,10 @@ export function useAdminApi() {
         body: body as Record<string, unknown> | FormData | undefined,
         headers: { 'X-Requested-With': 'thefit-admin' },
       })
-      if (method !== 'GET') savedAt.value = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+      if (method !== 'GET') {
+        savedAt.value = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+        saveCount.value++
+      }
       return result
     }
     catch (e) {
@@ -54,5 +58,6 @@ export function useAdminApi() {
     },
     problemText,
     savedAt,
+    saveCount,
   }
 }

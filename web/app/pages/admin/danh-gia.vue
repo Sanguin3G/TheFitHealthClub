@@ -7,6 +7,37 @@ definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 const crud = useCrud<AdminReview>('reviews')
 onMounted(crud.load)
 
+const inspector = useInspector()
+const selectedId = ref<number | null>(null)
+watchEffect(() => {
+  const items = crud.items.value
+  const sel = items.find(r => r.id === selectedId.value)
+  inspector.value = {
+    previewPath: '/danh-gia',
+    previewLabel: 'trang Đánh giá',
+    stats: [
+      { label: 'Đang hiện', value: items.filter(r => r.isVisible).length, total: items.length },
+      { label: 'Có link bài gốc', value: items.filter(r => r.sourceUrl).length, total: items.length },
+      { label: 'Đã xác nhận', value: items.filter(r => !r.needsConfirmation).length, total: items.length },
+    ],
+    selected: sel
+      ? {
+          title: sel.authorName, subtitle: `${'★'.repeat(sel.rating)} · ${src(sel.source).label}`,
+          fields: [
+            { label: 'Ngày', value: sel.reviewedOn?.split('-').reverse().join('/') ?? '' },
+            { label: 'Ngôn ngữ', value: languages.find(l => l.value === sel.language)?.label ?? sel.language },
+            { label: 'Link gốc', value: sel.sourceUrl ? 'Có' : 'Chưa có' },
+          ],
+          isVisible: sel.isVisible, needsConfirmation: sel.needsConfirmation,
+          onToggleVisible: () => crud.save({ ...sel, isVisible: !sel.isVisible }),
+          onToggleConfirm: () => crud.save({ ...sel, needsConfirmation: !sel.needsConfirmation }),
+          onEdit: () => open(sel),
+        }
+      : null,
+    tips: ['Chép nguyên văn lời khách và dán link bài gốc để khách khác tự kiểm chứng.', 'Điểm và số lượt đánh giá Google nhập ở Thông tin chung, kèm ngày cập nhật.', 'Đánh giá của chủ / nhân viên luôn bị ẩn.'],
+  }
+})
+
 const sources: { value: ReviewSource, label: string, icon: string }[] = [
   { value: 'Google', label: 'Google', icon: 'simple-icons:google' },
   { value: 'Facebook', label: 'Facebook', icon: 'simple-icons:facebook' },
@@ -49,7 +80,7 @@ async function save() {
       <p v-if="!crud.items.value.length && !crud.loading.value" class="muted">Chưa có đánh giá.</p>
       <table class="list">
         <tbody>
-          <tr v-for="(r, i) in crud.items.value" :key="r.id">
+          <tr v-for="(r, i) in crud.items.value" :key="r.id" class="is-selectable" :class="{ 'is-selected': selectedId === r.id }" @click="selectedId = r.id">
             <td>
               <Icon :name="src(r.source).icon" />
               <span>

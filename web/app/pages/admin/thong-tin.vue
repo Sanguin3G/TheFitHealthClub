@@ -26,6 +26,30 @@ onMounted(async () => {
   s.value = data
 })
 
+const inspector = useInspector()
+watchEffect(() => {
+  const v = s.value
+  const one = (ok: boolean) => (ok ? 1 : 0)
+  inspector.value = {
+    previewPath: '/lien-he',
+    previewLabel: 'trang Liên hệ',
+    stats: v
+      ? [
+          { label: 'Kênh liên hệ có nhãn', value: v.contacts.filter(c => c.label?.vi?.trim()).length, total: v.contacts.length },
+          { label: 'Hình ảnh chính', value: one(!!v.logoUrl) + one(!!v.heroImageUrl) + one(!!v.shareImageUrl), total: 3 },
+          { label: 'Ngày có giờ mở cửa', value: v.openingHours.filter(h => h.opens).length, total: 7 },
+          ...translationStats([v.tagline, v.address]),
+        ]
+      : [],
+    selected: null,
+    tips: [
+      'Nhãn liên hệ (vd. "HLV Cương") giúp khách biết đang gọi cho ai.',
+      'Thông báo đầu trang tự ẩn sau ngày kết thúc, không cần nhớ tắt.',
+      'Lưu xong, khung xem trước bên trên tự tải lại.',
+    ],
+  }
+})
+
 async function save() {
   if (!s.value) return
   saving.value = true

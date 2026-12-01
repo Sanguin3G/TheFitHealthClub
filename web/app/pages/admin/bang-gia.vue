@@ -58,6 +58,40 @@ async function savePlan() {
   await plans.save(body)
   plan.value = null
 }
+// Inspector: how complete the price list is, and the clicked plan.
+const inspector = useInspector()
+const selectedPlanId = ref<number | null>(null)
+watchEffect(() => {
+  const all = plans.items.value
+  const sel = all.find(p => p.id === selectedPlanId.value)
+  const svc = sel && services.items.value.find(s => s.id === sel.serviceId)
+  inspector.value = {
+    previewPath: '/bang-gia',
+    previewLabel: 'trang Bảng giá',
+    stats: [
+      { label: 'Gói đã có giá', value: all.filter(p => p.priceVnd != null).length, total: all.length },
+      { label: 'Gói đã xác nhận', value: all.filter(p => !p.needsConfirmation).length, total: all.length },
+      ...translationStats([...services.items.value.flatMap(s => [s.name, s.description]), ...all.map(p => p.name)]),
+    ],
+    selected: sel
+      ? {
+          title: sel.name.vi, subtitle: svc?.name.vi,
+          fields: [
+            { label: 'Giá', value: money(sel.priceVnd) },
+            { label: 'Khuyến mãi', value: promoActive(sel) ? `${money(sel.promoPriceVnd)}${sel.promoUntil ? ` đến ${sel.promoUntil.split('-').reverse().join('/')}` : ''}` : '' },
+            { label: 'Số buổi', value: sel.sessions ? String(sel.sessions) : 'Không giới hạn' },
+            { label: 'Thời hạn', value: sel.validityDays ? `${sel.validityDays} ngày` : '' },
+          ],
+          isVisible: sel.isVisible, needsConfirmation: sel.needsConfirmation,
+          onToggleVisible: () => plans.save({ ...sel, isVisible: !sel.isVisible }),
+          onToggleConfirm: () => plans.save({ ...sel, needsConfirmation: !sel.needsConfirmation }),
+          onEdit: () => svc && openPlan(svc, sel),
+        }
+      : null,
+    tips: ['Để trống giá thì trang hiện "Liên hệ" thay vì con số.', 'Giá khuyến mãi tự hết hạn, giá gốc hiện gạch ngang bên cạnh.', 'Chỉ nên đánh dấu "Phổ biến" một gói mỗi dịch vụ.'],
+  }
+})
+
 const perSession = computed(() => {
   const p = plan.value
   const price = p?.promoPriceVnd ?? p?.priceVnd
@@ -98,7 +132,7 @@ const perSession = computed(() => {
           <tr><th>Gói</th><th>Số buổi</th><th>Thời hạn</th><th class="num">Giá</th><th /></tr>
         </thead>
         <tbody>
-          <tr v-for="(p, k) in plansOf(s)" :key="p.id">
+          <tr v-for="(p, k) in plansOf(s)" :key="p.id" class="is-selectable" :class="{ 'is-selected': selectedPlanId === p.id }" @click="selectedPlanId = p.id">
             <td>
               {{ p.name.vi }}
               <span v-if="p.isHighlighted" class="chip"><Icon name="ph:star-duotone" /> Phổ biến</span>

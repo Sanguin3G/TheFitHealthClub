@@ -7,6 +7,38 @@ definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 const crud = useCrud<AdminCoach>('coaches')
 onMounted(crud.load)
 
+const inspector = useInspector()
+const selectedId = ref<number | null>(null)
+watchEffect(() => {
+  const items = crud.items.value
+  const sel = items.find(c => c.id === selectedId.value)
+  inspector.value = {
+    previewPath: '/huan-luyen-vien',
+    previewLabel: 'trang Huấn luyện viên',
+    stats: [
+      { label: 'Đã xác nhận', value: items.filter(c => !c.needsConfirmation).length, total: items.length },
+      { label: 'Có ảnh chân dung', value: items.filter(c => c.photoUrl).length, total: items.length },
+      { label: 'Có giới thiệu', value: items.filter(c => c.bio.vi.trim() && !c.bio.vi.includes('đang được cập nhật')).length, total: items.length },
+      ...translationStats(items.flatMap(c => [c.role, c.bio])),
+    ],
+    selected: sel
+      ? {
+          title: sel.name, subtitle: sel.role.vi, image: sel.photoUrl,
+          fields: [
+            { label: 'Kinh nghiệm', value: sel.yearsExperience ? `${sel.yearsExperience} năm` : '' },
+            { label: 'Chuyên môn', value: sel.specialties.map(s => s.vi).join(', ') },
+            { label: 'Chứng chỉ', value: String(sel.certifications.length) },
+          ],
+          isVisible: sel.isVisible, needsConfirmation: sel.needsConfirmation,
+          onToggleVisible: () => crud.save({ ...sel, isVisible: !sel.isVisible }),
+          onToggleConfirm: () => crud.save({ ...sel, needsConfirmation: !sel.needsConfirmation }),
+          onEdit: () => open(sel),
+        }
+      : null,
+    tips: ['Ảnh chân dung dọc, nền gọn gàng trông chuyên nghiệp nhất.', 'Lớp mà HLV dạy được lấy tự động từ Lịch tập.', 'Vài dòng giới thiệu thật về kinh nghiệm giúp khách tin tưởng hơn.'],
+  }
+})
+
 const languages = [
   { value: 'vi', label: 'Tiếng Việt' },
   { value: 'en', label: 'English' },
@@ -44,7 +76,7 @@ async function save() {
       <p v-if="!crud.items.value.length && !crud.loading.value" class="muted">Chưa có huấn luyện viên.</p>
       <table class="list">
         <tbody>
-          <tr v-for="(c, i) in crud.items.value" :key="c.id">
+          <tr v-for="(c, i) in crud.items.value" :key="c.id" class="is-selectable" :class="{ 'is-selected': selectedId === c.id }" @click="selectedId = c.id">
             <td>
               <img v-if="c.photoUrl" :src="c.photoUrl" alt="" class="thumb">
               <span v-else class="thumb thumb--empty"><Icon name="ph:user-duotone" /></span>

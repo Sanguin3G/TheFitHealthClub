@@ -38,6 +38,19 @@ async function loadTwoFactor() {
 }
 onMounted(loadTwoFactor)
 
+const inspector = useInspector()
+watchEffect(() => {
+  inspector.value = {
+    stats: [{ label: 'Xác minh 2 bước', value: tf.value?.enabled ? 1 : 0, total: 1 }],
+    selected: null,
+    tips: [
+      'Mật khẩu nên dài (từ 12 ký tự), không dùng lại ở nơi khác.',
+      'Sai mật khẩu 5 lần liên tiếp sẽ khoá đăng nhập 15 phút.',
+      'Cất mã khôi phục ở nơi an toàn; mỗi mã chỉ dùng được một lần.',
+    ],
+  }
+})
+
 async function enable() {
   const result = await api.post<{ recoveryCodes: string[] }>('auth/2fa/enable', { code: code.value })
   recovery.value = result.recoveryCodes
