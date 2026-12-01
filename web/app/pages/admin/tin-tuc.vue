@@ -148,7 +148,7 @@ async function save() {
     </div>
 
     <section class="panel">
-      <p v-if="!shown.length && !crud.loading.value" class="muted">Chưa có bài đăng nào trong mục này.</p>
+      <AdminEmpty v-if="!shown.length && !crud.loading.value" icon="ph:share-network-duotone" title="Chưa có bài đăng nào trong mục này" text="Dán link bài Facebook, TikTok, Instagram hoặc YouTube để thêm." />
       <table v-else class="list">
         <tbody>
           <tr v-for="(p, i) in shown" :key="p.id" class="is-selectable" :class="{ 'is-selected': selectedId === p.id }" @click="selectedId = p.id">

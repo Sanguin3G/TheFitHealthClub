@@ -224,7 +224,13 @@ watchEffect(() => {
       <h2><Icon name="ph:envelope-simple-duotone" /> Báo cáo tự động qua email</h2>
 
       <PMessage v-if="preview && !preview.mailConfigured" severity="warn" :closable="false">
-        Máy chủ chưa cài thông số gửi email (<code>Mail__Host</code>). Bạn vẫn lưu cấu hình tại đây được, nhưng chưa gửi email thật cho đến khi cấu hình SMTP.
+        <strong>Email chưa được cài</strong>, nên trang web chưa gửi được thông báo khi có khách mới và chưa gửi báo cáo tuần / tháng.
+        Mọi yêu cầu của khách vẫn nằm trong Hộp thư, không bị mất. Việc cài chỉ cần người phát triển làm một lần (khoảng 10 phút).
+        Bạn vẫn có thể lưu danh sách email nhận báo cáo ngay bây giờ.
+        <details class="tech">
+          <summary>Chi tiết kỹ thuật (cho người phát triển)</summary>
+          Đặt biến <code>Mail__Host</code>, <code>Mail__Port</code>, <code>Mail__User</code>, <code>Mail__Password</code>, <code>Mail__From</code>, <code>Mail__To</code>, <code>Mail__DevTo</code> cho service <code>api</code> trên Railway (SMTP của Gmail hoặc Brevo).
+        </details>
       </PMessage>
 
       <AdminField label="Danh sách email nhận báo cáo" hint="Ví dụ email của anh Cương và chị Nguyên. Bấm Thêm sau mỗi địa chỉ.">
@@ -299,4 +305,6 @@ watchEffect(() => {
 .chip__x { background: none; border: 0; padding: 0; margin-left: 0.2rem; cursor: pointer; color: inherit; display: inline-flex; align-items: center; }
 .sched-box { display: grid; gap: 0.65rem; padding: 0.85rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 .hour-field { max-width: 12rem; }
+.tech { margin-top: 0.5rem; font-size: 0.82rem; }
+.tech summary { cursor: pointer; }
 </style>

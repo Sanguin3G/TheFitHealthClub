@@ -108,7 +108,7 @@ watchEffect(() => {
 
     <!-- Requests -->
     <section v-if="tab === 'requests'" class="panel">
-      <p v-if="!openRequests.length" class="muted">Chưa có yêu cầu nào cần xử lý. Khách gửi từ nút "Hỏi về gói này" ở trang Bảng giá.</p>
+      <AdminEmpty v-if="!openRequests.length" tone="good" icon="ph:phone-call-duotone" title="Không có khách nào đang chờ" text="Khách gửi từ nút &quot;Đăng ký tập thử&quot; hoặc &quot;Hỏi về gói này&quot; trên trang web sẽ hiện ở đây." />
       <article v-for="r in openRequests" :key="r.id" class="item" :class="{ 'item--new': r.status === 'New' }">
         <div class="item__head">
           <strong>{{ r.name }}</strong>
@@ -137,7 +137,7 @@ watchEffect(() => {
 
     <!-- Problem reports -->
     <section v-else class="panel">
-      <p v-if="!openReports.length" class="muted">Không có báo lỗi nào. Khách gửi từ link "Báo lỗi trang web" ở cuối mỗi trang.</p>
+      <AdminEmpty v-if="!openReports.length" tone="good" icon="ph:bug-beetle-duotone" title="Không có báo lỗi nào" text="Khách gửi từ link &quot;Báo lỗi trang web&quot; ở cuối mỗi trang." />
       <article v-for="r in openReports" :key="r.id" class="item" :class="{ 'item--new': r.status === 'New' }">
         <div class="item__head">
           <span class="chip">{{ r.source === 'admin' ? 'Từ trang quản trị' : 'Từ khách' }}</span>

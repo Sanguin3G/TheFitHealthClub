@@ -64,14 +64,26 @@ const visibleHours = computed(() => {
   return { min: starts[0]?.slice(0, 2) ? `${starts[0].slice(0, 2)}:00:00` : '06:00:00', max: ends.at(-1) ?? '22:00:00' }
 })
 
+// Soft fill in the class colour with a solid left edge; text stays the page's own colour.
+const tint = (color = '#a8743a') => ({
+  backgroundColor: `color-mix(in srgb, ${color} 20%, var(--surface))`,
+  borderColor: color,
+  textColor: 'var(--text)',
+})
+
+// Opening hours shade the closed part of each day.
+const businessHours = computed(() => (settings.value?.openingHours ?? [])
+  .filter(h => h.opens && h.closes)
+  .map(h => ({ daysOfWeek: [JS_DAYS.indexOf(h.day)], startTime: h.opens!.slice(0, 5), endTime: h.closes!.slice(0, 5) })))
+
 const templateEvents = computed<EventInput[]>(() => slots.items.value.map((s) => {
   const date = addDays(TEMPLATE_MONDAY, days.findIndex(d => d.value === s.day))
   const type = typeOf(s.classTypeId)
   return {
     id: String(s.id), start: `${date}T${s.startTime}`, end: plusMinutes(date, s.startTime, s.durationMinutes),
-    title: type?.name.vi ?? 'Lớp', backgroundColor: type?.color, borderColor: type?.color,
-    classNames: [!s.isVisible ? 'ev--hidden' : '', s.needsConfirmation ? 'ev--confirm' : ''],
-    extendedProps: { coach: coachName(s.coachId), capacity: s.capacity },
+    title: type?.name.vi ?? 'Lớp', ...tint(type?.color),
+    classNames: [!s.isVisible ? 'ev--hidden' : ''],
+    extendedProps: { coach: coachName(s.coachId), capacity: s.capacity, needsCheck: s.needsConfirmation },
   }
 }))
 
@@ -86,7 +98,7 @@ const datedEvents = computed<EventInput[]>(() => {
     const type = typeOf(c.classTypeId)
     return {
       id: `${c.slotId}|${c.date}`, start: `${c.date}T${c.start}`, end: `${c.date}T${c.end}`,
-      title: type?.name.vi ?? 'Lớp', backgroundColor: type?.color, borderColor: type?.color,
+      title: type?.name.vi ?? 'Lớp', ...tint(type?.color),
       classNames: [c.status === 'Cancelled' ? 'ev--cancelled' : c.status === 'Changed' ? 'ev--changed' : ''],
       extendedProps: { coach: coachName(c.coachId), capacity: c.capacity, status: c.status, slotId: c.slotId, date: c.date },
     }
@@ -164,7 +176,7 @@ const options = computed<CalendarOptions>(() => ({
   slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   height: 'auto',
-  expandRows: true,
+  businessHours: businessHours.value,
   nowIndicator: mode.value === 'dated',
   editable: true,
   eventDurationEditable: mode.value === 'template',
@@ -314,20 +326,26 @@ watchEffect(() => {
         <span v-for="t in types.items.value" :key="t.id"><i :style="{ background: t.color }" /> {{ t.name.vi }}</span>
         <span v-if="mode === 'template'"><i class="legend__hidden" /> Đang ẩn</span>
         <span v-else><i class="legend__cancel" /> Đã huỷ</span>
+        <span v-if="mode === 'template'"><Icon name="ph:seal-question-fill" class="legend__check" /> Cần kiểm tra</span>
+        <span><i class="legend__closed" /> Ngoài giờ mở cửa</span>
       </div>
       <ClientOnly>
         <FullCalendar :key="mode" :options="options">
           <template #eventContent="{ event, timeText }">
-            <div class="ev">
-              <b>{{ timeText }}</b> {{ event.title }}
-              <span v-if="event.extendedProps.coach" class="ev__sub">{{ event.extendedProps.coach }}</span>
-              <span class="ev__sub">{{ event.extendedProps.status === 'Cancelled' ? 'Huỷ' : `${event.extendedProps.capacity ?? ''} người` }}</span>
+            <div class="ev" :title="`${timeText} · ${event.title}${event.extendedProps.coach ? ` · ${event.extendedProps.coach}` : ''}`">
+              <span class="ev__line ev__sub">
+                {{ timeText }}
+                <Icon v-if="event.extendedProps.needsCheck" name="ph:seal-question-fill" class="ev__check" title="Cần kiểm tra" />
+              </span>
+              <strong class="ev__name">{{ event.title }}</strong>
+              <span class="ev__line ev__sub">{{ event.extendedProps.status === 'Cancelled' ? 'Huỷ buổi này' : event.extendedProps.coach }}</span>
             </div>
           </template>
         </FullCalendar>
       </ClientOnly>
     </section>
 
+    <div class="pair">
     <!-- Special days -->
     <section class="panel">
       <div class="panel__head">
@@ -337,7 +355,7 @@ watchEffect(() => {
           <PButton label="Thêm ngày" severity="secondary" outlined size="small" @click="openSpecial()"><template #icon><Icon name="ph:plus" /></template></PButton>
         </div>
       </div>
-      <p v-if="!upcoming(special.items.value).length" class="muted">Không có ngày đặc biệt sắp tới. Bấm "Thêm ngày lễ" để chọn nhanh các ngày nghỉ Tết, 30/4, 2/9…</p>
+      <AdminEmpty v-if="!upcoming(special.items.value).length" icon="ph:calendar-check-duotone" title="Không có ngày nghỉ sắp tới" text="Bấm &quot;Thêm ngày lễ&quot; để chọn nhanh Tết, 30/4, 2/9…" />
       <table v-else class="list">
         <tbody>
           <tr v-for="s in upcoming(special.items.value)" :key="s.id">
@@ -356,7 +374,7 @@ watchEffect(() => {
     <!-- One-off changes -->
     <section class="panel">
       <h2><Icon name="ph:arrows-clockwise-duotone" /> Thay đổi riêng từng buổi</h2>
-      <p v-if="!upcoming(exceptions.items.value).length" class="muted">Không có thay đổi sắp tới. Chuyển lịch sang "Theo ngày" rồi bấm vào một lớp để huỷ hoặc đổi buổi đó.</p>
+      <AdminEmpty v-if="!upcoming(exceptions.items.value).length" icon="ph:swap-duotone" title="Không có buổi nào bị huỷ hay đổi" text="Chuyển lịch sang &quot;Theo ngày&quot; rồi bấm vào một lớp để huỷ hoặc đổi riêng buổi đó." />
       <table v-else class="list">
         <tbody>
           <tr v-for="e in upcoming(exceptions.items.value)" :key="e.id">
@@ -375,6 +393,8 @@ watchEffect(() => {
         </tbody>
       </table>
     </section>
+
+    </div>
 
     <!-- Class types -->
     <section class="panel">
@@ -524,8 +544,16 @@ watchEffect(() => {
 .legend__hidden { background: repeating-linear-gradient(45deg, var(--line), var(--line) 3px, transparent 3px, transparent 6px); border: 1px solid var(--line); }
 .legend__cancel { background: var(--bg-alt); border: 1px dashed var(--muted); }
 .swatch { margin-right: 0.4rem; vertical-align: -0.1em; }
-.ev { display: grid; line-height: 1.25; font-size: 0.78rem; overflow: hidden; padding: 1px 2px; }
-.ev__sub { opacity: 0.85; font-size: 0.72rem; }
+.ev { display: flex; flex-direction: column; line-height: 1.25; font-size: 0.78rem; overflow: hidden; padding: 3px 5px; height: 100%; }
+.ev__name { font-size: 0.8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ev__line { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev__line b { font-variant-numeric: tabular-nums; }
+.ev__sub { color: var(--muted); font-size: 0.72rem; }
+.ev__check, .legend__check { color: #b7791f; flex-shrink: 0; }
+.legend__closed { background: repeating-linear-gradient(45deg, var(--line), var(--line) 2px, transparent 2px, transparent 5px); border: 1px solid var(--line); }
+.pair { display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 1100px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pair > .panel { margin: 0; }
 .colors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .colors__swatch { width: 1.8rem; height: 1.8rem; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
 .colors__swatch.is-on { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
@@ -536,27 +564,33 @@ watchEffect(() => {
 .push-right { margin-left: auto; }
 
 /* FullCalendar, dressed in the admin's colours. */
-.cal :deep(.fc) { --fc-border-color: var(--line); --fc-today-bg-color: color-mix(in srgb, var(--accent) 14%, transparent); --fc-now-indicator-color: #c0392b; --fc-page-bg-color: var(--surface); font-size: 0.85rem; }
+.cal :deep(.fc) {
+  --fc-border-color: color-mix(in srgb, var(--line) 75%, transparent);
+  --fc-today-bg-color: color-mix(in srgb, var(--accent) 6%, transparent);
+  --fc-now-indicator-color: #c0392b;
+  --fc-page-bg-color: var(--surface);
+  --fc-non-business-color: color-mix(in srgb, var(--bg-alt) 70%, transparent);
+  font-size: 0.85rem;
+}
+/* Compact rows: the whole open day fits on screen instead of a very tall grid. */
+.cal :deep(.fc .fc-timegrid-slot) { height: 1.55rem; }
+.cal :deep(.fc .fc-timegrid-slot-minor) { border-top-style: dotted; }
+.cal :deep(.fc .fc-scrollgrid) { border-radius: 6px; overflow: hidden; }
 .cal :deep(.fc .fc-button) { background: var(--surface); color: var(--text); border-color: var(--line); text-transform: none; box-shadow: none; }
 .cal :deep(.fc .fc-button:hover), .cal :deep(.fc .fc-button-active) { background: var(--bg-alt) !important; color: var(--text) !important; }
 .cal :deep(.fc .fc-toolbar-title) { font-size: 1.05rem; }
 .cal :deep(.fc .fc-col-header-cell-cushion) { text-transform: capitalize; text-decoration: none; color: var(--text); padding: 0.4rem 0; }
-.cal :deep(.fc th.fc-col-header-cell.fc-day-today) { border-top: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
-.cal :deep(.fc th.fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion) {
-  display: inline-block; margin: 0.2rem 0; padding: 0.18rem 0.65rem; border-radius: 999px;
-  background: var(--accent); color: #fff; font-weight: 700;
-}
+.cal :deep(.fc th.fc-col-header-cell.fc-day-today), .cal :deep(.fc th.is-weekday-today) { box-shadow: inset 0 -3px 0 var(--accent); }
+.cal :deep(.fc th.fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion), .cal :deep(.fc th.is-weekday-today .fc-col-header-cell-cushion) { color: var(--accent); font-weight: 700; }
 .cal :deep(.fc th.fc-col-header-cell.fc-day-sun:not(.fc-day-today) .fc-col-header-cell-cushion) { color: #b53a2d; font-weight: 700; }
-.cal :deep(.fc td.fc-day-sun:not(.fc-day-today)) { background: color-mix(in srgb, #c0392b 4.5%, transparent); }
-.cal :deep(.fc th.fc-col-header-cell.fc-day-today.fc-day-sun .fc-col-header-cell-cushion) { background: #b53a2d; color: #fff; }
+html.dark .cal :deep(.fc th.fc-col-header-cell.fc-day-sun:not(.fc-day-today) .fc-col-header-cell-cushion) { color: #e87a6e; }
 .cal :deep(.fc .fc-timegrid-now-indicator-line) { border-width: 2px 0 0; }
-.cal :deep(.fc td.is-weekday-today) { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.cal :deep(.fc th.is-weekday-today) { border-top: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.cal :deep(.fc td.is-weekday-today) { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .cal :deep(.fc th.is-weekday-today .fc-col-header-cell-cushion)::after { content: ' · hôm nay'; font-weight: 600; color: var(--accent); }
 .cal :deep(.fc .fc-timegrid-slot-label-cushion) { color: var(--muted); }
-.cal :deep(.fc-event) { border-radius: 5px; cursor: pointer; border-left-width: 3px; }
+.cal :deep(.fc-timegrid-event) { border-radius: 5px; cursor: pointer; border-width: 0 0 0 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.cal :deep(.fc-timegrid-event:hover) { filter: brightness(1.04); }
 .cal :deep(.fc-event.ev--hidden) { opacity: 0.45; background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0.25) 4px, transparent 4px, transparent 8px); }
-.cal :deep(.fc-event.ev--confirm) { outline: 2px dashed #b7791f; outline-offset: -2px; }
 .cal :deep(.fc-event.ev--cancelled) { opacity: 0.5; text-decoration: line-through; background: var(--bg-alt) !important; color: var(--muted) !important; border-style: dashed; }
 .cal :deep(.fc-event.ev--changed) { outline: 2px solid #b7791f; outline-offset: -2px; }
 .cal :deep(.fc-bg-event.ev--closed) { background: repeating-linear-gradient(45deg, rgb(192 57 43 / 0.12), rgb(192 57 43 / 0.12) 6px, transparent 6px, transparent 12px); opacity: 1; }

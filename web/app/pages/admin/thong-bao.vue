@@ -83,7 +83,7 @@ watchEffect(() => {
     </div>
 
     <section class="panel">
-      <p v-if="!loading && !shown.length" class="empty"><Icon name="ph:check-circle-duotone" /> Không có gì cần chú ý. Mọi thứ đang ổn.</p>
+      <AdminEmpty v-if="!loading && !shown.length" tone="good" icon="ph:check-circle-duotone" title="Không có gì cần chú ý" text="Đăng nhập lạ, khách gửi quá nhiều hay lỗi máy chủ sẽ hiện ở đây." />
       <ul class="alerts">
         <li v-for="a in shown" :key="a.id" class="alert" :class="[`alert--${a.level}`, { 'is-read': a.isRead }]">
           <Icon :name="levels[a.level].icon" class="alert__icon" :class="`lv-${a.level}`" />
@@ -110,8 +110,6 @@ watchEffect(() => {
 </template>
 
 <style scoped>
-.empty { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); padding: 1rem 0; }
-.empty .iconify { color: #2d7a55; font-size: 1.3rem; }
 .alerts { list-style: none; margin: 0; padding: 0; }
 .alert { display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.9rem 0.5rem; border-bottom: 1px solid var(--line); }
 .alert:last-child { border-bottom: 0; }

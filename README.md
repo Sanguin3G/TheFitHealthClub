@@ -84,3 +84,17 @@ Project `the-fit`, environment `production`, all in Singapore, deploying `main` 
 
 `web`: `NUXT_API_BASE=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_SITE_ENV` (`staging` keeps search engines out while on the `*.up.railway.app` preview; set `production` once the real domain is live).
 `api`: `ConnectionStrings__Default` (built from the Postgres variables), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Passwords and keys live only in Railway's variables, never in the repo.
+
+### Staging
+
+Environment `staging` in the same project deploys `develop` on every merge, so changes can be tried on a real server before they reach the live site.
+Address: https://web-staging-staging-0d68f7e3.up.railway.app (admin at `/admin`).
+
+| Service | Source | Notes |
+| --- | --- | --- |
+| `web-staging` | `develop`, root `/web` | public domain, port 3000 |
+| `api-staging` | `develop`, `api/Dockerfile` | private only (`api-staging.railway.internal`); volume `api-staging-media` at `/data` |
+| `Postgres-zDEl` | Railway template | its own database, separate from the live one |
+
+`web-staging`: `NUXT_API_BASE=http://${{api-staging.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_SITE_ENV=staging` (never indexed), Cloudflare's always-pass Turnstile test key.
+`api-staging`: the matching Turnstile test secret, its own `Admin__*` sign-in and no `Mail__*`, so testing never emails real customers.
