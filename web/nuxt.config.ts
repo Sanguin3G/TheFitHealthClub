@@ -96,6 +96,10 @@ export default defineNuxtConfig({
     // Railway's proxy makes every visitor share one IP here; rate limiting lives in the API instead.
     rateLimiter: false,
     headers: {
+      // The site embeds Facebook/TikTok/Instagram posts, Google Maps and Turnstile in iframes, none of which
+      // opt in to cross-origin isolation. nuxt-security turns COEP on in production builds only (dev never
+      // sends it), so without this every embed works locally and is blocked live (NS_ERROR_DOM_COEP_FAILED).
+      crossOriginEmbedderPolicy: 'unsafe-none',
       contentSecurityPolicy: {
         'img-src': ["'self'", 'data:', 'https:'],
         'frame-src': ["'self'", 'https://maps.google.com', 'https://www.google.com', 'https://challenges.cloudflare.com', 'https://www.facebook.com', 'https://www.tiktok.com', 'https://www.instagram.com', 'https://www.youtube-nocookie.com'],

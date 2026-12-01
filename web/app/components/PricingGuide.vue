@@ -34,6 +34,10 @@ function pickGoal(g: Goal) {
 // Arrow keys move between tabs, like a desktop dialog.
 const ids = computed<(number | string)[]>(() => [...props.services.map(s => s.id), COMPARE])
 const tabEls = ref<HTMLButtonElement[]>([])
+const strip = ref<{ reveal: (el?: HTMLElement | null) => void }>()
+// Whatever opens a tab (a goal, a link, the keyboard), slide the strip so that tab is on screen.
+watch(tab, () => nextTick(() => strip.value?.reveal(tabEls.value[ids.value.indexOf(tab.value)])))
+onMounted(() => strip.value?.reveal(tabEls.value[ids.value.indexOf(tab.value)]))
 function onKey(e: KeyboardEvent) {
   const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
   if (!step) return
@@ -60,7 +64,7 @@ function onKey(e: KeyboardEvent) {
     </div>
 
     <div class="sheet">
-      <div class="tabs" role="tablist" :aria-label="t('nav.pricing')" @keydown="onKey">
+      <HScroll ref="strip" class="tabs-wrap" inner="tabs" role="tablist" :label="t('nav.pricing')" @keydown="onKey">
         <button
           v-for="(s, i) in services" :id="`tab-${s.id}`" :key="s.id" :ref="el => { if (el) tabEls[i] = el as HTMLButtonElement }"
           type="button" role="tab" class="tab" :class="{ 'tab--fit': fits(s) }"
@@ -76,7 +80,7 @@ function onKey(e: KeyboardEvent) {
         >
           <Icon name="ph:columns-duotone" /> {{ t('pricing.compareTitle') }}
         </button>
-      </div>
+      </HScroll>
 
       <div id="tab-panel" class="sheet__body" role="tabpanel" :aria-labelledby="current ? `tab-${current.id}` : undefined">
         <Transition name="swap" mode="out-in">
@@ -106,11 +110,8 @@ function onKey(e: KeyboardEvent) {
 .goals__advice .iconify { color: var(--accent); }
 
 /* Property sheet: the selected tab joins the panel below it; the others sit slightly back. */
-.tabs {
-  display: flex; gap: 0.25rem; padding: 0 0.5rem; overflow-x: auto; scrollbar-width: none;
-  position: relative; z-index: 1; margin-bottom: -1px;
-}
-.tabs::-webkit-scrollbar { display: none; }
+.tabs-wrap { z-index: 1; margin-bottom: -1px; }
+.tabs-wrap :deep(.tabs) { display: flex; gap: 0.25rem; padding: 0 0.5rem; }
 .tab {
   flex-shrink: 0; position: relative; display: inline-flex; align-items: center; gap: 0.45rem;
   font: inherit; font-size: 0.92rem; color: var(--muted); cursor: pointer; white-space: nowrap;

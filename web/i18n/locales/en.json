@@ -26,7 +26,8 @@
     "spaceSummary": "Impulse & Joinder equipment, Pilates rooms and lounge · {n} photos",
     "pricingSummary": "Gym 1:1, Gym 1:2, Kids group, Pilates 1:1 and Mat Pilates.",
     "scheduleSummary": "Small-group Pilates, at most 4 people per class.",
-    "updatesSummary": "Training tips, member results and recent studio clips."
+    "updatesSummary": "Training tips, member results and recent studio clips.",
+    "pageTitle": "Private Gym & Pilates studio"
   },
   "pages": {
     "space": {
@@ -92,7 +93,8 @@
     "bookTrial": "Book a free trial",
     "classDetail": "Class details",
     "reserveClass": "Ask / reserve a spot",
-    "legendHint": "Filter by class:"
+    "legendHint": "Filter by class:",
+    "noGroupClass": "No group class · 1-1 PT by appointment"
   },
   "reviews": {
     "on": "on {source}",
@@ -436,5 +438,9 @@
     "controllerTitle": "Data controller",
     "controllerLabel": "Studio",
     "updated": "Updated: 12/2026"
+  },
+  "scroll": {
+    "left": "Scroll left",
+    "right": "Scroll right"
   }
 }

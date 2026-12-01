@@ -223,6 +223,7 @@ public static partial class ContentEndpoints
         var t = await db.SiteSettings.OrderBy(x => x.Id).FirstAsync();
 
         t.BrandName = f.BrandName.Trim(); t.Tagline = f.Tagline; t.CtaText = f.CtaText;
+        t.PageTitle = string.IsNullOrWhiteSpace(f.PageTitle?.Vi) ? null : f.PageTitle;
         t.Contacts = f.Contacts
             .Where(c => !string.IsNullOrWhiteSpace(c.Value))
             .Select(c => new ContactChannel { Kind = c.Kind, Value = c.Value.Trim(), Label = c.Label, IsPrimary = c.IsPrimary })

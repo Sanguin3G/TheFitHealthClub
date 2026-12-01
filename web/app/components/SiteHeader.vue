@@ -10,12 +10,19 @@ const brandParts = computed(() => {
   const m = fullBrand.value.match(/^(the\s+fit)\s+(.+)$/i)
   return m ? { main: m[1]!, sub: m[2]! } : { main: fullBrand.value, sub: '' }
 })
+
+// The logo always leads home; already on the home page, it brings you back to the top.
+const route = useRoute()
+function onBrand() {
+  drawerOpen.value = false
+  if (route.path === localePath('/')) window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 </script>
 
 <template>
   <header class="header cove">
     <div class="wrap header__row">
-      <NuxtLink :to="localePath('/')" class="header__brand" :aria-label="fullBrand">
+      <NuxtLink :to="localePath('/')" class="header__brand" :aria-label="fullBrand" @click="onBrand">
         <img v-if="site?.logoUrl" :src="site.logoUrl" alt="" width="36" height="36" class="header__logo">
         <span v-else class="header__mark" aria-hidden="true">TF</span>
         <span class="header__wordmark">

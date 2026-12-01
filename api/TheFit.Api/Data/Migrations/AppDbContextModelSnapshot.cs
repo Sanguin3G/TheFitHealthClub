@@ -2017,6 +2017,29 @@ namespace TheFit.Api.Data.Migrations
                                 .HasForeignKey("SiteSettingsId");
                         });
 
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "PageTitle", b1 =>
+                        {
+                            b1.Property<int>("SiteSettingsId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("SiteSettingsId");
+
+                            b1.ToTable("SiteSettings");
+
+                            b1
+                                .ToJson("PageTitle")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteSettingsId");
+                        });
+
                     b.OwnsOne("TheFit.Api.Domain.LocalizedText", "PricingNote", b1 =>
                         {
                             b1.Property<int>("SiteSettingsId");
@@ -2080,6 +2103,8 @@ namespace TheFit.Api.Data.Migrations
                     b.Navigation("FacilitiesNote");
 
                     b.Navigation("OpeningHours");
+
+                    b.Navigation("PageTitle");
 
                     b.Navigation("PricingNote");
 
