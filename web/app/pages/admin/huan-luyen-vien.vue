@@ -1,0 +1,100 @@
+<script setup lang="ts">
+import type { AdminCoach } from '~/types/admin'
+import { emptyText } from '~/types/admin'
+
+definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
+
+const crud = useCrud<AdminCoach>('coaches')
+onMounted(crud.load)
+
+const languages = [
+  { value: 'vi', label: 'Tiếng Việt' },
+  { value: 'en', label: 'English' },
+  { value: 'zh', label: '中文' },
+]
+
+const blank = (): AdminCoach => ({
+  id: 0, name: '', role: emptyText(), bio: emptyText(), photoUrl: null, specialties: [], certifications: [],
+  yearsExperience: null, languages: ['vi'], sortOrder: crud.items.value.length + 1, isVisible: true, needsConfirmation: false,
+})
+const editing = ref<AdminCoach | null>(null)
+const saving = ref(false)
+const open = (c?: AdminCoach) => { editing.value = c ? JSON.parse(JSON.stringify(c)) : blank() }
+async function save() {
+  if (!editing.value) return
+  saving.value = true
+  try { await crud.save(editing.value); editing.value = null }
+  finally { saving.value = false }
+}
+</script>
+
+<template>
+  <div class="page">
+    <header class="page__head">
+      <div>
+        <h1>Huấn luyện viên</h1>
+        <p class="muted">Hồ sơ hiện ở trang Huấn luyện viên. Lớp mà HLV dạy được lấy tự động từ Lịch tập.</p>
+      </div>
+      <div class="page__actions">
+        <PButton label="Thêm huấn luyện viên" @click="open()"><template #icon><Icon name="ph:plus" /></template></PButton>
+      </div>
+    </header>
+
+    <section class="panel">
+      <p v-if="!crud.items.value.length && !crud.loading.value" class="muted">Chưa có huấn luyện viên.</p>
+      <table class="list">
+        <tbody>
+          <tr v-for="(c, i) in crud.items.value" :key="c.id">
+            <td>
+              <img v-if="c.photoUrl" :src="c.photoUrl" alt="" class="thumb">
+              <span v-else class="thumb thumb--empty"><Icon name="ph:user-duotone" /></span>
+              <span>
+                <strong>{{ c.name }}</strong><br>
+                <span class="muted">{{ c.role.vi }}</span>
+                <span v-if="!c.isVisible" class="chip chip--off">Đang ẩn</span>
+                <span v-if="c.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+              </span>
+            </td>
+            <td class="num">
+              <div class="row-actions">
+                <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="crud.move(crud.items.value, c, -1)"><Icon name="ph:arrow-up" /></PButton>
+                <PButton severity="secondary" text :disabled="i === crud.items.value.length - 1" aria-label="Xuống" @click="crud.move(crud.items.value, c, 1)"><Icon name="ph:arrow-down" /></PButton>
+                <PButton label="Sửa" severity="secondary" text @click="open(c)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
+                <PButton severity="danger" text aria-label="Xoá" @click="crud.remove(c, c.name)"><Icon name="ph:trash" /></PButton>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <PDialog :visible="!!editing" modal :header="editing?.id ? 'Sửa huấn luyện viên' : 'Thêm huấn luyện viên'" :style="{ width: 'min(46rem, 96vw)' }" @update:visible="v => { if (!v) editing = null }">
+      <form v-if="editing" class="form-grid" @submit.prevent="save">
+        <ImagePicker v-model="editing.photoUrl" label="Ảnh chân dung" hint="Ảnh dọc (4:5) trông đẹp nhất." />
+        <div class="form-grid form-grid--2">
+          <AdminField label="Họ tên" required><PInputText v-model="editing.name" fluid required /></AdminField>
+          <AdminField label="Số năm kinh nghiệm"><PInputNumber v-model="editing.yearsExperience" :min="0" :max="60" fluid /></AdminField>
+        </div>
+        <LocalizedField v-model="editing.role" label="Vai trò" required hint="Ví dụ: Nhà sáng lập · Huấn luyện viên" />
+        <LocalizedField v-model="editing.bio" label="Giới thiệu" multiline :rows="4" />
+        <LocalizedList v-model="editing.specialties" label="Chuyên môn" item-label="Chuyên môn" hint="Ví dụ: Giảm mỡ, Pilates phục hồi, Tăng cơ." />
+        <LocalizedList v-model="editing.certifications" label="Chứng chỉ" item-label="Chứng chỉ" />
+        <AdminField label="Ngôn ngữ có thể hướng dẫn">
+          <PMultiSelect v-model="editing.languages" :options="languages" option-label="label" option-value="value" display="chip" fluid />
+        </AdminField>
+        <div class="flag-row">
+          <label><PToggleSwitch v-model="editing.isVisible" /> Hiện trên trang</label>
+          <label><PCheckbox v-model="editing.needsConfirmation" binary /> Cần xác nhận</label>
+        </div>
+        <div class="page__actions">
+          <PButton type="submit" label="Lưu" :loading="saving" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="editing = null" />
+        </div>
+      </form>
+    </PDialog>
+  </div>
+</template>
+
+<style scoped>
+.thumb--empty { display: inline-grid; place-items: center; background: var(--bg-alt); color: var(--muted); font-size: 1.4rem; }
+</style>

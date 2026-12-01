@@ -1,0 +1,132 @@
+<script setup lang="ts">
+import type { AdminSettings } from '~/types/admin'
+import { emptyText } from '~/types/admin'
+import type { Day } from '~/types/site'
+import { useToast } from 'primevue/usetoast'
+
+definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
+
+const api = useAdminApi()
+const toast = useToast()
+const s = ref<AdminSettings>()
+const saving = ref(false)
+
+const dayNames: Record<Day, string> = { Monday: 'Thứ 2', Tuesday: 'Thứ 3', Wednesday: 'Thứ 4', Thursday: 'Thứ 5', Friday: 'Thứ 6', Saturday: 'Thứ 7', Sunday: 'Chủ nhật' }
+const ownerNames = computed({
+  get: () => s.value?.ownerReviewerNames.join(', ') ?? '',
+  set: (v: string) => { if (s.value) s.value.ownerReviewerNames = v.split(',').map(x => x.trim()).filter(Boolean) },
+})
+// Time inputs give "HH:mm"; the API stores "HH:mm:ss".
+const hhmm = (t: string | null) => t?.slice(0, 5) ?? ''
+const toTime = (v: string) => (v ? `${v}:00` : null)
+
+onMounted(async () => {
+  const data = await api.get<AdminSettings>('settings')
+  data.ctaText ??= emptyText()
+  s.value = data
+})
+
+async function save() {
+  if (!s.value) return
+  saving.value = true
+  try {
+    const body = { ...s.value, ctaText: s.value.ctaText?.vi?.trim() ? s.value.ctaText : null }
+    s.value = { ...(await api.put<AdminSettings>('settings', body)), ctaText: s.value.ctaText }
+    toast.add({ severity: 'success', summary: 'Đã lưu thông tin chung', life: 2500 })
+  }
+  finally { saving.value = false }
+}
+</script>
+
+<template>
+  <form v-if="s" class="page" @submit.prevent="save">
+    <header class="page__head">
+      <div>
+        <h1>Thông tin chung</h1>
+        <p class="muted">Tên, khẩu hiệu, liên hệ, địa chỉ, giờ mở cửa và hình ảnh chính của trang.</p>
+      </div>
+      <div class="page__actions">
+        <PButton type="submit" label="Lưu thay đổi" :loading="saving"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2><Icon name="ph:sparkle-duotone" /> Tên & khẩu hiệu</h2>
+      <div class="form-grid form-grid--2">
+        <AdminField label="Tên phòng tập" required><PInputText v-model="s.brandName" fluid /></AdminField>
+        <div />
+        <LocalizedField v-model="s.tagline" label="Khẩu hiệu trên ảnh bìa" required multiline :rows="2" hint="Câu đầu tiên là tiêu đề lớn; phần sau hiện ở dòng chữ nghiêng màu đồng." />
+        <LocalizedField v-model="s.ctaText" label="Chữ trên nút chính" hint="Để trống để dùng mặc định: &quot;Liên hệ để tập thử&quot;." />
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="ph:address-book-duotone" /> Liên hệ & mạng xã hội</h2>
+      <p class="muted">Thêm bao nhiêu số tuỳ ý (hotline, từng HLV…). Nhãn giúp khách biết gọi ai. "Chính" là số dùng cho nút Gọi / Zalo nổi bật.</p>
+      <ContactsEditor v-model="s.contacts" />
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="ph:map-pin-duotone" /> Địa chỉ & bản đồ</h2>
+      <div class="form-grid form-grid--2">
+        <LocalizedField v-model="s.address" label="Địa chỉ" required multiline :rows="2" class="span-all" />
+        <AdminField label="Vĩ độ (latitude)"><PInputNumber v-model="s.latitude" :min-fraction-digits="4" :max-fraction-digits="7" fluid /></AdminField>
+        <AdminField label="Kinh độ (longitude)"><PInputNumber v-model="s.longitude" :min-fraction-digits="4" :max-fraction-digits="7" fluid /></AdminField>
+        <AdminField label="Link Google Maps" hint="Link mở chỉ đường trên Google Maps."><PInputText v-model="s.googleMapsUrl" fluid /></AdminField>
+        <AdminField label="Link nhúng bản đồ (không bắt buộc)" hint="Để trống thì tự tạo từ vĩ độ / kinh độ."><PInputText v-model="s.mapEmbedUrl" fluid /></AdminField>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="ph:clock-duotone" /> Giờ mở cửa hằng tuần</h2>
+      <table class="list">
+        <tbody>
+          <tr v-for="h in s.openingHours" :key="h.day">
+            <td>{{ dayNames[h.day] }}</td>
+            <td><label class="flag-row"><PCheckbox :model-value="!h.opens" binary @update:model-value="(closed: boolean) => { h.opens = closed ? null : '07:00:00'; h.closes = closed ? null : '21:00:00' }" /> Nghỉ</label></td>
+            <td><PInputText type="time" :model-value="hhmm(h.opens)" :disabled="!h.opens" @update:model-value="h.opens = toTime($event ?? '')" /></td>
+            <td><PInputText type="time" :model-value="hhmm(h.closes)" :disabled="!h.opens" @update:model-value="h.closes = toTime($event ?? '')" /></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">Ngày lễ, ngày nghỉ đột xuất: thêm ở trang <NuxtLink to="/admin/lich-tap">Lịch tập → Ngày đặc biệt</NuxtLink>.</p>
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="ph:megaphone-simple-duotone" /> Thông báo trên đầu trang</h2>
+      <label class="flag-row"><PToggleSwitch v-model="s.announcementEnabled" /> Hiện thông báo</label>
+      <div class="form-grid form-grid--2">
+        <LocalizedField v-model="s.announcement" label="Nội dung" multiline :rows="2" class="span-all" hint="Ví dụ: lịch nghỉ Tết, khuyến mãi tháng này." />
+        <AdminField label="Hiện từ ngày" hint="Để trống: hiện ngay."><PInputText v-model="s.announcementFrom" type="date" fluid /></AdminField>
+        <AdminField label="Ẩn sau ngày" hint="Để trống: hiện đến khi tắt."><PInputText v-model="s.announcementUntil" type="date" fluid /></AdminField>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="ph:image-duotone" /> Hình ảnh chính</h2>
+      <div class="form-grid form-grid--2">
+        <ImagePicker v-model="s.logoUrl" label="Logo" round hint="Hiện ở đầu trang và làm biểu tượng tab trình duyệt. Nên dùng ảnh vuông." />
+        <ImagePicker v-model="s.heroImageUrl" label="Ảnh bìa trang chủ" hint="Ảnh ngang, rõ nét. Chữ sẽ nằm ở bên trái ảnh." />
+        <ImagePicker v-model="s.shareImageUrl" label="Ảnh khi chia sẻ link" hint="Hiện khi gửi link trang qua Zalo / Facebook. Nên dùng tỉ lệ 1.91:1 (vd. 1200×630)." />
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="ph:star-duotone" /> Đánh giá Google</h2>
+      <div class="form-grid form-grid--2">
+        <AdminField label="Điểm trung bình"><PInputNumber v-model="s.googleRating" :min="1" :max="5" :min-fraction-digits="1" :max-fraction-digits="1" fluid /></AdminField>
+        <AdminField label="Số lượt đánh giá"><PInputNumber v-model="s.googleReviewCount" :min="0" fluid /></AdminField>
+        <AdminField label="Tên của chủ / nhân viên trên Google, Facebook" hint="Đánh giá do những tên này viết sẽ không hiện trên trang. Cách nhau bằng dấu phẩy." class="span-all">
+          <PInputText v-model="ownerNames" fluid />
+        </AdminField>
+      </div>
+    </section>
+
+    <section class="panel">
+      <label class="flag-row"><PCheckbox v-model="s.needsConfirmation" binary /> Vẫn cần xác nhận lại (bỏ chọn khi thông tin đã đúng)</label>
+      <div class="page__actions">
+        <PButton type="submit" label="Lưu thay đổi" :loading="saving"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
+      </div>
+    </section>
+  </form>
+</template>

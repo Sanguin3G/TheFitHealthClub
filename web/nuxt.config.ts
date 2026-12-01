@@ -20,7 +20,28 @@ export default defineNuxtConfig({
     'nuxt-schema-org',
     '@nuxt/icon',
     '@vueuse/nuxt',
+    '@primevue/nuxt-module',
   ],
+
+  // Admin UI components (tables, forms, dialogs), prefixed P*: <PButton>, <PDataTable>…
+  // Only admin pages use them, so the public site doesn't load them.
+  primevue: {
+    importTheme: { from: '~/theme/primevue.ts' },
+    components: { prefix: 'P' },
+    directives: { include: ['Tooltip'] },
+  },
+
+  // The admin runs in the browser only: no SEO needed, and the session cookie never has to pass through SSR.
+  routeRules: {
+    '/admin/**': { ssr: false },
+    // Photo uploads: allow up to 16 MB and skip the HTML-in-body check (it's binary).
+    '/api/admin/uploads': {
+      security: {
+        xssValidator: false,
+        requestSizeLimiter: { maxRequestSizeInBytes: 16_000_000, maxUploadFileRequestInBytes: 16_000_000 },
+      },
+    },
+  },
 
   // Phosphor duotone for UI, Simple Icons for brand logos; bundled locally, no icon CDN.
   icon: {
@@ -30,6 +51,9 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css', '~/assets/css/menu.css'],
+
+  // Components are named by file name only (components/admin/LocalizedField.vue → <LocalizedField>).
+  components: [{ path: '~/components', pathPrefix: false }],
 
   runtimeConfig: {
     apiBase: 'http://localhost:5080', // NUXT_API_BASE; private network URL in production
@@ -76,4 +100,5 @@ export default defineNuxtConfig({
   },
 
   robots: { disallow: ['/admin'] },
+  sitemap: { exclude: ['/admin/**'] },
 })
