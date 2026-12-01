@@ -28,7 +28,8 @@ public sealed class PublicSiteTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         Assert.NotNull(site);
         Assert.Equal("The Fit Gym & Pilates", site.BrandName);
-        Assert.NotEmpty(site.Prices);
+        Assert.NotEmpty(site.Services);
+        Assert.All(site.Services, s => Assert.NotEmpty(s.Plans));
         Assert.DoesNotContain(site.Coaches, c => c.Name == "Hidden coach");
         Assert.NotEmpty(site.Gallery);
     }
