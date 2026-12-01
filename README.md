@@ -71,3 +71,16 @@ cd web && npm run typecheck
 
 `main` = live site · `develop` = staging · work on `feat/…`, `fix/…`, `chore/…` off `develop`.
 Details: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Railway
+
+Project `the-fit`, environment `production`, all in Singapore, deploying `main` on every merge:
+
+| Service | Source | Notes |
+| --- | --- | --- |
+| `web` | `web/Dockerfile` (root `/web`) | public domain, port 3000 |
+| `api` | `api/Dockerfile` | private only; volume `/data` for photos; health check `/health` |
+| `Postgres` | Railway template | private only |
+
+`web`: `NUXT_API_BASE=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_SITE_ENV` (`staging` keeps search engines out while on the `*.up.railway.app` preview; set `production` once the real domain is live).
+`api`: `ConnectionStrings__Default` (built from the Postgres variables), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Passwords and keys live only in Railway's variables, never in the repo.
