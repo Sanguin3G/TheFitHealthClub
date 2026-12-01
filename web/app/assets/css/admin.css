@@ -1,0 +1,54 @@
+/* Shared admin page pieces: page header, panels, plain lists and the form grid. */
+.page { display: grid; gap: 1.5rem; max-width: 72rem; }
+.page__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; }
+.page__head h1 { font-size: 1.6rem; }
+.page__head p { max-width: 60ch; margin-top: 0.3rem; }
+.page__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.page__actions .p-button, .panel .p-button { gap: 0.4rem; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.25rem; display: grid; gap: 1rem; }
+.panel > h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; }
+.panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+
+.form-grid { display: grid; gap: 1rem 1.5rem; align-items: start; }
+@media (min-width: 900px) { .form-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.form-grid .span-all { grid-column: 1 / -1; }
+
+.list { width: 100%; border-collapse: collapse; }
+.list td, .list th { padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.list tr:last-child td { border-bottom: 0; }
+/* The first cell stays a real table cell (a flex cell breaks the row lines); its contents line up inline instead. */
+.list td:first-child > :is(img, .thumb, .iconify, .swatch) { vertical-align: middle; margin-right: 0.5rem; }
+.list td:first-child > span:not(.chip) { display: inline-block; vertical-align: middle; max-width: calc(100% - 5rem); }
+.list td:first-child .chip { margin-left: 0.35rem; vertical-align: middle; }
+.list td:first-child strong + span:not(.chip) { margin-left: 0.4rem; }
+.list .num { text-align: right; white-space: nowrap; }
+.list a { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+.totals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+.totals strong { font-size: 1.4rem; color: var(--accent); margin-right: 0.25rem; }
+
+.thumb { width: 4.5rem; height: 3.4rem; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.chip { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--bg-alt); color: var(--muted); }
+.chip--warn { background: #fbecd9; color: #8a5a1f; }
+.chip--off { text-decoration: line-through; }
+.row-actions { display: flex; gap: 0.15rem; justify-content: flex-end; }
+.row-actions .p-button { padding: 0.35rem 0.5rem; }
+.flag-row { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
+.flag-row label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+
+/* Rows that fill the inspector when clicked */
+.is-selectable { cursor: pointer; }
+.is-selectable:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.is-selected td { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.is-selected td:first-child { box-shadow: 3px 0 0 var(--accent) inset; }
+.row-actions { position: relative; z-index: 1; }
+
+/* Flat tab bar for switching views within a page (Thông báo, Hộp thư). */
+.tabbar { display: flex; flex-wrap: wrap; gap: 0.3rem; border-bottom: 1px solid var(--line); }
+.tabbar button {
+  display: inline-flex; align-items: center; gap: 0.35rem; font: inherit; font-size: 0.9rem; color: var(--muted);
+  background: none; border: 0; border-bottom: 2px solid transparent; padding: 0.5rem 0.75rem; cursor: pointer; margin-bottom: -1px;
+}
+.tabbar button:hover { color: var(--text); }
+.tabbar button[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }

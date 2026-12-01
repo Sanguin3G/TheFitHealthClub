@@ -1,44 +1,27 @@
 # Contributing
 
+**English** · [Tiếng Việt](CONTRIBUTING.vi.md)
+
 ## Branches
 
-| Branch | Purpose | Deploys to |
-|---|---|---|
-| `main` | Production. Only receives merges from `develop` (or `hotfix/*`). | Railway production (`thefit.vn`) |
-| `develop` | Integration. All work branches merge here first. | Railway staging |
-| `feat/<short-name>` | New feature, e.g. `feat/schedule-admin` | — |
-| `fix/<short-name>` | Bug fix, e.g. `fix/zalo-link-mobile` | — |
-| `chore/<short-name>` | Tooling, deps, config, e.g. `chore/bump-nuxt` | — |
-| `docs/<short-name>` | Documentation only | — |
-| `hotfix/<short-name>` | Urgent production fix, branched from `main`, merged into `main` **and** `develop` | — |
-
-Rules:
-
-- Never commit directly to `main` or `develop`; open a pull request.
-- Branch names: lowercase, kebab-case, a few words at most.
-- Keep branches short-lived; rebase on `develop` before opening a PR.
-- Merge work branches with **squash merge**; merge `develop` → `main` with a **merge commit** so releases are visible.
-- Tag releases on `main` with SemVer: `v0.1.0`, `v0.2.0`, …
-
-## Commit messages
-
-[Conventional Commits](https://www.conventionalcommits.org/):
-
 ```
-<type>(<optional scope>): <imperative summary, ≤ 72 chars>
-
-<optional body: what and why>
+main      ← live site (thefit.vn). Merges from develop only.
+develop   ← staging. All work lands here first.
+feat/…  fix/…  chore/…  docs/…   ← short-lived, branched from develop
+hotfix/…  ← urgent live fix, from main, merged into main and develop
 ```
 
-Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `style`, `ci`, `build`.
-Scopes: `api`, `web`, `admin`, `infra`, `seed`.
+- Never commit to `main` or `develop` directly; open a pull request.
+- Work branches: squash merge into `develop`.
+- Release: merge `develop` → `main`, tag `v0.x.y`.
+- Staging and production have separate databases, so nothing on `develop` can touch live data.
 
-Examples:
+## Commits
 
-```
-feat(web): add weekly Pilates timetable
-fix(api): reject uploads larger than 8 MB
-chore(infra): pin postgres image to 17-alpine
-```
+[Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`
 
-No AI attribution or `Co-Authored-By` trailers in commits or PR descriptions.
+- Types: `feat` `fix` `chore` `docs` `refactor` `test` `perf` `ci`
+- Scopes: `api` `web` `admin` `infra` `seed`
+- Example: `feat(web): add Pilates timetable`
+
+No AI co-author trailers.

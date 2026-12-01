@@ -1,0 +1,73 @@
+# The Fit Gym & Pilates
+
+[English](README.md) · **Tiếng Việt**
+
+Website cho phòng tập gym và Pilates riêng tư tại Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
+Chủ phòng tập tự sửa mọi nội dung (bảng giá, lịch tập, HLV, đánh giá, giờ mở cửa) trong trang quản trị.
+
+## Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| `web/` | Nuxt 4 (Vue), render phía server; giao diện VI / EN / 中文, `/admin` |
+| `api/` | ASP.NET Core 10 minimal API, EF Core, PostgreSQL |
+| `seed/` | Nội dung và ảnh ban đầu lấy từ Facebook / Google Maps của phòng tập, nạp vào database trống |
+| Ảnh | API lưu trong `Media:Root` (Railway: volume tại `/data/media`), phục vụ qua `/media/…` |
+| Hosting | Railway (Singapore) sau Cloudflare, tên miền `.vn` |
+
+API không mở ra internet: chỉ server Nuxt gọi tới, qua mạng nội bộ của Railway.
+
+## Chạy trên máy
+
+Cần .NET 10 SDK, Node 24+, Docker (ở đây: trong WSL Debian).
+
+```bash
+# 1. Postgres (5433) + Mailpit (http://localhost:8026), chạy trong WSL Debian
+docker compose up -d
+
+# 2. API → http://localhost:5080
+dotnet run --project api/TheFit.Api
+
+# 3. Website → http://localhost:3100
+cd web && npm install && npm run dev
+```
+
+WSL sẽ tắt Debian (và các container) khi không còn gì kết nối: giữ một terminal mở với `wsl -d Debian`.
+Lần chạy API đầu tiên sẽ tạo database và nạp `seed/content.json`; muốn nạp lại seed thì xoá database (`dotnet ef database drop -f` trong `api/TheFit.Api`) rồi chạy lại API.
+Chạy bản production thay thế: `docker compose --profile full up -d --build` → http://localhost:3101.
+
+## Trang quản trị
+
+http://localhost:3100/admin. Không có đăng ký: tài khoản chủ được tạo từ cấu hình ở lần chạy đầu.
+
+- Trên máy: lưu trong .NET user-secrets (ngoài repo). Xem bằng `dotnet user-secrets list --project api/TheFit.Api`.
+- Production: đặt `Admin__Email`, `Admin__Password` (và `Media__Root=/data/media` trên volume) cho service API.
+- Sai mật khẩu 5 lần sẽ khoá 15 phút; có thể bật xác thực 2 bước ở mục *Tài khoản*.
+- Mục *Thông báo* ghi lại đăng nhập, tin rác bị chặn, truy cập dồn dập và lỗi máy chủ (kèm mã lỗi, cũng có trong log API). Lỗi nghiêm trọng được gửi email cho người phát triển.
+- Mục *Báo cáo & Xuất file* xem thống kê tuần/tháng, tải file Excel (`.xlsx`) / CSV và hẹn giờ gửi báo cáo định kỳ tới các email đã cấu hình khi có SMTP.
+
+## Biểu mẫu của khách và email
+
+Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (miễn phí), một ô bẫy ẩn và giới hạn theo IP (5 lần / 10 phút). Trên máy dùng khoá thử của Cloudflare và Mailpit (http://localhost:8026). Trang *Chính sách bảo mật* (`/chinh-sach-bao-mat`) giải thích dữ liệu thu thập theo Nghị định 13/2023/NĐ-CP, và bài đăng mạng xã hội ở `/tin-tuc` chỉ tải trình phát bên thứ ba khi khách bấm xem.
+
+| Cấu hình production | Service | Giá trị |
+| --- | --- | --- |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Site key của Turnstile |
+| `Turnstile__SecretKey` | API | Secret của Turnstile (thiếu thì mọi biểu mẫu bị từ chối) |
+| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password`, `Mail__From` | API | Nhà cung cấp SMTP bất kỳ |
+| `Mail__To` | API | Chủ phòng tập: khách hỏi tư vấn, đánh giá mới |
+| `Mail__DevTo` | API | Người phát triển: báo lỗi và cảnh báo nghiêm trọng |
+
+Ảnh kèm đánh giá công khai dưới `/media`; ảnh chụp màn hình báo lỗi nằm ở `private-media` cạnh thư mục media (cùng volume) và chỉ xem được trong trang quản trị. Số điện thoại, email của khách không bao giờ công khai, và được che trong email và trang quản trị cho tới khi bấm "Hiện".
+
+## Kiểm thử
+
+```bash
+dotnet test          # cần Postgres của compose đang chạy
+cd web && npm run typecheck
+```
+
+## Nhánh và triển khai
+
+`main` = bản đang chạy thật · `develop` = staging · làm việc trên `feat/…`, `fix/…`, `chore/…` tách từ `develop`.
+Chi tiết: [CONTRIBUTING.vi.md](CONTRIBUTING.vi.md).

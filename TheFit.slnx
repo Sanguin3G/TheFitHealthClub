@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/api/">
+    <Project Path="api/TheFit.Api.Tests/TheFit.Api.Tests.csproj" />
+    <Project Path="api/TheFit.Api/TheFit.Api.csproj" />
+  </Folder>
+</Solution>

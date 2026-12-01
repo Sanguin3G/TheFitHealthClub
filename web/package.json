@@ -1,0 +1,48 @@
+{
+  "name": "web",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@fullcalendar/core": "6.1.20",
+    "@fullcalendar/interaction": "6.1.20",
+    "@fullcalendar/timegrid": "6.1.20",
+    "@fullcalendar/vue3": "6.1.20",
+    "@nuxt/fonts": "^1.2.2",
+    "@nuxt/icon": "^2.6.4",
+    "@nuxt/image": "^2.2.1",
+    "@nuxtjs/color-mode": "^4.1.0",
+    "@nuxtjs/i18n": "^10.7.0",
+    "@nuxtjs/robots": "^7.1.0",
+    "@nuxtjs/sitemap": "^9.2.0",
+    "@primeuix/themes": "^1.2.5",
+    "@unhead/vue": "^3.5.5",
+    "@vueuse/nuxt": "^15.1.0",
+    "nuxt": "^4.7.0",
+    "nuxt-schema-org": "^7.1.2",
+    "nuxt-security": "^2.7.0",
+    "photoswipe": "^5.4.4",
+    "primevue": "^4.5.5",
+    "qrcode": "^1.5.4",
+    "unhead": "^3.5.5",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3"
+  },
+  "devDependencies": {
+    "@iconify-json/flag": "^1.2.16",
+    "@iconify-json/ph": "^1.2.2",
+    "@iconify-json/simple-icons": "^1.2.105",
+    "@primevue/nuxt-module": "^4.5.5",
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.3.14"
+  }
+}
