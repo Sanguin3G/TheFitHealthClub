@@ -16,6 +16,8 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHttpClient<ITurnstile, CloudflareTurnstile>(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<ContactMailer>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOutputCache(o => o.AddBasePolicy(p => p.Expire(TimeSpan.FromSeconds(60))));
 builder.Services.ConfigureHttpJsonOptions(o =>
@@ -72,6 +74,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
+    // Contact form: 3 messages per 10 minutes per IP is plenty for a real visitor.
+    o.AddPolicy("contact", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 3, Window = TimeSpan.FromMinutes(10) }));
 });
 
 var app = builder.Build();

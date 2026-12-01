@@ -54,6 +54,8 @@ public sealed class SiteSettings : ITimestamped
     public string? ShareImageUrl { get; set; }
     public double? GoogleRating { get; set; }
     public int? GoogleReviewCount { get; set; }
+    /// <summary>When the owner last copied the rating from Google; shown next to it.</summary>
+    public DateOnly? GoogleRatingUpdatedOn { get; set; }
     /// <summary>Reviewer names belonging to the owners/staff; their reviews are never shown.</summary>
     public List<string> OwnerReviewerNames { get; set; } = [];
     public bool NeedsConfirmation { get; set; }
@@ -117,7 +119,38 @@ public sealed class Service : ContentItem
     public LocalizedText Description { get; set; } = new();
     /// <summary>Phosphor icon name, e.g. "ph:barbell-duotone".</summary>
     public string Icon { get; set; } = "ph:barbell-duotone";
+    /// <summary>"Phù hợp với": who this is for, in one or two sentences.</summary>
+    public LocalizedText? Audience { get; set; }
+    /// <summary>"Bao gồm": what a member gets, one line each.</summary>
+    public List<LocalizedText> Includes { get; set; } = [];
+    /// <summary>"Buổi đầu tiên": what happens at the first visit.</summary>
+    public LocalizedText? FirstSession { get; set; }
+    /// <summary>Comparison table: how it's run, e.g. "1 kèm 1" or "Nhóm tối đa 4 người".</summary>
+    public LocalizedText? Format { get; set; }
+    /// <summary>Comparison table: a coach guides every session.</summary>
+    public bool WithCoach { get; set; }
+    /// <summary>Comparison table: 1 gentle · 2 moderate · 3 hard. Null = not shown.</summary>
+    public int? Intensity { get; set; }
     public List<Plan> Plans { get; set; } = [];
+}
+
+/// <summary>A visitor goal on the pricing page ("Giảm mỡ", "Đau lưng"…) pointing at the services that fit it.</summary>
+public sealed class Goal : ContentItem
+{
+    public LocalizedText Name { get; set; } = new();
+    /// <summary>Phosphor icon name.</summary>
+    public string Icon { get; set; } = "ph:target-duotone";
+    /// <summary>Short advice shown when the goal is picked.</summary>
+    public LocalizedText? Advice { get; set; }
+    /// <summary>Recommended services, best fit first.</summary>
+    public List<int> ServiceIds { get; set; } = [];
+}
+
+/// <summary>Question and answer on the pricing page.</summary>
+public sealed class FaqItem : ContentItem
+{
+    public LocalizedText Question { get; set; } = new();
+    public LocalizedText Answer { get; set; } = new();
 }
 
 public sealed class Plan : ContentItem
@@ -146,6 +179,8 @@ public sealed class ClassType : ContentItem
     public LocalizedText Description { get; set; } = new();
     public int DefaultCapacity { get; set; } = 4;
     public int DefaultDurationMinutes { get; set; } = 60;
+    /// <summary>Calendar colour, "#rrggbb".</summary>
+    public string Color { get; set; } = "#a8743a";
 }
 
 /// <summary>A class that repeats every week on a given day and time, optionally within a date range.</summary>
@@ -194,6 +229,41 @@ public sealed class MediaItem : ContentItem
     public int Height { get; set; }
     /// <summary>Where the photo came from, e.g. "Facebook · The Fit Gym & Pilates".</summary>
     public string? Credit { get; set; }
+}
+
+// ───────────────────────────── Visitor requests & change log ─────────────────────────────
+
+public enum RequestStatus { New, Contacted, Joined, Closed }
+
+/// <summary>A "Hỏi về gói này" message from the website. The owner follows up by phone or Zalo.</summary>
+public sealed class ContactRequest : ITimestamped, IHasId
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Phone { get; set; } = "";
+    public string? Message { get; set; }
+    /// <summary>"phone" or "zalo": how the visitor wants to be contacted.</summary>
+    public string PreferredContact { get; set; } = "phone";
+    /// <summary>Plain-text summary of what they asked about, e.g. "PT 1 kèm 1 · 12 buổi", kept even if the plan is later deleted.</summary>
+    public string? Topic { get; set; }
+    public string Language { get; set; } = "vi";
+    public RequestStatus Status { get; set; } = RequestStatus.New;
+    /// <summary>Owner's private note.</summary>
+    public string? AdminNote { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>One line of "recent changes" on the admin home screen.</summary>
+public sealed class ChangeLogEntry
+{
+    public long Id { get; set; }
+    public DateTimeOffset At { get; set; }
+    /// <summary>Admin area key, e.g. "coaches", "settings".</summary>
+    public string Area { get; set; } = "";
+    /// <summary>"added", "updated", "deleted" or "reordered".</summary>
+    public string Action { get; set; } = "";
+    public string Title { get; set; } = "";
 }
 
 public enum ReviewSource { Google, Facebook, Zalo, Website, InPerson }

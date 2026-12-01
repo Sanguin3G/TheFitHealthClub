@@ -65,4 +65,22 @@ public sealed class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Contact_form_needs_verification_and_lands_in_the_inbox()
+    {
+        var visitor = factory.CreateClient();
+        var form = new { name = "Lan", phone = "0912 345 678", topic = "PT 1:1 · 12 buổi", preferredContact = "zalo", website = "", token = "pass" };
+
+        var bot = await visitor.PostAsJsonAsync("/api/public/contact", form with { website = "spam" });
+        var unverified = await visitor.PostAsJsonAsync("/api/public/contact", form with { token = "fail" });
+        var sent = await visitor.PostAsJsonAsync("/api/public/contact", form);
+
+        Assert.Equal(HttpStatusCode.OK, bot.StatusCode); // silently dropped
+        Assert.Equal(HttpStatusCode.BadRequest, unverified.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+        var inbox = await (await SignedInClient()).GetFromJsonAsync<JsonArray>("/api/admin/contact-requests");
+        Assert.Single(inbox!);
+        Assert.Equal("zalo", inbox![0]!["preferredContact"]!.GetValue<string>());
+    }
 }

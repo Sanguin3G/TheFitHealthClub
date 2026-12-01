@@ -209,7 +209,36 @@
           "needsConfirmation": true,
           "isHighlighted": true
         }
-      ]
+      ],
+      "audience": {
+        "vi": "Người đã quen tập, muốn một phòng gym yên tĩnh, ít người.",
+        "en": "People who already train and want a quiet, uncrowded gym.",
+        "zh": "已有训练基础、想要安静少人环境的会员。"
+      },
+      "includes": [
+        {
+          "vi": "Sử dụng toàn bộ máy và tạ",
+          "en": "Use of all machines and free weights",
+          "zh": "使用全部器械与自由重量"
+        },
+        {
+          "vi": "Khu thay đồ và nghỉ ngơi",
+          "en": "Changing and lounge area",
+          "zh": "更衣与休息区"
+        }
+      ],
+      "firstSession": {
+        "vi": "Nhân viên giới thiệu khu tập và cách dùng máy.",
+        "en": "Staff show you around and explain the machines.",
+        "zh": "工作人员带您熟悉场地与器械。"
+      },
+      "format": {
+        "vi": "Tự tập",
+        "en": "On your own",
+        "zh": "自主训练"
+      },
+      "withCoach": false,
+      "intensity": 2
     },
     {
       "name": {
@@ -251,7 +280,41 @@
           "needsConfirmation": true,
           "isHighlighted": true
         }
-      ]
+      ],
+      "audience": {
+        "vi": "Người mới bắt đầu, hoặc cần kết quả rõ ràng trong thời gian ngắn.",
+        "en": "Beginners, or anyone who wants clear results in a set time.",
+        "zh": "新手，或希望在一定时间内看到明显效果的人。"
+      },
+      "includes": [
+        {
+          "vi": "Giáo án riêng theo mục tiêu",
+          "en": "A plan built for your goal",
+          "zh": "按目标定制训练计划"
+        },
+        {
+          "vi": "HLV kèm từng buổi",
+          "en": "A coach at every session",
+          "zh": "每节课教练全程陪同"
+        },
+        {
+          "vi": "Theo dõi tiến độ",
+          "en": "Progress tracking",
+          "zh": "进度跟踪"
+        }
+      ],
+      "firstSession": {
+        "vi": "Trao đổi mục tiêu, kiểm tra tư thế và sức bền, rồi tập nhẹ cùng HLV.",
+        "en": "Talk through your goal, check posture and fitness, then a light session with your coach.",
+        "zh": "沟通目标，评估体态与体能，然后与教练轻松训练。"
+      },
+      "format": {
+        "vi": "1 kèm 1",
+        "en": "One-to-one",
+        "zh": "一对一"
+      },
+      "withCoach": true,
+      "intensity": 3
     },
     {
       "name": {
@@ -292,7 +355,36 @@
           "sortOrder": 2,
           "needsConfirmation": true
         }
-      ]
+      ],
+      "audience": {
+        "vi": "Người muốn cải thiện tư thế, sức mạnh vùng core, hoặc hay đau lưng do ngồi nhiều.",
+        "en": "People who want better posture and core strength, or have back pain from sitting.",
+        "zh": "想改善体态与核心力量，或久坐导致腰背不适的人。"
+      },
+      "includes": [
+        {
+          "vi": "Lớp tối đa 4 người",
+          "en": "At most 4 people per class",
+          "zh": "每班最多4人"
+        },
+        {
+          "vi": "Máy reformer và thảm",
+          "en": "Reformer and mat work",
+          "zh": "核心床与垫上训练"
+        }
+      ],
+      "firstSession": {
+        "vi": "HLV hướng dẫn cách dùng máy reformer và các động tác nền tảng.",
+        "en": "Your coach shows you the reformer and the basic movements.",
+        "zh": "教练讲解核心床使用方法与基础动作。"
+      },
+      "format": {
+        "vi": "Nhóm tối đa 4 người",
+        "en": "Group of up to 4",
+        "zh": "最多4人小班"
+      },
+      "withCoach": true,
+      "intensity": 2
     },
     {
       "name": {
@@ -333,7 +425,31 @@
           "sortOrder": 2,
           "needsConfirmation": true
         }
-      ]
+      ],
+      "audience": {
+        "vi": "Người hay mỏi cơ, cứng khớp, hoặc cần phục hồi sau tập.",
+        "en": "People with tight muscles or stiff joints, or recovering after training.",
+        "zh": "肌肉紧张、关节僵硬或需要训练后恢复的人。"
+      },
+      "includes": [
+        {
+          "vi": "Giãn cơ có hỗ trợ của HLV",
+          "en": "Coach-assisted stretching",
+          "zh": "教练辅助拉伸"
+        }
+      ],
+      "firstSession": {
+        "vi": "HLV hỏi về vùng cơ hay mỏi và điều chỉnh độ giãn phù hợp.",
+        "en": "Your coach asks where you feel tight and adjusts the stretch to you.",
+        "zh": "教练了解您的紧绷部位并调整拉伸强度。"
+      },
+      "format": {
+        "vi": "1 kèm 1",
+        "en": "One-to-one",
+        "zh": "一对一"
+      },
+      "withCoach": true,
+      "intensity": 1
     }
   ],
   "classTypes": [
@@ -353,7 +469,8 @@
         "defaultCapacity": 4,
         "defaultDurationMinutes": 60,
         "sortOrder": 1,
-        "needsConfirmation": true
+        "needsConfirmation": true,
+        "color": "#a8743a"
       }
     },
     {
@@ -372,7 +489,8 @@
         "defaultCapacity": 4,
         "defaultDurationMinutes": 60,
         "sortOrder": 2,
-        "needsConfirmation": true
+        "needsConfirmation": true,
+        "color": "#4f7a6a"
       }
     },
     {
@@ -391,7 +509,8 @@
         "defaultCapacity": 4,
         "defaultDurationMinutes": 45,
         "sortOrder": 3,
-        "needsConfirmation": true
+        "needsConfirmation": true,
+        "color": "#7a5c8f"
       }
     }
   ],
@@ -612,6 +731,161 @@
       "language": "en",
       "sourceUrl": "https://maps.google.com/?cid=17417658999600818406",
       "sortOrder": 1,
+      "needsConfirmation": true
+    }
+  ],
+  "goals": [
+    {
+      "name": {
+        "vi": "Giảm mỡ",
+        "en": "Lose fat",
+        "zh": "减脂"
+      },
+      "icon": "ph:fire-duotone",
+      "advice": {
+        "vi": "Kết hợp tập sức mạnh và theo dõi tiến độ đều đặn cho kết quả rõ nhất.",
+        "en": "Strength training with regular progress checks gives the clearest results.",
+        "zh": "力量训练配合定期跟踪，效果最明显。"
+      },
+      "services": [
+        "PT 1:1",
+        "Tập gym tự do"
+      ],
+      "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "name": {
+        "vi": "Tăng cơ, khoẻ hơn",
+        "en": "Build muscle and strength",
+        "zh": "增肌与力量"
+      },
+      "icon": "ph:barbell-duotone",
+      "advice": {
+        "vi": "Giáo án tăng dần mức tạ giúp tiến bộ đều và an toàn.",
+        "en": "A plan that adds weight step by step keeps progress steady and safe.",
+        "zh": "循序渐进加重的计划让进步稳定又安全。"
+      },
+      "services": [
+        "PT 1:1",
+        "Tập gym tự do"
+      ],
+      "sortOrder": 2,
+      "needsConfirmation": true
+    },
+    {
+      "name": {
+        "vi": "Tư thế, đau lưng",
+        "en": "Posture and back pain",
+        "zh": "体态与腰背"
+      },
+      "icon": "ph:person-simple-tai-chi-duotone",
+      "advice": {
+        "vi": "Pilates tập trung vào core và tư thế, nhẹ nhàng với khớp.",
+        "en": "Pilates works on core and posture while staying gentle on the joints.",
+        "zh": "普拉提专注核心与体态，对关节温和。"
+      },
+      "services": [
+        "Pilates nhóm nhỏ",
+        "Giãn cơ trị liệu"
+      ],
+      "sortOrder": 3,
+      "needsConfirmation": true
+    },
+    {
+      "name": {
+        "vi": "Mềm dẻo, phục hồi",
+        "en": "Mobility and recovery",
+        "zh": "柔韧与恢复"
+      },
+      "icon": "ph:flower-lotus-duotone",
+      "advice": {
+        "vi": "Giãn cơ có hỗ trợ giúp cơ thể thả lỏng và vận động dễ hơn.",
+        "en": "Assisted stretching helps your body loosen up and move more easily.",
+        "zh": "辅助拉伸帮助身体放松，活动更自如。"
+      },
+      "services": [
+        "Giãn cơ trị liệu",
+        "Pilates nhóm nhỏ"
+      ],
+      "sortOrder": 4,
+      "needsConfirmation": true
+    },
+    {
+      "name": {
+        "vi": "Mới bắt đầu",
+        "en": "Just starting out",
+        "zh": "刚开始训练"
+      },
+      "icon": "ph:plant-duotone",
+      "advice": {
+        "vi": "Có HLV kèm từ đầu giúp tập đúng kỹ thuật và không bị chấn thương.",
+        "en": "Having a coach from day one means correct technique and fewer injuries.",
+        "zh": "从一开始就有教练指导，动作正确、减少受伤。"
+      },
+      "services": [
+        "PT 1:1",
+        "Pilates nhóm nhỏ"
+      ],
+      "sortOrder": 5,
+      "needsConfirmation": true
+    }
+  ],
+  "faqs": [
+    {
+      "question": {
+        "vi": "Tôi chưa tập bao giờ, có theo được không?",
+        "en": "I have never trained before. Can I keep up?",
+        "zh": "我从没练过，能跟上吗？"
+      },
+      "answer": {
+        "vi": "Được. HLV hướng dẫn từ động tác cơ bản và điều chỉnh mức tập theo sức của bạn.",
+        "en": "Yes. Your coach starts from the basics and adjusts everything to your level.",
+        "zh": "可以。教练从基础动作开始，并根据您的体能调整强度。"
+      },
+      "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "question": {
+        "vi": "Có thể tập thử trước khi đăng ký không?",
+        "en": "Can I try a session before signing up?",
+        "zh": "报名前可以先体验吗？"
+      },
+      "answer": {
+        "vi": "Bạn liên hệ qua Zalo hoặc điện thoại để hẹn buổi tập thử.",
+        "en": "Message us on Zalo or call to book a trial session.",
+        "zh": "请通过Zalo或电话联系我们预约体验课。"
+      },
+      "sortOrder": 2,
+      "needsConfirmation": true
+    },
+    {
+      "question": {
+        "vi": "Gói tập có thời hạn bao lâu?",
+        "en": "How long is a plan valid?",
+        "zh": "套餐有效期多久？"
+      },
+      "answer": {
+        "vi": "Mỗi gói có thời hạn ghi ngay trong bảng giá, tính từ ngày bắt đầu tập.",
+        "en": "Each plan shows its validity in the price list, counted from your first session.",
+        "zh": "每个套餐的有效期都写在价目表中，从首次训练开始计算。"
+      },
+      "sortOrder": 3,
+      "needsConfirmation": true
+    },
+    {
+      "question": {
+        "vi": "Cần mang theo gì khi đến tập?",
+        "en": "What should I bring?",
+        "zh": "训练需要带什么？"
+      },
+      "answer": {
+        "vi": "Quần áo thể thao, giày sạch và chai nước. Lớp Pilates nên mang tất chống trượt.",
+        "en": "Sportswear, clean shoes and a water bottle. For Pilates, grip socks are best.",
+        "zh": "运动服、干净的运动鞋和水杯。普拉提课建议穿防滑袜。"
+      },
+      "sortOrder": 4,
       "needsConfirmation": true
     }
   ]

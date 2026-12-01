@@ -15,6 +15,7 @@ public static class PublicEndpoints
         var group = app.MapGroup("/api/public").CacheOutput(p => p.Expire(TimeSpan.FromSeconds(60)).SetVaryByQuery("from", "days").Tag("public"));
         group.MapGet("/site", GetSite);
         group.MapGet("/schedule", GetSchedule);
+        app.MapContactEndpoint();
     }
 
     private static async Task<IResult> GetSite(AppDbContext db, TimeProvider clock, CancellationToken ct)
@@ -35,11 +36,22 @@ public static class PublicEndpoints
                 .Include(x => x.Plans.Where(p => p.IsVisible).OrderBy(p => p.SortOrder))
                 .ToListAsync(ct))
             .Select(s => new ServiceDto(s.Id, s.Name, s.Description, s.Icon,
+                s.Audience, s.Includes, s.FirstSession, s.Format, s.WithCoach, s.Intensity,
                 s.Plans.Select(p => ToDto(p, today)).ToList()))
             .ToList();
+        var serviceIds = services.Select(s => s.Id).ToHashSet();
+
+        var goals = (await db.Goals.AsNoTracking().Where(x => x.IsVisible).OrderBy(x => x.SortOrder).ToListAsync(ct))
+            .Select(g => new GoalDto(g.Id, g.Name, g.Icon, g.Advice, g.ServiceIds.Where(serviceIds.Contains).ToList()))
+            .Where(g => g.ServiceIds.Count > 0)
+            .ToList();
+
+        var faqs = await db.Faqs.AsNoTracking().Where(x => x.IsVisible).OrderBy(x => x.SortOrder)
+            .Select(x => new FaqDto(x.Id, x.Question, x.Answer))
+            .ToListAsync(ct);
 
         var classTypes = await db.ClassTypes.AsNoTracking().Where(x => x.IsVisible).OrderBy(x => x.SortOrder)
-            .Select(x => new ClassTypeDto(x.Id, x.Name, x.Description, x.DefaultCapacity, x.DefaultDurationMinutes))
+            .Select(x => new ClassTypeDto(x.Id, x.Name, x.Description, x.DefaultCapacity, x.DefaultDurationMinutes, x.Color))
             .ToListAsync(ct);
 
         var owners = site.OwnerReviewerNames;
@@ -73,9 +85,9 @@ public static class PublicEndpoints
                 Primary(site.Contacts, ContactKind.TikTok), Primary(site.Contacts, ContactKind.Instagram), Primary(site.Contacts, ContactKind.WeChat)),
             site.Contacts,
             announcementLive ? site.Announcement : null,
-            site.GoogleRating, site.GoogleReviewCount,
+            site.GoogleRating, site.GoogleReviewCount, site.GoogleRatingUpdatedOn,
             site.LogoUrl, site.HeroImageUrl, site.ShareImageUrl,
-            coaches, services, classTypes, reviews, gallery));
+            coaches, services, goals, faqs, classTypes, reviews, gallery));
     }
 
     /// <summary>Dated classes for a range: ?from=2026-12-07&amp;days=7 (defaults: today, 7 days, max 31).</summary>
@@ -119,9 +131,9 @@ public sealed record SiteDto(
     LocalizedText Address, double Latitude, double Longitude, string GoogleMapsUrl, string MapEmbedUrl,
     List<OpeningHours> OpeningHours, List<SpecialHoursDto> SpecialHours, SocialLinksDto Socials, List<ContactChannel> Contacts,
     LocalizedText? Announcement,
-    double? GoogleRating, int? GoogleReviewCount,
+    double? GoogleRating, int? GoogleReviewCount, DateOnly? GoogleRatingUpdatedOn,
     string? LogoUrl, string? HeroImageUrl, string? ShareImageUrl,
-    List<CoachDto> Coaches, List<ServiceDto> Services, List<ClassTypeDto> ClassTypes,
+    List<CoachDto> Coaches, List<ServiceDto> Services, List<GoalDto> Goals, List<FaqDto> Faqs, List<ClassTypeDto> ClassTypes,
     List<ReviewDto> Reviews, List<MediaDto> Gallery);
 
 public sealed record SocialLinksDto(string? FacebookUrl, string? MessengerUrl, string? TikTokUrl, string? InstagramUrl, string? WeChatId);
@@ -132,12 +144,18 @@ public sealed record CoachDto(int Id, string Name, LocalizedText Role, Localized
     List<LocalizedText> Specialties, List<LocalizedText> Certifications, int? YearsExperience, List<string> Languages,
     List<int> ClassTypeIds);
 
-public sealed record ServiceDto(int Id, LocalizedText Name, LocalizedText Description, string Icon, List<PlanDto> Plans);
+public sealed record ServiceDto(int Id, LocalizedText Name, LocalizedText Description, string Icon,
+    LocalizedText? Audience, List<LocalizedText> Includes, LocalizedText? FirstSession, LocalizedText? Format, bool WithCoach, int? Intensity,
+    List<PlanDto> Plans);
+
+public sealed record GoalDto(int Id, LocalizedText Name, string Icon, LocalizedText? Advice, List<int> ServiceIds);
+
+public sealed record FaqDto(int Id, LocalizedText Question, LocalizedText Answer);
 
 public sealed record PlanDto(int Id, LocalizedText Name, int? Sessions, int? ValidityDays, long? PriceVnd, long? RegularPriceVnd,
     DateOnly? PromoUntil, long? PerSessionVnd, bool IsHighlighted, LocalizedText? Note);
 
-public sealed record ClassTypeDto(int Id, LocalizedText Name, LocalizedText Description, int DefaultCapacity, int DefaultDurationMinutes);
+public sealed record ClassTypeDto(int Id, LocalizedText Name, LocalizedText Description, int DefaultCapacity, int DefaultDurationMinutes, string Color);
 
 public sealed record ScheduleDto(DateOnly From, int Days, List<OccurrenceDto> Classes, List<SpecialHoursDto> Closures);
 

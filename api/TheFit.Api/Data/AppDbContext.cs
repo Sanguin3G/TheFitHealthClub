@@ -16,6 +16,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<ClassException> ClassExceptions => Set<ClassException>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<MediaItem> Media => Set<MediaItem>();
+    public DbSet<Goal> Goals => Set<Goal>();
+    public DbSet<FaqItem> Faqs => Set<FaqItem>();
+    public DbSet<ContactRequest> ContactRequests => Set<ContactRequest>();
+    public DbSet<ChangeLogEntry> ChangeLog => Set<ChangeLogEntry>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -64,7 +68,45 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Icon).HasMaxLength(80);
             e.OwnsOne(x => x.Name, o => o.ToJson());
             e.OwnsOne(x => x.Description, o => o.ToJson());
+            e.OwnsOne(x => x.Audience, o => o.ToJson());
+            e.OwnsOne(x => x.FirstSession, o => o.ToJson());
+            e.OwnsOne(x => x.Format, o => o.ToJson());
+            e.OwnsMany(x => x.Includes, o => o.ToJson());
             e.HasMany(x => x.Plans).WithOne(x => x.Service).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<Goal>(e =>
+        {
+            e.Property(x => x.Icon).HasMaxLength(80);
+            e.OwnsOne(x => x.Name, o => o.ToJson());
+            e.OwnsOne(x => x.Advice, o => o.ToJson());
+        });
+
+        b.Entity<FaqItem>(e =>
+        {
+            e.OwnsOne(x => x.Question, o => o.ToJson());
+            e.OwnsOne(x => x.Answer, o => o.ToJson());
+        });
+
+        b.Entity<ContactRequest>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(100);
+            e.Property(x => x.Phone).HasMaxLength(30);
+            e.Property(x => x.Message).HasMaxLength(1000);
+            e.Property(x => x.PreferredContact).HasMaxLength(10);
+            e.Property(x => x.Topic).HasMaxLength(200);
+            e.Property(x => x.Language).HasMaxLength(5);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.AdminNote).HasMaxLength(2000);
+            e.HasIndex(x => new { x.Status, x.CreatedAt });
+        });
+
+        b.Entity<ChangeLogEntry>(e =>
+        {
+            e.Property(x => x.Area).HasMaxLength(40);
+            e.Property(x => x.Action).HasMaxLength(16);
+            e.Property(x => x.Title).HasMaxLength(200);
+            e.HasIndex(x => x.At);
         });
 
         b.Entity<Plan>(e =>
@@ -75,6 +117,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
         b.Entity<ClassType>(e =>
         {
+            e.Property(x => x.Color).HasMaxLength(9);
             e.OwnsOne(x => x.Name, o => o.ToJson());
             e.OwnsOne(x => x.Description, o => o.ToJson());
         });

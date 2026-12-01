@@ -13,7 +13,7 @@ using TheFit.Api.Data;
 namespace TheFit.Api.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261201093452_InitialCreate")]
+    [Migration("20261201101135_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -226,6 +226,39 @@ namespace TheFit.Api.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("TheFit.Api.Domain.ChangeLogEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Area")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At");
+
+                    b.ToTable("ChangeLog");
+                });
+
             modelBuilder.Entity("TheFit.Api.Domain.ClassException", b =>
                 {
                     b.Property<int>("Id")
@@ -331,6 +364,11 @@ namespace TheFit.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -399,6 +437,129 @@ namespace TheFit.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Coaches");
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.ContactRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<string>("Message")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("PreferredContact")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Topic")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ContactRequests");
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.FaqItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NeedsConfirmation")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Faqs");
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.Goal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NeedsConfirmation")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<List<int>>("ServiceIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Goals");
                 });
 
             modelBuilder.Entity("TheFit.Api.Domain.MediaItem", b =>
@@ -582,6 +743,9 @@ namespace TheFit.Api.Data.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<int?>("Intensity")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsVisible")
                         .HasColumnType("boolean");
 
@@ -593,6 +757,9 @@ namespace TheFit.Api.Data.Migrations
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("WithCoach")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
@@ -628,6 +795,9 @@ namespace TheFit.Api.Data.Migrations
 
                     b.Property<double?>("GoogleRating")
                         .HasColumnType("double precision");
+
+                    b.Property<DateOnly?>("GoogleRatingUpdatedOn")
+                        .HasColumnType("date");
 
                     b.Property<int?>("GoogleReviewCount")
                         .HasColumnType("integer");
@@ -974,6 +1144,115 @@ namespace TheFit.Api.Data.Migrations
                     b.Navigation("Specialties");
                 });
 
+            modelBuilder.Entity("TheFit.Api.Domain.FaqItem", b =>
+                {
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Answer", b1 =>
+                        {
+                            b1.Property<int>("FaqItemId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("FaqItemId");
+
+                            b1.ToTable("Faqs");
+
+                            b1
+                                .ToJson("Answer")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("FaqItemId");
+                        });
+
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Question", b1 =>
+                        {
+                            b1.Property<int>("FaqItemId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("FaqItemId");
+
+                            b1.ToTable("Faqs");
+
+                            b1
+                                .ToJson("Question")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("FaqItemId");
+                        });
+
+                    b.Navigation("Answer")
+                        .IsRequired();
+
+                    b.Navigation("Question")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.Goal", b =>
+                {
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Advice", b1 =>
+                        {
+                            b1.Property<int>("GoalId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("GoalId");
+
+                            b1.ToTable("Goals");
+
+                            b1
+                                .ToJson("Advice")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GoalId");
+                        });
+
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Name", b1 =>
+                        {
+                            b1.Property<int>("GoalId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("GoalId");
+
+                            b1.ToTable("Goals");
+
+                            b1
+                                .ToJson("Name")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GoalId");
+                        });
+
+                    b.Navigation("Advice");
+
+                    b.Navigation("Name")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TheFit.Api.Domain.MediaItem", b =>
                 {
                     b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Alt", b1 =>
@@ -1067,6 +1346,29 @@ namespace TheFit.Api.Data.Migrations
 
             modelBuilder.Entity("TheFit.Api.Domain.Service", b =>
                 {
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Audience", b1 =>
+                        {
+                            b1.Property<int>("ServiceId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("ServiceId");
+
+                            b1.ToTable("Services");
+
+                            b1
+                                .ToJson("Audience")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ServiceId");
+                        });
+
                     b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Description", b1 =>
                         {
                             b1.Property<int>("ServiceId");
@@ -1084,6 +1386,78 @@ namespace TheFit.Api.Data.Migrations
 
                             b1
                                 .ToJson("Description")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ServiceId");
+                        });
+
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "FirstSession", b1 =>
+                        {
+                            b1.Property<int>("ServiceId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("ServiceId");
+
+                            b1.ToTable("Services");
+
+                            b1
+                                .ToJson("FirstSession")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ServiceId");
+                        });
+
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Format", b1 =>
+                        {
+                            b1.Property<int>("ServiceId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("ServiceId");
+
+                            b1.ToTable("Services");
+
+                            b1
+                                .ToJson("Format")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ServiceId");
+                        });
+
+                    b.OwnsMany("TheFit.Api.Domain.LocalizedText", "Includes", b1 =>
+                        {
+                            b1.Property<int>("ServiceId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("ServiceId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Services");
+
+                            b1
+                                .ToJson("Includes")
                                 .HasColumnType("jsonb");
 
                             b1.WithOwner()
@@ -1113,8 +1487,16 @@ namespace TheFit.Api.Data.Migrations
                                 .HasForeignKey("ServiceId");
                         });
 
+                    b.Navigation("Audience");
+
                     b.Navigation("Description")
                         .IsRequired();
+
+                    b.Navigation("FirstSession");
+
+                    b.Navigation("Format");
+
+                    b.Navigation("Includes");
 
                     b.Navigation("Name")
                         .IsRequired();

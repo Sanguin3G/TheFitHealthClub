@@ -54,6 +54,22 @@ namespace TheFit.Api.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ChangeLog",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    At = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    Area = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    Action = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    Title = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChangeLog", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ClassTypes",
                 columns: table => new
                 {
@@ -61,6 +77,7 @@ namespace TheFit.Api.Data.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     DefaultCapacity = table.Column<int>(type: "integer", nullable: false),
                     DefaultDurationMinutes = table.Column<int>(type: "integer", nullable: false),
+                    Color = table.Column<string>(type: "character varying(9)", maxLength: 9, nullable: false),
                     SortOrder = table.Column<int>(type: "integer", nullable: false),
                     IsVisible = table.Column<bool>(type: "boolean", nullable: false),
                     NeedsConfirmation = table.Column<bool>(type: "boolean", nullable: false),
@@ -97,6 +114,68 @@ namespace TheFit.Api.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Coaches", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ContactRequests",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Phone = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    Message = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    PreferredContact = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                    Topic = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    Language = table.Column<string>(type: "character varying(5)", maxLength: 5, nullable: false),
+                    Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    AdminNote = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ContactRequests", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Faqs",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    SortOrder = table.Column<int>(type: "integer", nullable: false),
+                    IsVisible = table.Column<bool>(type: "boolean", nullable: false),
+                    NeedsConfirmation = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    Answer = table.Column<string>(type: "jsonb", nullable: false),
+                    Question = table.Column<string>(type: "jsonb", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Faqs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Goals",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Icon = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    ServiceIds = table.Column<List<int>>(type: "integer[]", nullable: false),
+                    SortOrder = table.Column<int>(type: "integer", nullable: false),
+                    IsVisible = table.Column<bool>(type: "boolean", nullable: false),
+                    NeedsConfirmation = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    Advice = table.Column<string>(type: "jsonb", nullable: true),
+                    Name = table.Column<string>(type: "jsonb", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Goals", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -154,12 +233,18 @@ namespace TheFit.Api.Data.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Icon = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    WithCoach = table.Column<bool>(type: "boolean", nullable: false),
+                    Intensity = table.Column<int>(type: "integer", nullable: true),
                     SortOrder = table.Column<int>(type: "integer", nullable: false),
                     IsVisible = table.Column<bool>(type: "boolean", nullable: false),
                     NeedsConfirmation = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    Audience = table.Column<string>(type: "jsonb", nullable: true),
                     Description = table.Column<string>(type: "jsonb", nullable: false),
+                    FirstSession = table.Column<string>(type: "jsonb", nullable: true),
+                    Format = table.Column<string>(type: "jsonb", nullable: true),
+                    Includes = table.Column<string>(type: "jsonb", nullable: true),
                     Name = table.Column<string>(type: "jsonb", nullable: false)
                 },
                 constraints: table =>
@@ -185,6 +270,7 @@ namespace TheFit.Api.Data.Migrations
                     ShareImageUrl = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
                     GoogleRating = table.Column<double>(type: "double precision", nullable: true),
                     GoogleReviewCount = table.Column<int>(type: "integer", nullable: true),
+                    GoogleRatingUpdatedOn = table.Column<DateOnly>(type: "date", nullable: true),
                     OwnerReviewerNames = table.Column<List<string>>(type: "text[]", nullable: false),
                     NeedsConfirmation = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -459,6 +545,11 @@ namespace TheFit.Api.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_ChangeLog_At",
+                table: "ChangeLog",
+                column: "At");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ClassExceptions_ClassSlotId_Date",
                 table: "ClassExceptions",
                 columns: new[] { "ClassSlotId", "Date" },
@@ -478,6 +569,11 @@ namespace TheFit.Api.Data.Migrations
                 name: "IX_ClassSlots_Day_StartTime",
                 table: "ClassSlots",
                 columns: new[] { "Day", "StartTime" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ContactRequests_Status_CreatedAt",
+                table: "ContactRequests",
+                columns: new[] { "Status", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Plans_ServiceId",
@@ -517,7 +613,19 @@ namespace TheFit.Api.Data.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "ChangeLog");
+
+            migrationBuilder.DropTable(
                 name: "ClassExceptions");
+
+            migrationBuilder.DropTable(
+                name: "ContactRequests");
+
+            migrationBuilder.DropTable(
+                name: "Faqs");
+
+            migrationBuilder.DropTable(
+                name: "Goals");
 
             migrationBuilder.DropTable(
                 name: "Media");

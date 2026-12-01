@@ -1,8 +1,11 @@
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TheFit.Api.Data;
+using TheFit.Api.Features.Public;
 
 namespace TheFit.Api.Tests;
 
@@ -15,7 +18,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string AdminEmail = "owner@test.local";
     public const string AdminPassword = "Test-Owner-Pass1";
 
-    private readonly string _mediaRoot =Path.Combine(Path.GetTempPath(), $"thefit_media_{Guid.NewGuid():N}");
+    private readonly string _mediaRoot = Path.Combine(Path.GetTempPath(), $"thefit_media_{Guid.NewGuid():N}");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -25,6 +28,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Media:Root", _mediaRoot);
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
+        builder.ConfigureTestServices(s => s.Replace(ServiceDescriptor.Singleton<ITurnstile>(new FakeTurnstile())));
+    }
+
+    /// <summary>Accepts only the token "pass", without calling Cloudflare.</summary>
+    private sealed class FakeTurnstile : ITurnstile
+    {
+        public Task<bool> VerifyAsync(string? token, string? remoteIp, CancellationToken ct) => Task.FromResult(token == "pass");
     }
 
     public AppDbContext CreateDbContext() => Services.CreateScope().ServiceProvider.GetRequiredService<AppDbContext>();

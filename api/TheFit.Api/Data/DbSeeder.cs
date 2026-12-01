@@ -37,7 +37,16 @@ public static class DbSeeder
         db.SpecialHours.AddRange(seed.SpecialHours);
         var classTypes = seed.ClassTypes.ToDictionary(c => c.Key, c => c.Type);
         db.ClassTypes.AddRange(classTypes.Values);
+        db.Faqs.AddRange(seed.Faqs);
         await db.SaveChangesAsync(ct);
+
+        // Goals point at services by their Vietnamese name in the seed file.
+        var serviceIds = seed.Services.ToDictionary(s => s.Name.Vi, s => s.Id);
+        db.Goals.AddRange(seed.Goals.Select(g => new Goal
+        {
+            Name = g.Name, Icon = g.Icon, Advice = g.Advice, SortOrder = g.SortOrder, NeedsConfirmation = g.NeedsConfirmation,
+            ServiceIds = g.Services.Select(n => serviceIds[n]).ToList(),
+        }));
 
         // Slots reference class types by key and coaches by name in the seed file.
         var coachIds = seed.Coaches.ToDictionary(c => c.Name, c => c.Id);
@@ -79,7 +88,11 @@ public static class DbSeeder
         List<SeedSlot> ClassSlots,
         List<SpecialHours> SpecialHours,
         List<Review> Reviews,
-        List<MediaItem> Media);
+        List<MediaItem> Media,
+        List<SeedGoal> Goals,
+        List<FaqItem> Faqs);
+
+    private sealed record SeedGoal(LocalizedText Name, string Icon, LocalizedText? Advice, List<string> Services, int SortOrder, bool NeedsConfirmation);
 
     private sealed record SeedClassType(string Key, ClassType Type);
 

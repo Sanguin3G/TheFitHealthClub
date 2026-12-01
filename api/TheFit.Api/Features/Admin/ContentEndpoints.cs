@@ -9,7 +9,7 @@ namespace TheFit.Api.Features.Admin;
 /// GET /x, POST /x, PUT /x/{id}, DELETE /x/{id}, POST /x/order (ids in display order).
 /// Each type copies only the fields the admin may change, so request bodies can't overwrite anything else.
 /// </summary>
-public static class ContentEndpoints
+public static partial class ContentEndpoints
 {
     public static void MapContentEndpoints(this RouteGroupBuilder admin)
     {
@@ -18,15 +18,20 @@ public static class ContentEndpoints
         admin.MapPut("/settings", UpdateSettings);
         admin.MapPost("/uploads", Upload).DisableAntiforgery();
 
-        admin.MapCrud<Coach>("coaches", db => db.Coaches.OrderBy(x => x.SortOrder), ApplyCoach, c => Require(c.Name, "name"));
-        admin.MapCrud<Service>("services", db => db.Services.OrderBy(x => x.SortOrder), ApplyService, s => Require(s.Name.Vi, "name"));
-        admin.MapCrud<Plan>("plans", db => db.Plans.OrderBy(x => x.ServiceId).ThenBy(x => x.SortOrder), ApplyPlan, p => Require(p.Name.Vi, "name"));
-        admin.MapCrud<ClassType>("class-types", db => db.ClassTypes.OrderBy(x => x.SortOrder), ApplyClassType, c => Require(c.Name.Vi, "name"));
-        admin.MapCrud<ClassSlot>("class-slots", db => db.ClassSlots.OrderBy(x => x.Day).ThenBy(x => x.StartTime), ApplySlot, s => s.DurationMinutes is < 10 or > 300 ? Error("durationMinutes") : null);
-        admin.MapCrud<ClassException>("class-exceptions", db => db.ClassExceptions.OrderBy(x => x.Date), ApplyException, _ => null);
-        admin.MapCrud<SpecialHours>("special-hours", db => db.SpecialHours.OrderBy(x => x.Date), ApplySpecialHours, _ => null);
-        admin.MapCrud<Review>("reviews", db => db.Reviews.OrderBy(x => x.SortOrder), ApplyReview, r => Require(r.Text, "text") ?? Require(r.AuthorName, "authorName"));
-        admin.MapCrud<MediaItem>("media", db => db.Media.OrderBy(x => x.Category).ThenBy(x => x.SortOrder), ApplyMedia, m => Require(m.Url, "url"));
+        admin.MapCrud<Coach>("coaches", db => db.Coaches.OrderBy(x => x.SortOrder), ApplyCoach, c => Require(c.Name, "name"), c => c.Name);
+        admin.MapCrud<Service>("services", db => db.Services.OrderBy(x => x.SortOrder), ApplyService, ValidateService, s => s.Name.Vi);
+        admin.MapCrud<Plan>("plans", db => db.Plans.OrderBy(x => x.ServiceId).ThenBy(x => x.SortOrder), ApplyPlan, p => Require(p.Name.Vi, "name"), p => p.Name.Vi);
+        admin.MapCrud<Goal>("goals", db => db.Goals.OrderBy(x => x.SortOrder), ApplyGoal, g => Require(g.Name.Vi, "name"), g => g.Name.Vi);
+        admin.MapCrud<FaqItem>("faqs", db => db.Faqs.OrderBy(x => x.SortOrder), ApplyFaq, f => Require(f.Question.Vi, "question") ?? Require(f.Answer.Vi, "answer"), f => f.Question.Vi);
+        admin.MapCrud<ClassType>("class-types", db => db.ClassTypes.OrderBy(x => x.SortOrder), ApplyClassType, ValidateClassType, c => c.Name.Vi);
+        admin.MapCrud<ClassSlot>("class-slots", db => db.ClassSlots.OrderBy(x => x.Day).ThenBy(x => x.StartTime), ApplySlot, s => s.DurationMinutes is < 10 or > 300 ? Error("durationMinutes") : null, s => $"{VietnameseDay(s.Day)} {s.StartTime:HH:mm}");
+        admin.MapCrud<ClassException>("class-exceptions", db => db.ClassExceptions.OrderBy(x => x.Date), ApplyException, _ => null, e => $"Buổi {e.Date:dd/MM}");
+        admin.MapCrud<SpecialHours>("special-hours", db => db.SpecialHours.OrderBy(x => x.Date), ApplySpecialHours, _ => null, s => $"{s.Date:dd/MM/yyyy}");
+        admin.MapCrud<Review>("reviews", db => db.Reviews.OrderBy(x => x.SortOrder), ApplyReview, r => Require(r.Text, "text") ?? Require(r.AuthorName, "authorName"), r => r.AuthorName);
+        admin.MapCrud<MediaItem>("media", db => db.Media.OrderBy(x => x.Category).ThenBy(x => x.SortOrder), ApplyMedia, m => Require(m.Url, "url"), m => string.IsNullOrWhiteSpace(m.Alt.Vi) ? "Ảnh" : m.Alt.Vi);
+
+        admin.MapGet("/changes", async (AppDbContext db) => await db.ChangeLog.AsNoTracking().OrderByDescending(x => x.At).Take(15).ToListAsync());
+        admin.MapRequestEndpoints();
     }
 
     // ───────────────────────────── Generic list endpoints ─────────────────────────────
@@ -35,7 +40,8 @@ public static class ContentEndpoints
         this RouteGroupBuilder admin, string path,
         Func<AppDbContext, IQueryable<T>> list,
         Action<T, T> apply,
-        Func<T, Dictionary<string, string[]>?> validate)
+        Func<T, Dictionary<string, string[]>?> validate,
+        Func<T, string> describe)
         where T : class, IHasId, new()
     {
         var g = admin.MapGroup($"/{path}");
@@ -49,6 +55,7 @@ public static class ContentEndpoints
             apply(body, entity);
             if (entity is ContentItem item && body is ContentItem b) item.SortOrder = b.SortOrder;
             db.Set<T>().Add(entity);
+            ChangeLog.Add(db, path, "added", describe(entity));
             await db.SaveChangesAsync();
             return Results.Ok(entity);
         });
@@ -59,6 +66,7 @@ public static class ContentEndpoints
             if (entity is null) return Results.NotFound();
             if (validate(body) is { } errors) return Results.ValidationProblem(errors);
             apply(body, entity);
+            ChangeLog.Add(db, path, "updated", describe(entity));
             await db.SaveChangesAsync();
             return Results.Ok(entity);
         });
@@ -68,6 +76,7 @@ public static class ContentEndpoints
             var entity = await db.Set<T>().FindAsync(id);
             if (entity is null) return Results.NotFound();
             db.Remove(entity);
+            ChangeLog.Add(db, path, "deleted", describe(entity));
             await db.SaveChangesAsync();
             return Results.NoContent();
         });
@@ -78,6 +87,7 @@ public static class ContentEndpoints
             {
                 var items = await db.Set<T>().Where(x => ids.Contains(x.Id)).ToListAsync();
                 foreach (var item in items.Cast<ContentItem>()) item.SortOrder = Array.IndexOf(ids, item.Id) + 1;
+                ChangeLog.Add(db, path, "reordered", "");
                 await db.SaveChangesAsync();
                 return Results.NoContent();
             });
@@ -102,6 +112,23 @@ public static class ContentEndpoints
     {
         ApplyCommon(f, t);
         t.Name = f.Name; t.Description = f.Description; t.Icon = f.Icon;
+        t.Audience = f.Audience; t.Includes = f.Includes; t.FirstSession = f.FirstSession;
+        t.Format = f.Format; t.WithCoach = f.WithCoach; t.Intensity = f.Intensity;
+    }
+
+    private static Dictionary<string, string[]>? ValidateService(Service s) =>
+        Require(s.Name.Vi, "name") ?? (s.Intensity is < 1 or > 3 ? Error("intensity") : null);
+
+    private static void ApplyGoal(Goal f, Goal t)
+    {
+        ApplyCommon(f, t);
+        t.Name = f.Name; t.Icon = f.Icon; t.Advice = f.Advice; t.ServiceIds = f.ServiceIds.Distinct().ToList();
+    }
+
+    private static void ApplyFaq(FaqItem f, FaqItem t)
+    {
+        ApplyCommon(f, t);
+        t.Question = f.Question; t.Answer = f.Answer;
     }
 
     private static void ApplyPlan(Plan f, Plan t)
@@ -116,8 +143,16 @@ public static class ContentEndpoints
     {
         ApplyCommon(f, t);
         t.Name = f.Name; t.Description = f.Description;
-        t.DefaultCapacity = f.DefaultCapacity; t.DefaultDurationMinutes = f.DefaultDurationMinutes;
+        t.DefaultCapacity = f.DefaultCapacity; t.DefaultDurationMinutes = f.DefaultDurationMinutes; t.Color = f.Color;
     }
+
+    private static Dictionary<string, string[]>? ValidateClassType(ClassType c) =>
+        Require(c.Name.Vi, "name") ?? (HexColor().IsMatch(c.Color) ? null : Error("color", "Use a colour like #a8743a."));
+
+    [System.Text.RegularExpressions.GeneratedRegex("^#[0-9a-fA-F]{6}$")]
+    private static partial System.Text.RegularExpressions.Regex HexColor();
+
+    private static string VietnameseDay(DayOfWeek d) => d == DayOfWeek.Sunday ? "Chủ nhật" : $"Thứ {(int)d + 1}";
 
     private static void ApplySlot(ClassSlot f, ClassSlot t)
     {
@@ -169,9 +204,10 @@ public static class ContentEndpoints
         t.AnnouncementEnabled = f.AnnouncementEnabled; t.Announcement = f.Announcement;
         t.AnnouncementFrom = f.AnnouncementFrom; t.AnnouncementUntil = f.AnnouncementUntil;
         t.LogoUrl = f.LogoUrl; t.HeroImageUrl = f.HeroImageUrl; t.ShareImageUrl = f.ShareImageUrl;
-        t.GoogleRating = f.GoogleRating; t.GoogleReviewCount = f.GoogleReviewCount;
+        t.GoogleRating = f.GoogleRating; t.GoogleReviewCount = f.GoogleReviewCount; t.GoogleRatingUpdatedOn = f.GoogleRatingUpdatedOn;
         t.OwnerReviewerNames = f.OwnerReviewerNames; t.NeedsConfirmation = f.NeedsConfirmation;
 
+        ChangeLog.Add(db, "settings", "updated", "Thông tin chung");
         await db.SaveChangesAsync();
         return Results.Ok(t);
     }
@@ -210,7 +246,10 @@ public static class ContentEndpoints
                 classSlots = await db.ClassSlots.CountAsync(x => x.NeedsConfirmation),
                 reviews = await db.Reviews.CountAsync(x => x.NeedsConfirmation),
                 media = await db.Media.CountAsync(x => x.NeedsConfirmation),
+                goals = await db.Goals.CountAsync(x => x.NeedsConfirmation),
+                faqs = await db.Faqs.CountAsync(x => x.NeedsConfirmation),
             },
+            newRequests = await db.ContactRequests.CountAsync(x => x.Status == RequestStatus.New),
             totals = new
             {
                 coaches = await db.Coaches.CountAsync(),
@@ -218,13 +257,15 @@ public static class ContentEndpoints
                 classSlots = await db.ClassSlots.CountAsync(),
                 reviews = await db.Reviews.CountAsync(),
                 media = await db.Media.CountAsync(),
+                goals = await db.Goals.CountAsync(),
+                faqs = await db.Faqs.CountAsync(),
             },
         });
     }
 
-    private static Dictionary<string, string[]>? Require(string? value, string field) =>
+    internal static Dictionary<string, string[]>? Require(string? value, string field) =>
         string.IsNullOrWhiteSpace(value) ? Error(field, "This field is required.") : null;
 
-    private static Dictionary<string, string[]> Error(string field, string message = "This value is not valid.") =>
+    internal static Dictionary<string, string[]> Error(string field, string message = "This value is not valid.") =>
         new() { [field] = [message] };
 }
