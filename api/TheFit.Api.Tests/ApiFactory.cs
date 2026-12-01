@@ -12,7 +12,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly string _connectionString =
         $"Host=localhost;Port=5433;Database=thefit_test_{Guid.NewGuid():N};Username=thefit;Password=thefit_dev_only";
 
-    private readonly string _mediaRoot = Path.Combine(Path.GetTempPath(), $"thefit_media_{Guid.NewGuid():N}");
+    public const string AdminEmail = "owner@test.local";
+    public const string AdminPassword = "Test-Owner-Pass1";
+
+    private readonly string _mediaRoot =Path.Combine(Path.GetTempPath(), $"thefit_media_{Guid.NewGuid():N}");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -20,6 +23,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Default", _connectionString);
         builder.UseSetting("Seed:Path", Path.Combine(RepoRoot(), "seed", "content.json"));
         builder.UseSetting("Media:Root", _mediaRoot);
+        builder.UseSetting("Admin:Email", AdminEmail);
+        builder.UseSetting("Admin:Password", AdminPassword);
     }
 
     public AppDbContext CreateDbContext() => Services.CreateScope().ServiceProvider.GetRequiredService<AppDbContext>();
