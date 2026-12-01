@@ -83,7 +83,10 @@
     "closed": "Nghỉ",
     "googleMaps": "Mở Google Maps",
     "appleMaps": "Mở Apple Maps",
-    "special": "Ngày đặc biệt"
+    "special": "Ngày đặc biệt",
+    "address": "Địa chỉ",
+    "reach": "Điện thoại & nhắn tin",
+    "social": "Mạng xã hội"
   },
   "contact": {
     "label": "Liên hệ",
@@ -95,7 +98,19 @@
     "tiktok": "TikTok",
     "facebook": "Facebook",
     "showMap": "Hiện bản đồ",
-    "mapTitle": "Bản đồ đến phòng tập"
+    "mapTitle": "Bản đồ đến phòng tập",
+    "kinds": {
+      "Phone": "Điện thoại",
+      "Zalo": "Zalo",
+      "Email": "Email",
+      "WhatsApp": "WhatsApp",
+      "WeChat": "WeChat",
+      "Messenger": "Messenger",
+      "Facebook": "Facebook",
+      "TikTok": "TikTok",
+      "Instagram": "Instagram",
+      "Website": "Website"
+    }
   },
   "theme": {
     "label": "Giao diện",

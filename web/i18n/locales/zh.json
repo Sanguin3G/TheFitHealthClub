@@ -83,7 +83,10 @@
     "closed": "休息",
     "googleMaps": "打开 Google 地图",
     "appleMaps": "打开 Apple 地图",
-    "special": "特殊日期"
+    "special": "特殊日期",
+    "address": "地址",
+    "reach": "电话与消息",
+    "social": "社交媒体"
   },
   "contact": {
     "label": "联系",
@@ -95,7 +98,19 @@
     "tiktok": "TikTok",
     "facebook": "Facebook",
     "showMap": "显示地图",
-    "mapTitle": "前往健身房的地图"
+    "mapTitle": "前往健身房的地图",
+    "kinds": {
+      "Phone": "电话",
+      "Zalo": "Zalo",
+      "Email": "邮箱",
+      "WhatsApp": "WhatsApp",
+      "WeChat": "微信",
+      "Messenger": "Messenger",
+      "Facebook": "Facebook",
+      "TikTok": "TikTok",
+      "Instagram": "Instagram",
+      "Website": "网站"
+    }
   },
   "theme": {
     "label": "外观",

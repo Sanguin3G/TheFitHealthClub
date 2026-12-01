@@ -65,7 +65,7 @@ if (site.value) {
     </HomeTeaser>
 
     <HomeTeaser page="contact">
-      <VisitInfo :site="site" />
+      <VisitInfo :site="site" directions />
     </HomeTeaser>
   </div>
 </template>

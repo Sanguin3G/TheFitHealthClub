@@ -9,6 +9,9 @@ export type OccurrenceStatus = 'Scheduled' | 'Changed' | 'Cancelled'
 export interface OpeningHours { day: Day, opens: string | null, closes: string | null }
 export interface SpecialHours { date: string, isClosed: boolean, opens: string | null, closes: string | null, note: LocalizedText | null }
 
+export type ContactKind = 'Phone' | 'Zalo' | 'Email' | 'Messenger' | 'WeChat' | 'WhatsApp' | 'Facebook' | 'TikTok' | 'Instagram' | 'Website'
+export interface ContactChannel { kind: ContactKind, value: string, label: LocalizedText | null, isPrimary: boolean }
+
 export interface SocialLinks {
   facebookUrl: string | null
   messengerUrl: string | null
@@ -60,6 +63,7 @@ export interface Site {
   openingHours: OpeningHours[]
   specialHours: SpecialHours[]
   socials: SocialLinks
+  contacts: ContactChannel[]
   announcement: LocalizedText | null
   googleRating: number | null
   googleReviewCount: number | null

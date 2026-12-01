@@ -83,7 +83,10 @@
     "closed": "Closed",
     "googleMaps": "Open Google Maps",
     "appleMaps": "Open Apple Maps",
-    "special": "Special days"
+    "special": "Special days",
+    "address": "Address",
+    "reach": "Phone & messaging",
+    "social": "Social"
   },
   "contact": {
     "label": "Contact",
@@ -95,7 +98,19 @@
     "tiktok": "TikTok",
     "facebook": "Facebook",
     "showMap": "Show map",
-    "mapTitle": "Map to the gym"
+    "mapTitle": "Map to the gym",
+    "kinds": {
+      "Phone": "Phone",
+      "Zalo": "Zalo",
+      "Email": "Email",
+      "WhatsApp": "WhatsApp",
+      "WeChat": "WeChat",
+      "Messenger": "Messenger",
+      "Facebook": "Facebook",
+      "TikTok": "TikTok",
+      "Instagram": "Instagram",
+      "Website": "Website"
+    }
   },
   "theme": {
     "label": "Theme",
