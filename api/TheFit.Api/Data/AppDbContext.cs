@@ -38,6 +38,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.ShareImageUrl).HasMaxLength(300);
             e.OwnsOne(x => x.Tagline, o => o.ToJson());
             e.OwnsOne(x => x.CtaText, o => o.ToJson());
+            e.OwnsOne(x => x.PricingNote, o => o.ToJson());
             e.OwnsOne(x => x.Address, o => o.ToJson());
             e.OwnsOne(x => x.Announcement, o => o.ToJson());
             e.OwnsMany(x => x.Contacts, o =>
@@ -170,6 +171,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Text).HasMaxLength(4000);
             e.Property(x => x.Language).HasMaxLength(5);
             e.Property(x => x.SourceUrl).HasMaxLength(500);
+            e.Property(x => x.ContactEmail).HasMaxLength(254);
+            e.Property(x => x.ContactPhone).HasMaxLength(30);
             e.HasIndex(x => new { x.Source, x.ExternalId }).IsUnique().HasFilter("\"ExternalId\" IS NOT NULL");
         });
 

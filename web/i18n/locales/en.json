@@ -86,7 +86,12 @@
     "yourReview": "Your review",
     "textLength": "Write 10 to 2000 characters.",
     "thanks": "Thank you! Your review will appear once the studio approves it.",
-    "moderated": "Only your name and review are shown. No email or phone needed."
+    "moderated": "Only your name and review are shown. No email or phone needed.",
+    "stars": "{n} stars",
+    "shortName": "Show my name shortened",
+    "photoBy": "Photo by {name}",
+    "privateTitle": "Not shown publicly",
+    "privateLead": "Optional. Only the studio can see these, to confirm you’re a member or get back to you."
   },
   "visit": {
     "hours": "Opening hours",
@@ -240,7 +245,8 @@
       "name": "Please enter your name (up to 100 characters).",
       "phone": "That phone number doesn’t look right. Example: 0912 345 678.",
       "message": "The message is too long; please keep it under 1000 characters.",
-      "description": "Please describe the problem (at least 10 characters)."
+      "description": "Please describe the problem (at least 10 characters).",
+      "email": "That email doesn’t look right. Example: name{'@'}gmail.com."
     },
     "problems": {
       "fields": "Some fields need a fix; see the red note under each one.",
@@ -250,7 +256,8 @@
       "offline": "You’re offline. Check your Wi-Fi or mobile data, then press Send again; what you typed is kept.",
       "server": "The studio’s server has a problem, so your message didn’t arrive. This isn’t your fault.",
       "useZalo": "Message us on Zalo instead",
-      "code": "Error code: {code}"
+      "code": "Error code: {code}",
+      "tooBig": "The photos are too large. Remove one or pick another, then send again."
     }
   },
   "report": {
@@ -282,5 +289,13 @@
     "retry": "Try again",
     "home": "Home page",
     "technical": "Technical details (for whoever fixes it)"
+  },
+  "photos": {
+    "label": "Photos (optional, up to 3)",
+    "screenshots": "Screenshots (optional, up to 3)",
+    "add": "Add photo",
+    "remove": "Remove this photo",
+    "reviewHint": "Photos appear with your review. Location data in photos is removed automatically.",
+    "reportHint": "A screenshot of the problem helps us fix it faster. Only the studio can see it."
   }
 }

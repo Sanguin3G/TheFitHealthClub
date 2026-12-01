@@ -8,10 +8,17 @@ const me = useState<{ email: string, name: string } | null>('admin-me')
 const inspector = useInspector()
 const menuOpen = ref(false)
 const panelOpen = useLocalStorage('thefit-admin-inspector', true)
-const newRequests = useState<number>('admin-new-requests', () => 0)
+const { summary, refresh } = useAdminCounts()
+const reporting = ref(false)
 
 const groups = [
-  { label: '', items: [{ to: '/admin', label: 'Tổng quan', icon: 'ph:squares-four-duotone' }] },
+  {
+    label: '',
+    items: [
+      { to: '/admin', label: 'Tổng quan', icon: 'ph:squares-four-duotone' },
+      { to: '/admin/thong-bao', label: 'Thông báo', icon: 'ph:bell-simple-duotone', badge: 'alerts' },
+    ],
+  },
   {
     label: 'Nội dung',
     items: [
@@ -19,13 +26,13 @@ const groups = [
       { to: '/admin/anh', label: 'Ảnh', icon: 'ph:images-duotone' },
       { to: '/admin/huan-luyen-vien', label: 'Huấn luyện viên', icon: 'ph:user-circle-duotone' },
       { to: '/admin/bang-gia', label: 'Dịch vụ & bảng giá', icon: 'ph:tag-duotone' },
-      { to: '/admin/danh-gia', label: 'Đánh giá', icon: 'ph:star-duotone' },
+      { to: '/admin/danh-gia', label: 'Đánh giá', icon: 'ph:star-duotone', badge: 'reviews' },
     ],
   },
   { label: 'Lịch', items: [{ to: '/admin/lich-tap', label: 'Lịch tập', icon: 'ph:calendar-dots-duotone' }] },
   {
     label: 'Khách hàng',
-    items: [{ to: '/admin/yeu-cau', label: 'Yêu cầu tư vấn', icon: 'ph:chat-circle-text-duotone', badge: true }],
+    items: [{ to: '/admin/hop-thu', label: 'Hộp thư', icon: 'ph:tray-duotone', badge: 'inbox' }],
   },
   { label: 'Hệ thống', items: [{ to: '/admin/tai-khoan', label: 'Tài khoản', icon: 'ph:shield-check-duotone' }] },
 ]
@@ -36,10 +43,18 @@ watch(() => route.path, () => {
   inspector.value = { stats: [], selected: null, tips: [] }
 })
 
-onMounted(async () => {
-  try { newRequests.value = (await api.get<{ newRequests: number }>('summary')).newRequests ?? 0 }
-  catch { /* shown on the dashboard instead */ }
-})
+// Badges: what's waiting. Red = needs action now.
+const badge = (key?: string) => {
+  const s = summary.value
+  if (!s || !key) return null
+  if (key === 'alerts') return s.unreadAlerts ? { n: s.unreadAlerts, urgent: s.urgentAlerts > 0, title: `${s.unreadAlerts} thông báo chưa xem` } : null
+  if (key === 'inbox') return s.newRequests + s.newReports ? { n: s.newRequests + s.newReports, urgent: true, title: `${s.newRequests} yêu cầu tư vấn, ${s.newReports} báo lỗi mới` } : null
+  if (key === 'reviews') return s.pendingReviews ? { n: s.pendingReviews, urgent: false, title: `${s.pendingReviews} đánh giá chờ duyệt` } : null
+  return null
+}
+onMounted(refresh)
+useIntervalFn(refresh, 60_000)
+watch(api.saveCount, refresh)
 
 async function logout() {
   await api.post('auth/logout')
@@ -70,7 +85,7 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
           <p v-if="g.label" class="admin__group">{{ g.label }}</p>
           <NuxtLink v-for="item in g.items" :key="item.to" :to="item.to" class="admin__link" :class="{ 'is-active': route.path === item.to }">
             <Icon :name="item.icon" /> <span>{{ item.label }}</span>
-            <span v-if="'badge' in item && newRequests" class="admin__badge" :title="`${newRequests} yêu cầu mới`">{{ newRequests }}</span>
+            <span v-if="badge(item.badge)" class="admin__badge" :class="{ 'admin__badge--calm': !badge(item.badge)!.urgent }" :title="badge(item.badge)!.title">{{ badge(item.badge)!.n }}</span>
           </NuxtLink>
         </template>
       </nav>
@@ -94,7 +109,9 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
     <footer class="admin__status">
       <span><Icon name="ph:check-circle-duotone" /> {{ api.savedAt.value ? `Đã lưu lúc ${api.savedAt.value}` : 'Chưa có thay đổi trong phiên này' }}</span>
       <span class="muted">Thay đổi hiện lên trang web ngay sau khi lưu.</span>
+      <button type="button" class="admin__report" @click="reporting = true"><Icon name="ph:bug-beetle-duotone" /> Báo lỗi</button>
     </footer>
+    <AdminReportDialog v-model="reporting" />
   </div>
 </template>
 
@@ -119,6 +136,9 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 }
 .admin__link:hover { background: var(--bg-alt); }
 .admin__link.is-active { background: var(--bg-alt); box-shadow: 3px 0 0 var(--accent) inset; font-weight: 600; }
+.admin__badge--calm { background: var(--accent) !important; }
+.admin__report { font: inherit; display: inline-flex; align-items: center; gap: 0.3rem; background: none; border: 0; color: var(--text); cursor: pointer; padding: 0.15rem 0.4rem; border-radius: 4px; }
+.admin__report:hover { background: var(--surface); }
 .admin__badge { margin-left: auto; min-width: 1.3rem; padding: 0 0.35rem; border-radius: 999px; background: #c0392b; color: #fff; font-size: 0.72rem; text-align: center; line-height: 1.3rem; }
 .admin__account { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--line); display: grid; gap: 0.1rem; }
 .admin__who { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; color: var(--muted); font-size: 0.85rem; }

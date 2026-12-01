@@ -1,30 +1,43 @@
 <script setup lang="ts">
 import type { Goal, Service } from '~/types/site'
 
-// Top of the pricing page: pick a goal → the fitting services light up in a short comparison.
-// The chosen goal lives in the URL (?muc-tieu=2) so it can be shared.
+// Pricing as a property sheet: pick a goal (optional), then one tab per service plus a "Compare" tab.
+// Only one panel shows at a time, so the page stays short. Tab and goal live in the URL (?dich-vu=2&muc-tieu=3).
+// Tab order = service order in the admin; the first service opens by default.
 const props = defineProps<{ services: Service[], goals: Goal[] }>()
 const { t } = useI18n()
 const localized = useLocalized()
-const fmt = useFormat()
 const route = useRoute()
 const router = useRouter()
 
-const goalId = computed(() => Number(route.query['muc-tieu']) || null)
-const goal = computed(() => props.goals.find(g => g.id === goalId.value) ?? null)
-const pick = (id: number | null) => router.replace({ query: { ...route.query, 'muc-tieu': id ?? undefined } })
+const COMPARE = 'so-sanh'
+const goal = computed(() => props.goals.find(g => g.id === Number(route.query['muc-tieu'])) ?? null)
 const fits = (s: Service) => goal.value?.serviceIds.includes(s.id) ?? false
-
-// Suggested services first, in the goal's order; the rest keep their usual order.
-const rows = computed(() => {
-  const g = goal.value
-  if (!g) return props.services
-  const rank = (s: Service) => { const i = g.serviceIds.indexOf(s.id); return i < 0 ? 99 : i }
-  return [...props.services].sort((a, b) => rank(a) - rank(b))
+const tab = computed(() => {
+  const q = String(route.query['dich-vu'] ?? '')
+  if (q === COMPARE) return COMPARE
+  return props.services.find(s => String(s.id) === q)?.id ?? props.services[0]?.id ?? COMPARE
 })
-const fromPrice = (s: Service) => {
-  const prices = s.plans.map(p => p.priceVnd).filter((v): v is number => v != null)
-  return prices.length ? fmt.price(Math.min(...prices)) : t('prices.contact')
+const current = computed(() => props.services.find(s => s.id === tab.value) ?? null)
+
+const go = (query: Record<string, string | number | undefined>) => router.replace({ query: { ...route.query, ...query } })
+const openTab = (id: number | string) => go({ 'dich-vu': id })
+// Picking a goal opens its best-fit service; picking it again clears it.
+function pickGoal(g: Goal) {
+  if (goal.value?.id === g.id) return go({ 'muc-tieu': undefined })
+  go({ 'muc-tieu': g.id, 'dich-vu': g.serviceIds[0] })
+}
+
+// Arrow keys move between tabs, like a desktop dialog.
+const ids = computed<(number | string)[]>(() => [...props.services.map(s => s.id), COMPARE])
+const tabEls = ref<HTMLButtonElement[]>([])
+function onKey(e: KeyboardEvent) {
+  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+  if (!step) return
+  e.preventDefault()
+  const i = (ids.value.indexOf(tab.value) + step + ids.value.length) % ids.value.length
+  openTab(ids.value[i]!)
+  nextTick(() => tabEls.value[i]?.focus())
 }
 </script>
 
@@ -32,14 +45,10 @@ const fromPrice = (s: Service) => {
   <div class="guide">
     <div v-if="goals.length" class="goals">
       <h2 class="goals__title">{{ t('pricing.goalTitle') }}</h2>
-      <div class="goals__list" role="radiogroup" :aria-label="t('pricing.goalTitle')">
-        <button
-          v-for="g in goals" :key="g.id" type="button" role="radio" class="goal"
-          :aria-checked="goalId === g.id" @click="pick(goalId === g.id ? null : g.id)"
-        >
+      <div class="goals__list" role="group" :aria-label="t('pricing.goalTitle')">
+        <button v-for="g in goals" :key="g.id" type="button" class="goal" :aria-pressed="goal?.id === g.id" @click="pickGoal(g)">
           <Icon :name="g.icon" /> {{ localized(g.name) }}
         </button>
-        <button v-if="goal" type="button" class="goal goal--reset" @click="pick(null)">{{ t('pricing.anyGoal') }}</button>
       </div>
       <Transition name="fade" mode="out-in">
         <p v-if="goal?.advice" :key="goal.id" class="goals__advice"><Icon name="ph:lightbulb-duotone" /> {{ localized(goal.advice) }}</p>
@@ -47,93 +56,80 @@ const fromPrice = (s: Service) => {
       </Transition>
     </div>
 
-    <table class="compare">
-      <caption class="sr-only">{{ t('pricing.compareTitle') }}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{{ t('pricing.service') }}</th>
-          <th scope="col">{{ t('pricing.format') }}</th>
-          <th scope="col" class="c">{{ t('pricing.coach') }}</th>
-          <th scope="col">{{ t('pricing.intensity') }}</th>
-          <th scope="col" class="num">{{ t('pricing.startsAt') }}</th>
-        </tr>
-      </thead>
-      <TransitionGroup tag="tbody" name="row">
-        <tr v-for="s in rows" :key="s.id" :class="{ 'is-fit': fits(s), 'is-dim': goal && !fits(s) }">
-          <th scope="row">
-            <a :href="`#dv-${s.id}`" class="compare__name"><Icon :name="s.icon" /> {{ localized(s.name) }}</a>
-            <span v-if="fits(s)" class="fit"><Icon name="ph:check-circle-duotone" /> {{ t('pricing.fits') }}</span>
-          </th>
-          <td :data-label="t('pricing.format')">{{ s.format ? localized(s.format) : '—' }}</td>
-          <td :data-label="t('pricing.coach')" class="c">
-            <Icon v-if="s.withCoach" name="ph:check-bold" class="yes" :aria-label="t('pricing.yes')" />
-            <span v-else class="muted">—</span>
-          </td>
-          <td :data-label="t('pricing.intensity')">
-            <span v-if="s.intensity" class="meter" :title="t(`pricing.levels.${s.intensity - 1}`)">
-              <i v-for="n in 3" :key="n" :class="{ on: n <= s.intensity }" />
-              <span class="meter__label">{{ t(`pricing.levels.${s.intensity - 1}`) }}</span>
-            </span>
-            <span v-else class="muted">—</span>
-          </td>
-          <td :data-label="t('pricing.startsAt')" class="num"><strong>{{ fromPrice(s) }}</strong></td>
-        </tr>
-      </TransitionGroup>
-    </table>
+    <div class="sheet">
+      <div class="tabs" role="tablist" :aria-label="t('nav.pricing')" @keydown="onKey">
+        <button
+          v-for="(s, i) in services" :id="`tab-${s.id}`" :key="s.id" :ref="el => { if (el) tabEls[i] = el as HTMLButtonElement }"
+          type="button" role="tab" class="tab" :class="{ 'tab--fit': fits(s) }"
+          :aria-selected="tab === s.id" :tabindex="tab === s.id ? 0 : -1" aria-controls="tab-panel" @click="openTab(s.id)"
+        >
+          <Icon :name="s.icon" /> {{ localized(s.name) }}
+          <span v-if="fits(s)" class="tab__dot" :title="t('pricing.fits')" />
+        </button>
+        <button
+          :ref="el => { if (el) tabEls[services.length] = el as HTMLButtonElement }"
+          type="button" role="tab" class="tab tab--compare" :aria-selected="tab === COMPARE" :tabindex="tab === COMPARE ? 0 : -1"
+          aria-controls="tab-panel" @click="openTab(COMPARE)"
+        >
+          <Icon name="ph:columns-duotone" /> {{ t('pricing.compareTitle') }}
+        </button>
+      </div>
+
+      <div id="tab-panel" class="sheet__body" role="tabpanel" :aria-labelledby="current ? `tab-${current.id}` : undefined">
+        <Transition name="swap" mode="out-in">
+          <ServicePanel v-if="current" :key="current.id" :service="current" />
+          <ServiceCompare v-else key="compare" :services="services" :goal="goal" @open="openTab" />
+        </Transition>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.guide { display: grid; gap: 1.5rem; }
+.guide { display: grid; gap: 1.75rem; }
+.guide > * { min-width: 0; } /* lets the tab strip scroll instead of widening the page on phones */
 .goals__title { font-size: 1.15rem; margin-bottom: 0.75rem; }
 .goals__list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .goal {
   display: inline-flex; align-items: center; gap: 0.4rem; font: inherit; font-size: 0.92rem; cursor: pointer;
-  padding: 0.5rem 0.9rem; border-radius: 999px; color: var(--text);
-  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset;
+  padding: 0.45rem 0.9rem; border-radius: 999px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line);
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .goal:hover { border-color: var(--accent); }
-.goal[aria-checked='true'] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-.goal[aria-checked='true'] .iconify [opacity] { fill: var(--on-brand); }
-.goal--reset { background: none; border-style: dashed; color: var(--muted); }
+.goal[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.goal[aria-pressed='true'] .iconify [opacity] { fill: var(--on-brand); }
 .goals__advice { margin-top: 0.75rem; display: flex; gap: 0.45rem; align-items: baseline; max-width: 60ch; }
 .goals__advice .iconify { color: var(--accent); }
 
-.compare {
-  width: 100%; border-collapse: collapse; font-size: 0.93rem;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+/* Property sheet: the selected tab joins the panel below it; the others sit slightly back. */
+.tabs {
+  display: flex; gap: 0.25rem; padding: 0 0.5rem; overflow-x: auto; scrollbar-width: none;
+  position: relative; z-index: 1; margin-bottom: -1px;
 }
-.compare th, .compare td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.compare thead th { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--bg-alt); }
-.compare tbody tr:last-child > * { border-bottom: 0; }
-.compare .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.compare .c { text-align: center; }
-.compare__name { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; text-decoration: none; }
-.compare__name:hover { text-decoration: underline; }
-.compare tbody tr { transition: opacity 0.25s ease, background 0.25s ease; }
-.is-fit { background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.is-fit > th { box-shadow: 3px 0 0 var(--accent) inset; }
-.is-dim { opacity: 0.5; }
-.fit { display: inline-flex; align-items: center; gap: 0.2rem; margin-left: 0.5rem; font-size: 0.75rem; color: var(--accent); font-weight: 500; }
-.yes { color: var(--brand-hi); font-size: 1.1rem; }
-html.dark .yes { color: var(--accent); }
-.meter { display: inline-flex; align-items: center; gap: 3px; }
-.meter i { width: 0.9rem; height: 0.4rem; border-radius: 2px; background: var(--line); }
-.meter i.on { background: var(--accent); }
-.meter__label { margin-left: 0.4rem; font-size: 0.82rem; color: var(--muted); }
-.row-move { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex-shrink: 0; position: relative; display: inline-flex; align-items: center; gap: 0.45rem;
+  font: inherit; font-size: 0.92rem; color: var(--muted); cursor: pointer; white-space: nowrap;
+  padding: 0.6rem 1rem 0.55rem; margin-top: 0.3rem;
+  background: var(--bg-alt); border: 1px solid var(--line); border-bottom-color: var(--line); border-radius: 8px 8px 0 0;
+  transition: color 0.15s ease, background 0.15s ease, margin 0.15s ease, padding 0.15s ease;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected='true'] {
+  color: var(--text); font-weight: 600; margin-top: 0; padding-bottom: 0.85rem;
+  background: var(--surface); border-bottom-color: var(--surface); border-top: 3px solid var(--accent);
+}
+.tab--compare { margin-left: auto; }
+.tab__dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+.sheet__body {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow); padding: clamp(1rem, 3vw, 1.75rem);
+}
+.swap-enter-active, .swap-leave-active { transition: opacity 0.16s ease, transform 0.16s ease; }
+.swap-enter-from { opacity: 0; transform: translateY(6px); }
+.swap-leave-to { opacity: 0; }
 .fade-enter-active, .fade-leave-active { transition: opacity 0.15s ease; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
-
-@media (max-width: 639px) {
-  .compare thead { display: none; }
-  .compare, .compare tbody, .compare tr, .compare th, .compare td { display: block; }
-  .compare tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
-  .compare tr:last-child { border-bottom: 0; }
-  .compare th, .compare td { border: 0; padding: 0.2rem 1rem; }
-  .compare td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  .compare td::before { content: attr(data-label); color: var(--muted); font-size: 0.85rem; }
-  .compare .c { text-align: right; }
-}
+@media (max-width: 639px) { .tab--compare { margin-left: 0; } }
 </style>

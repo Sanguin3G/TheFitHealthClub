@@ -41,6 +41,10 @@ export default defineNuxtConfig({
         requestSizeLimiter: { maxRequestSizeInBytes: 16_000_000, maxUploadFileRequestInBytes: 16_000_000 },
       },
     },
+    // Visitor forms with up to 3 photos (shrunk in the browser to ~0.5 MB each; the API caps each at 10 MB).
+    '/api/public/review': { security: { xssValidator: false, requestSizeLimiter: { maxRequestSizeInBytes: 31_000_000, maxUploadFileRequestInBytes: 31_000_000 } } },
+    '/api/public/report': { security: { xssValidator: false, requestSizeLimiter: { maxRequestSizeInBytes: 31_000_000, maxUploadFileRequestInBytes: 31_000_000 } } },
+    '/api/admin/report': { security: { xssValidator: false, requestSizeLimiter: { maxRequestSizeInBytes: 31_000_000, maxUploadFileRequestInBytes: 31_000_000 } } },
   },
 
   // Phosphor duotone for UI, Simple Icons for brand logos; bundled locally, no icon CDN.

@@ -37,7 +37,8 @@ public static class RequestEndpoints
         });
 
         // Problem reports: the owner can send one from the admin, and see / close what visitors sent.
-        admin.MapPost("/report", ReportEndpoint.FromAdmin);
+        admin.MapPost("/report", ReportEndpoint.FromAdmin).DisableAntiforgery();
+        admin.MapGet("/report-files/{name}", ReportEndpoint.Screenshot);
         var reports = admin.MapGroup("/problem-reports");
         reports.MapGet("/", async (AppDbContext db) =>
             await db.ProblemReports.AsNoTracking().OrderByDescending(x => x.CreatedAt).Take(200).ToListAsync());

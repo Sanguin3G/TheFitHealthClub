@@ -234,6 +234,7 @@ namespace TheFit.Api.Data.Migrations
                     ErrorCode = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: true),
                     UserAgent = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
                     Source = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                    ScreenshotUrls = table.Column<List<string>>(type: "text[]", nullable: false),
                     Status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     AdminNote = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
                     CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
@@ -258,6 +259,10 @@ namespace TheFit.Api.Data.Migrations
                     Language = table.Column<string>(type: "character varying(5)", maxLength: 5, nullable: false),
                     SourceUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     ReviewedOn = table.Column<DateOnly>(type: "date", nullable: true),
+                    PhotoUrls = table.Column<List<string>>(type: "text[]", nullable: false),
+                    ContactEmail = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: true),
+                    ContactPhone = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
+                    ShortName = table.Column<bool>(type: "boolean", nullable: false),
                     SortOrder = table.Column<int>(type: "integer", nullable: false),
                     IsVisible = table.Column<bool>(type: "boolean", nullable: false),
                     NeedsConfirmation = table.Column<bool>(type: "boolean", nullable: false),
@@ -323,6 +328,7 @@ namespace TheFit.Api.Data.Migrations
                     Contacts = table.Column<string>(type: "jsonb", nullable: true),
                     CtaText = table.Column<string>(type: "jsonb", nullable: true),
                     OpeningHours = table.Column<string>(type: "jsonb", nullable: true),
+                    PricingNote = table.Column<string>(type: "jsonb", nullable: true),
                     Tagline = table.Column<string>(type: "jsonb", nullable: false)
                 },
                 constraints: table =>

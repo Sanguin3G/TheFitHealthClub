@@ -56,6 +56,8 @@ public sealed class SiteSettings : ITimestamped
     public int? GoogleReviewCount { get; set; }
     /// <summary>When the owner last copied the rating from Google; shown next to it.</summary>
     public DateOnly? GoogleRatingUpdatedOn { get; set; }
+    /// <summary>Line under "Chưa chắc chọn gói nào?" on the pricing page. Empty = the site's default wording.</summary>
+    public LocalizedText? PricingNote { get; set; }
     /// <summary>Reviewer names belonging to the owners/staff; their reviews are never shown.</summary>
     public List<string> OwnerReviewerNames { get; set; } = [];
     public bool NeedsConfirmation { get; set; }
@@ -270,6 +272,8 @@ public sealed class ProblemReport : ITimestamped, IHasId
     public string? UserAgent { get; set; }
     /// <summary>"website" or "admin".</summary>
     public string Source { get; set; } = "website";
+    /// <summary>Screenshots, stored privately and shown only in the admin.</summary>
+    public List<string> ScreenshotUrls { get; set; } = [];
     public ReportStatus Status { get; set; } = ReportStatus.New;
     public string? AdminNote { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
@@ -326,4 +330,11 @@ public sealed class Review : ContentItem
     public string Language { get; set; } = "vi";
     public string? SourceUrl { get; set; }
     public DateOnly? ReviewedOn { get; set; }
+    /// <summary>Up to 3 photos (/media/…), from the visitor or added by the owner.</summary>
+    public List<string> PhotoUrls { get; set; } = [];
+    /// <summary>Optional, from website reviews: lets the owner check it's a real member. Never shown publicly.</summary>
+    public string? ContactEmail { get; set; }
+    public string? ContactPhone { get; set; }
+    /// <summary>Show "Minh N." instead of the full name.</summary>
+    public bool ShortName { get; set; }
 }

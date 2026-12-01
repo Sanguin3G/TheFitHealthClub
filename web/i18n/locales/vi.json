@@ -86,7 +86,12 @@
     "yourReview": "Cảm nhận của bạn",
     "textLength": "Viết từ 10 đến 2000 ký tự.",
     "thanks": "Cảm ơn bạn! Đánh giá sẽ hiện sau khi phòng tập duyệt.",
-    "moderated": "Chỉ hiện tên và nội dung bạn viết. Không cần email hay số điện thoại."
+    "moderated": "Chỉ hiện tên và nội dung bạn viết. Không cần email hay số điện thoại.",
+    "stars": "{n} sao",
+    "shortName": "Chỉ hiện tên viết tắt",
+    "photoBy": "Ảnh của {name}",
+    "privateTitle": "Không hiện công khai",
+    "privateLead": "Không bắt buộc. Chỉ phòng tập xem được, để xác nhận bạn là hội viên hoặc liên hệ lại khi cần."
   },
   "visit": {
     "hours": "Giờ mở cửa",
@@ -240,7 +245,8 @@
       "name": "Vui lòng nhập tên (tối đa 100 ký tự).",
       "phone": "Số điện thoại chưa đúng. Ví dụ: 0912 345 678.",
       "message": "Lời nhắn quá dài, vui lòng rút gọn dưới 1000 ký tự.",
-      "description": "Vui lòng mô tả vấn đề (ít nhất 10 ký tự)."
+      "description": "Vui lòng mô tả vấn đề (ít nhất 10 ký tự).",
+      "email": "Email chưa đúng dạng. Ví dụ: ten{'@'}gmail.com."
     },
     "problems": {
       "fields": "Một vài ô chưa đúng, xem dòng chữ đỏ bên dưới từng ô.",
@@ -250,7 +256,8 @@
       "offline": "Không có kết nối mạng. Kiểm tra Wi-Fi / 4G rồi bấm Gửi lại; nội dung bạn nhập vẫn còn.",
       "server": "Máy chủ của phòng tập đang gặp sự cố nên chưa nhận được tin. Đây không phải lỗi của bạn.",
       "useZalo": "Nhắn Zalo thay thế",
-      "code": "Mã lỗi: {code}"
+      "code": "Mã lỗi: {code}",
+      "tooBig": "Ảnh quá nặng. Bỏ bớt ảnh hoặc chọn ảnh khác rồi gửi lại."
     }
   },
   "report": {
@@ -282,5 +289,13 @@
     "retry": "Thử lại",
     "home": "Về trang chủ",
     "technical": "Chi tiết kỹ thuật (dành cho người sửa lỗi)"
+  },
+  "photos": {
+    "label": "Ảnh (không bắt buộc, tối đa 3)",
+    "screenshots": "Ảnh chụp màn hình (không bắt buộc, tối đa 3)",
+    "add": "Thêm ảnh",
+    "remove": "Bỏ ảnh này",
+    "reviewHint": "Ảnh sẽ hiện cùng đánh giá. Thông tin vị trí trong ảnh được xoá tự động.",
+    "reportHint": "Chụp màn hình chỗ bị lỗi giúp sửa nhanh hơn. Ảnh chỉ người quản lý xem được."
   }
 }

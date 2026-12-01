@@ -60,7 +60,7 @@ public static class PublicEndpoints
         var reviews = await db.Reviews.AsNoTracking()
             .Where(x => x.IsVisible && !owners.Contains(x.AuthorName))
             .OrderBy(x => x.SortOrder).ThenByDescending(x => x.ReviewedOn)
-            .Select(x => new ReviewDto(x.Id, x.AuthorName, x.Source, x.Rating, x.Text, x.Language, x.SourceUrl, x.ReviewedOn))
+            .Select(x => new ReviewDto(x.Id, x.ShortName ? Redact.ShortName(x.AuthorName) : x.AuthorName, x.Source, x.Rating, x.Text, x.Language, x.SourceUrl, x.ReviewedOn, x.PhotoUrls))
             .ToListAsync(ct);
 
         var gallery = await db.Media.AsNoTracking()
@@ -87,7 +87,7 @@ public static class PublicEndpoints
                 Primary(site.Contacts, ContactKind.TikTok), Primary(site.Contacts, ContactKind.Instagram), Primary(site.Contacts, ContactKind.WeChat)),
             site.Contacts,
             announcementLive ? site.Announcement : null,
-            site.GoogleRating, site.GoogleReviewCount, site.GoogleRatingUpdatedOn,
+            site.GoogleRating, site.GoogleReviewCount, site.GoogleRatingUpdatedOn, site.PricingNote,
             site.LogoUrl, site.HeroImageUrl, site.ShareImageUrl,
             coaches, services, goals, faqs, classTypes, reviews, gallery));
     }
@@ -133,7 +133,7 @@ public sealed record SiteDto(
     LocalizedText Address, double Latitude, double Longitude, string GoogleMapsUrl, string MapEmbedUrl,
     List<OpeningHours> OpeningHours, List<SpecialHoursDto> SpecialHours, SocialLinksDto Socials, List<ContactChannel> Contacts,
     LocalizedText? Announcement,
-    double? GoogleRating, int? GoogleReviewCount, DateOnly? GoogleRatingUpdatedOn,
+    double? GoogleRating, int? GoogleReviewCount, DateOnly? GoogleRatingUpdatedOn, LocalizedText? PricingNote,
     string? LogoUrl, string? HeroImageUrl, string? ShareImageUrl,
     List<CoachDto> Coaches, List<ServiceDto> Services, List<GoalDto> Goals, List<FaqDto> Faqs, List<ClassTypeDto> ClassTypes,
     List<ReviewDto> Reviews, List<MediaDto> Gallery);
@@ -165,6 +165,6 @@ public sealed record OccurrenceDto(int SlotId, DateOnly Date, TimeOnly Start, Ti
     int Capacity, OccurrenceStatus Status, LocalizedText? Note);
 
 public sealed record ReviewDto(int Id, string AuthorName, ReviewSource Source, int Rating, string Text,
-    string Language, string? SourceUrl, DateOnly? ReviewedOn);
+    string Language, string? SourceUrl, DateOnly? ReviewedOn, List<string> PhotoUrls);
 
 public sealed record MediaDto(int Id, string Url, LocalizedText Alt, MediaCategory Category, int Width, int Height);

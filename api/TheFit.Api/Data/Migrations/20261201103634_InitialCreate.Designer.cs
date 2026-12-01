@@ -13,7 +13,7 @@ using TheFit.Api.Data;
 namespace TheFit.Api.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261201102408_InitialCreate")]
+    [Migration("20261201103634_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -743,6 +743,10 @@ namespace TheFit.Api.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.PrimitiveCollection<List<string>>("ScreenshotUrls")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -780,6 +784,14 @@ namespace TheFit.Api.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("ContactPhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -798,11 +810,18 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<bool>("NeedsConfirmation")
                         .HasColumnType("boolean");
 
+                    b.PrimitiveCollection<List<string>>("PhotoUrls")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
                     b.Property<int>("Rating")
                         .HasColumnType("integer");
 
                     b.Property<DateOnly?>("ReviewedOn")
                         .HasColumnType("date");
+
+                    b.Property<bool>("ShortName")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
@@ -1754,6 +1773,29 @@ namespace TheFit.Api.Data.Migrations
                                 .HasForeignKey("SiteSettingsId");
                         });
 
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "PricingNote", b1 =>
+                        {
+                            b1.Property<int>("SiteSettingsId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("SiteSettingsId");
+
+                            b1.ToTable("SiteSettings");
+
+                            b1
+                                .ToJson("PricingNote")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteSettingsId");
+                        });
+
                     b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Tagline", b1 =>
                         {
                             b1.Property<int>("SiteSettingsId");
@@ -1788,6 +1830,8 @@ namespace TheFit.Api.Data.Migrations
                     b.Navigation("CtaText");
 
                     b.Navigation("OpeningHours");
+
+                    b.Navigation("PricingNote");
 
                     b.Navigation("Tagline")
                         .IsRequired();

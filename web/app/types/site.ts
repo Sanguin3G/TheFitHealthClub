@@ -51,6 +51,7 @@ export interface ScheduleWeek { from: string, days: number, classes: Occurrence[
 export interface Review {
   id: number, authorName: string, source: ReviewSource, rating: number
   text: string, language: string, sourceUrl: string | null, reviewedOn: string | null
+  photoUrls: string[]
 }
 
 export interface Media { id: number, url: string, alt: LocalizedText, category: MediaCategory, width: number, height: number }
@@ -75,6 +76,7 @@ export interface Site {
   googleRating: number | null
   googleReviewCount: number | null
   googleRatingUpdatedOn: string | null
+  pricingNote: LocalizedText | null
   logoUrl: string | null
   heroImageUrl: string | null
   shareImageUrl: string | null

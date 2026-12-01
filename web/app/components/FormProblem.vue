@@ -15,6 +15,7 @@ const message = computed(() => {
     case 'verify': return t('form.problems.verify')
     case 'tooMany': return t('form.problems.tooMany')
     case 'offline': return t('form.problems.offline')
+    case 'tooBig': return t('form.problems.tooBig')
     case 'server': return t('form.problems.server')
   }
   return null

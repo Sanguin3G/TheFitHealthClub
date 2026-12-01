@@ -14,7 +14,7 @@ public static class ImageProcessor
     private const int MaxEdge = 1920;
     private const long MaxPixels = 60_000_000;
 
-    public static StoredImage Save(Stream input, string mediaRoot)
+    public static StoredImage Save(Stream input, string mediaRoot, string urlPrefix = "/media")
     {
         using var codec = SKCodec.Create(input) ?? throw new InvalidDataException("not-an-image");
         if ((long)codec.Info.Width * codec.Info.Height > MaxPixels) throw new InvalidDataException("too-large");
@@ -36,7 +36,7 @@ public static class ImageProcessor
         var name = $"{Guid.NewGuid():N}.webp";
         using (var file = File.Create(Path.Combine(mediaRoot, name))) data.SaveTo(file);
 
-        return new StoredImage($"/media/{name}", width, height);
+        return new StoredImage($"{urlPrefix}/{name}", width, height);
     }
 
     /// <summary>Applies the EXIF rotation phones write instead of rotating pixels.</summary>

@@ -45,7 +45,7 @@ if (site.value) {
     </HomeTeaser>
 
     <HomeTeaser page="pricing" :summary="t('home.pricingSummary')">
-      <ServicePricing :services="site.services" compact />
+      <ServicePricing :services="site.services" />
     </HomeTeaser>
 
     <HomeTeaser page="schedule" :summary="t('home.scheduleSummary')">

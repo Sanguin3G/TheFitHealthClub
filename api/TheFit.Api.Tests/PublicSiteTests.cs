@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.OutputCaching;
+using Microsoft.Extensions.DependencyInjection;
 using TheFit.Api.Domain;
 using TheFit.Api.Features.Public;
 
@@ -51,20 +53,37 @@ public sealed class PublicSiteTests(ApiFactory factory) : IClassFixture<ApiFacto
     {
         var client = factory.CreateClient();
 
-        var sent = await client.PostAsJsonAsync("/api/public/review",
-            new { authorName = "Minh", rating = 5, text = "Phòng tập sạch, HLV nhiệt tình.", website = "", token = "pass" });
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent("Nguyễn Văn Minh"), "authorName" }, { new StringContent("5"), "rating" },
+            { new StringContent("Phòng tập sạch, HLV nhiệt tình."), "text" }, { new StringContent("minh@example.com"), "email" },
+            { new StringContent("true"), "shortName" }, { new StringContent("pass"), "token" },
+        };
+
+        var sent = await client.PostAsync("/api/public/review", form);
         var site = await client.GetFromJsonAsync<SiteDto>("/api/public/site", Json.Options);
 
-        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
-        Assert.DoesNotContain(site!.Reviews, r => r.AuthorName == "Minh");
+        Assert.True(sent.IsSuccessStatusCode, await sent.Content.ReadAsStringAsync());
+        Assert.DoesNotContain(site!.Reviews, r => r.AuthorName.Contains("Minh"));
         await using var db = factory.CreateDbContext();
-        Assert.Contains(db.Reviews, r => r.AuthorName == "Minh" && r.Source == ReviewSource.Website && !r.IsVisible);
+        var saved = db.Reviews.Single(r => r.AuthorName == "Nguyễn Văn Minh");
+        Assert.False(saved.IsVisible);
+        Assert.Equal("minh@example.com", saved.ContactEmail);
+
+        // Once approved it shows with the shortened name and without the contact details.
+        saved.IsVisible = true;
+        await db.SaveChangesAsync();
+        await factory.Services.GetRequiredService<IOutputCacheStore>().EvictByTagAsync("public", default); // as an admin save does
+        var json = await factory.CreateClient().GetStringAsync("/api/public/site");
+        Assert.Contains("Minh N.", json);
+        Assert.DoesNotContain("minh@example.com", json);
     }
 
     [Fact]
     public async Task Errors_carry_a_reference_code()
     {
-        var response = await factory.CreateClient().PostAsJsonAsync("/api/public/report", new { description = "short", token = "pass" });
+        using var form = new MultipartFormDataContent { { new StringContent("short"), "description" }, { new StringContent("pass"), "token" } };
+        var response = await factory.CreateClient().PostAsync("/api/public/report", form);
         var problem = await response.Content.ReadFromJsonAsync<System.Text.Json.Nodes.JsonObject>();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

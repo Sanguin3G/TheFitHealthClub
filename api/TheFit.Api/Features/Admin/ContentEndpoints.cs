@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TheFit.Api.Data;
 using TheFit.Api.Domain;
+using TheFit.Api.Features;
 
 namespace TheFit.Api.Features.Admin;
 
@@ -178,6 +179,8 @@ public static partial class ContentEndpoints
         ApplyCommon(f, t);
         t.AuthorName = f.AuthorName.Trim(); t.Source = f.Source; t.ExternalId = f.ExternalId; t.Rating = Math.Clamp(f.Rating, 1, 5);
         t.Text = f.Text.Trim(); t.Language = f.Language; t.SourceUrl = f.SourceUrl; t.ReviewedOn = f.ReviewedOn;
+        t.ShortName = f.ShortName; t.ContactEmail = f.ContactEmail; t.ContactPhone = f.ContactPhone;
+        t.PhotoUrls = f.PhotoUrls.Where(u => u.StartsWith("/media/")).Take(MediaPaths.MaxVisitorPhotos).ToList();
     }
 
     private static void ApplyMedia(MediaItem f, MediaItem t)
@@ -206,6 +209,7 @@ public static partial class ContentEndpoints
         t.AnnouncementFrom = f.AnnouncementFrom; t.AnnouncementUntil = f.AnnouncementUntil;
         t.LogoUrl = f.LogoUrl; t.HeroImageUrl = f.HeroImageUrl; t.ShareImageUrl = f.ShareImageUrl;
         t.GoogleRating = f.GoogleRating; t.GoogleReviewCount = f.GoogleReviewCount; t.GoogleRatingUpdatedOn = f.GoogleRatingUpdatedOn;
+        t.PricingNote = string.IsNullOrWhiteSpace(f.PricingNote?.Vi) ? null : f.PricingNote;
         t.OwnerReviewerNames = f.OwnerReviewerNames; t.NeedsConfirmation = f.NeedsConfirmation;
 
         ChangeLog.Add(db, "settings", "updated", "Thông tin chung");
@@ -214,16 +218,15 @@ public static partial class ContentEndpoints
     }
 
     /// <summary>Accepts one image, returns its processed URL. Add it to the gallery or use it as logo/coach photo.</summary>
-    private static IResult Upload(IFormFile file, IConfiguration config, IWebHostEnvironment env)
+    private static IResult Upload(IFormFile file, MediaPaths media)
     {
         if (file.Length is 0 or > ImageProcessor.MaxBytes)
             return Results.ValidationProblem(Error("file", "Ảnh lớn hơn 15 MB. Hãy chọn ảnh nhỏ hơn, hoặc gửi ảnh qua Zalo cho mình rồi tải ảnh đã nén về."));
 
-        var mediaRoot = Path.GetFullPath(Path.Combine(env.ContentRootPath, config["Media:Root"] ?? "media"));
         try
         {
             using var stream = file.OpenReadStream();
-            return Results.Ok(ImageProcessor.Save(stream, mediaRoot));
+            return Results.Ok(ImageProcessor.Save(stream, media.Public));
         }
         catch (InvalidDataException)
         {

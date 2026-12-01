@@ -20,6 +20,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpClient<ITurnstile, CloudflareTurnstile>(c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddSingleton<Mailer>();
 builder.Services.AddSingleton<AlertLog>();
+builder.Services.AddSingleton(new MediaPaths(
+    Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Media:Root"] ?? "media"))));
 builder.Services.AddErrorCodes();
 builder.Services.AddOutputCache(o => o.AddBasePolicy(p => p.Expire(TimeSpan.FromSeconds(60))));
 builder.Services.ConfigureHttpJsonOptions(o =>
@@ -95,7 +97,7 @@ builder.Services.AddRateLimiter(o =>
 var app = builder.Build();
 
 // Uploaded and seeded photos. Production: mount a volume and set Media__Root=/data/media.
-var mediaRoot = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, app.Configuration["Media:Root"] ?? "media"));
+var mediaRoot = app.Services.GetRequiredService<MediaPaths>().Public;
 Directory.CreateDirectory(mediaRoot);
 
 app.UseForwardedHeaders();

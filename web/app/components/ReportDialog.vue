@@ -10,6 +10,7 @@ const report = useReport()
 const widget = ref<HTMLElement>()
 const turnstile = useTurnstile(widget)
 const form = reactive({ description: '', contact: '', website: '' })
+const photos = ref<File[]>([])
 const busy = ref(false)
 const sent = ref(false)
 const failure = ref<FormFailure | null>(null)
@@ -22,9 +23,9 @@ async function submit() {
   failure.value = await sendPublicForm('report', {
     description: form.description, contact: form.contact || null, pageUrl: window.location.href,
     errorCode: report.state.value.errorCode || null, website: form.website, token: turnstile.token.value,
-  })
+  }, photos.value)
   busy.value = false
-  if (!failure.value) { sent.value = true; form.description = '' }
+  if (!failure.value) { sent.value = true; form.description = ''; photos.value = [] }
   else turnstile.reset()
 }
 const bad = computed(() => failure.value?.kind === 'fields' && failure.value.fields.includes('description'))
@@ -46,6 +47,11 @@ const bad = computed(() => failure.value?.kind === 'fields' && failure.value.fie
         <textarea v-model="form.description" rows="4" maxlength="2000" :placeholder="t('report.placeholder')" />
         <small v-if="bad">{{ t('form.errors.description') }}</small>
       </label>
+      <PhotoAttach
+        v-model="photos" :label="t('photos.screenshots')" :hint="t('photos.reportHint')"
+        :bad="failure?.kind === 'fields' && failure.fields.includes('photos')"
+        :error="failure?.kind === 'fields' ? failure.messages.photos : undefined"
+      />
       <label class="field">
         <span>{{ t('report.contact') }}</span>
         <input v-model="form.contact" maxlength="120" autocomplete="tel">
