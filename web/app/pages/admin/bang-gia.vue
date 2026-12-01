@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import type { AdminPlan, AdminService } from '~/types/admin'
+import type { AdminFaq, AdminGoal, AdminPlan, AdminService, AdminSettings } from '~/types/admin'
+import { useToast } from 'primevue/usetoast'
 import { emptyText } from '~/types/admin'
+import type { LocalizedText } from '~/types/site'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 
 const services = useCrud<AdminService>('services')
 const plans = useCrud<AdminPlan>('plans')
-onMounted(() => Promise.all([services.load(), plans.load()]))
+const goals = useCrud<AdminGoal>('goals')
+const faqs = useCrud<AdminFaq>('faqs')
+const api = useAdminApi()
+const toast = useToast()
+const settings = ref<AdminSettings>()
+onMounted(async () => {
+  await Promise.all([services.load(), plans.load(), goals.load(), faqs.load()])
+  const loaded = await api.get<AdminSettings>('settings')
+  settings.value = { ...loaded, pricingNote: loaded.pricingNote ?? emptyText() }
+})
 
 const plansOf = (s: AdminService) => plans.items.value.filter(p => p.serviceId === s.id).sort((a, b) => a.sortOrder - b.sortOrder)
 const vnd = new Intl.NumberFormat('vi-VN')
@@ -30,11 +41,21 @@ const service = ref<AdminService | null>(null)
 const openService = (s?: AdminService) => {
   service.value = s
     ? JSON.parse(JSON.stringify(s))
-    : { id: 0, name: emptyText(), description: emptyText(), icon: 'ph:barbell-duotone', sortOrder: services.items.value.length + 1, isVisible: true, needsConfirmation: false }
+    : {
+        id: 0, name: emptyText(), description: emptyText(), icon: 'ph:barbell-duotone', sortOrder: services.items.value.length + 1, isVisible: true, needsConfirmation: false,
+        audience: null, includes: [], firstSession: null, format: null, withCoach: false, intensity: null,
+      }
+  const draft = service.value!
+  draft.audience ??= emptyText()
+  draft.firstSession ??= emptyText()
+  draft.format ??= emptyText()
 }
+const blankToNull = (t: LocalizedText | null) => (t?.vi?.trim() ? t : null)
+const intensities = [{ value: null, label: '— Không hiện —' }, { value: 1, label: 'Nhẹ nhàng' }, { value: 2, label: 'Vừa phải' }, { value: 3, label: 'Mạnh' }]
 async function saveService() {
   if (!service.value) return
-  await services.save(service.value)
+  const s = service.value
+  await services.save({ ...s, audience: blankToNull(s.audience), firstSession: blankToNull(s.firstSession), format: blankToNull(s.format) })
   service.value = null
 }
 async function removeService(s: AdminService) {
@@ -91,6 +112,49 @@ watchEffect(() => {
     tips: ['Để trống giá thì trang hiện "Liên hệ" thay vì con số.', 'Giá khuyến mãi tự hết hạn, giá gốc hiện gạch ngang bên cạnh.', 'Chỉ nên đánh dấu "Phổ biến" một gói mỗi dịch vụ.'],
   }
 })
+
+// ── Goals ("Bạn muốn đạt điều gì?") ──
+const goalIcons = [
+  { value: 'ph:fire-duotone', label: 'Lửa (giảm mỡ)' }, { value: 'ph:barbell-duotone', label: 'Tạ (tăng cơ)' },
+  { value: 'ph:person-simple-tai-chi-duotone', label: 'Tư thế' }, { value: 'ph:flower-lotus-duotone', label: 'Thư giãn' },
+  { value: 'ph:plant-duotone', label: 'Mầm cây (mới bắt đầu)' }, { value: 'ph:heartbeat-duotone', label: 'Tim mạch' },
+  { value: 'ph:baby-duotone', label: 'Sau sinh' }, { value: 'ph:target-duotone', label: 'Mục tiêu' },
+]
+const goal = ref<AdminGoal | null>(null)
+const openGoal = (g?: AdminGoal) => {
+  goal.value = g ? JSON.parse(JSON.stringify(g)) : { id: 0, name: emptyText(), icon: 'ph:target-duotone', advice: null, serviceIds: [], sortOrder: goals.items.value.length + 1, isVisible: true, needsConfirmation: false }
+  goal.value!.advice ??= emptyText()
+}
+async function saveGoal() {
+  if (!goal.value) return
+  await goals.save({ ...goal.value, advice: blankToNull(goal.value.advice) })
+  goal.value = null
+}
+const serviceName = (id: number) => services.items.value.find(s => s.id === id)?.name.vi ?? '—'
+
+// ── FAQ ──
+const faq = ref<AdminFaq | null>(null)
+const openFaq = (f?: AdminFaq) => {
+  faq.value = f ? JSON.parse(JSON.stringify(f)) : { id: 0, question: emptyText(), answer: emptyText(), sortOrder: faqs.items.value.length + 1, isVisible: true, needsConfirmation: false }
+}
+async function saveFaq() {
+  if (!faq.value) return
+  await faqs.save(faq.value)
+  faq.value = null
+}
+
+// ── Trial note (stored in the general settings) ──
+const savingNote = ref(false)
+async function saveNote() {
+  if (!settings.value) return
+  savingNote.value = true
+  try {
+    const saved = await api.put<AdminSettings>('settings', { ...settings.value, pricingNote: blankToNull(settings.value.pricingNote) })
+    settings.value = { ...saved, pricingNote: saved.pricingNote ?? emptyText() }
+    toast.add({ severity: 'success', summary: 'Đã lưu lời mời tập thử', life: 2500 })
+  }
+  finally { savingNote.value = false }
+}
 
 const perSession = computed(() => {
   const p = plan.value
@@ -161,10 +225,124 @@ const perSession = computed(() => {
       </div>
     </section>
 
-    <PDialog :visible="!!service" modal :header="service?.id ? 'Sửa dịch vụ' : 'Thêm dịch vụ'" :style="{ width: 'min(40rem, 96vw)' }" @update:visible="v => { if (!v) service = null }">
+    <!-- Goals -->
+    <section class="panel">
+      <div class="panel__head">
+        <h2><Icon name="ph:target-duotone" /> Mục tiêu của khách <span class="chip">{{ goals.items.value.length }}</span></h2>
+        <PButton label="Thêm mục tiêu" severity="secondary" outlined size="small" @click="openGoal()"><template #icon><Icon name="ph:plus" /></template></PButton>
+      </div>
+      <p class="muted">Hiện ở đầu trang Bảng giá. Khách bấm một mục tiêu thì trang mở dịch vụ phù hợp nhất (dịch vụ đầu tiên bạn chọn).</p>
+      <table class="list">
+        <tbody>
+          <tr v-for="(g, i) in goals.items.value" :key="g.id">
+            <td>
+              <Icon :name="g.icon" /> <strong>{{ g.name.vi }}</strong>
+              <span class="muted"> → {{ g.serviceIds.map(serviceName).join(', ') || 'chưa chọn dịch vụ' }}</span>
+              <span v-if="!g.isVisible" class="chip chip--off">Đang ẩn</span>
+              <span v-if="g.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+            </td>
+            <td class="num">
+              <div class="row-actions">
+                <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="goals.move(goals.items.value, g, -1)"><Icon name="ph:arrow-up" /></PButton>
+                <PButton severity="secondary" text :disabled="i === goals.items.value.length - 1" aria-label="Xuống" @click="goals.move(goals.items.value, g, 1)"><Icon name="ph:arrow-down" /></PButton>
+                <PButton label="Sửa" severity="secondary" text @click="openGoal(g)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
+                <PButton severity="danger" text aria-label="Xoá" @click="goals.remove(g, g.name.vi)"><Icon name="ph:trash" /></PButton>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- FAQ -->
+    <section class="panel">
+      <div class="panel__head">
+        <h2><Icon name="ph:question-duotone" /> Câu hỏi thường gặp <span class="chip">{{ faqs.items.value.length }}</span></h2>
+        <PButton label="Thêm câu hỏi" severity="secondary" outlined size="small" @click="openFaq()"><template #icon><Icon name="ph:plus" /></template></PButton>
+      </div>
+      <table class="list">
+        <tbody>
+          <tr v-for="(f, i) in faqs.items.value" :key="f.id">
+            <td>
+              <span>
+                <strong>{{ f.question.vi }}</strong><br><span class="muted">{{ f.answer.vi }}</span>
+                <span v-if="!f.isVisible" class="chip chip--off">Đang ẩn</span>
+                <span v-if="f.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+              </span>
+            </td>
+            <td class="num">
+              <div class="row-actions">
+                <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="faqs.move(faqs.items.value, f, -1)"><Icon name="ph:arrow-up" /></PButton>
+                <PButton severity="secondary" text :disabled="i === faqs.items.value.length - 1" aria-label="Xuống" @click="faqs.move(faqs.items.value, f, 1)"><Icon name="ph:arrow-down" /></PButton>
+                <PButton label="Sửa" severity="secondary" text @click="openFaq(f)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
+                <PButton severity="danger" text aria-label="Xoá" @click="faqs.remove(f, f.question.vi)"><Icon name="ph:trash" /></PButton>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Trial note -->
+    <section v-if="settings" class="panel">
+      <h2><Icon name="ph:hand-waving-duotone" /> Lời mời tập thử (cuối trang Bảng giá)</h2>
+      <form class="form-grid" @submit.prevent="saveNote">
+        <LocalizedField v-model="settings.pricingNote!" label="Nội dung" multiline :rows="2" hint="Hiện dưới dòng &quot;Chưa chắc chọn gói nào?&quot;. Để trống để dùng câu mặc định." />
+        <div><PButton type="submit" label="Lưu lời mời" size="small" :loading="savingNote" /></div>
+      </form>
+    </section>
+
+    <PDialog :visible="!!goal" modal :header="goal?.id ? 'Sửa mục tiêu' : 'Thêm mục tiêu'" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="v => { if (!v) goal = null }">
+      <form v-if="goal" class="form-grid" @submit.prevent="saveGoal">
+        <LocalizedField v-model="goal.name" label="Tên mục tiêu" required hint="Ngắn gọn, ví dụ: Giảm mỡ, Đau lưng." />
+        <AdminField label="Biểu tượng">
+          <PSelect v-model="goal.icon" :options="goalIcons" option-label="label" option-value="value" fluid>
+            <template #value="{ value }"><span class="icon-opt"><Icon :name="value" /> {{ goalIcons.find(x => x.value === value)?.label ?? value }}</span></template>
+            <template #option="{ option }"><span class="icon-opt"><Icon :name="option.value" /> {{ option.label }}</span></template>
+          </PSelect>
+        </AdminField>
+        <AdminField label="Dịch vụ phù hợp" hint="Chọn dịch vụ phù hợp nhất trước; dịch vụ đầu tiên sẽ được mở.">
+          <PMultiSelect v-model="goal.serviceIds" :options="services.items.value" :option-label="(s: AdminService) => s.name.vi" option-value="id" display="chip" fluid />
+        </AdminField>
+        <LocalizedField v-model="goal.advice!" label="Lời khuyên ngắn" multiline :rows="2" hint="Hiện khi khách chọn mục tiêu này." />
+        <div class="flag-row">
+          <label><PToggleSwitch v-model="goal.isVisible" /> Hiện trên trang</label>
+          <label><PCheckbox v-model="goal.needsConfirmation" binary /> Cần xác nhận</label>
+        </div>
+        <div class="page__actions">
+          <PButton type="submit" label="Lưu" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="goal = null" />
+        </div>
+      </form>
+    </PDialog>
+
+    <PDialog :visible="!!faq" modal :header="faq?.id ? 'Sửa câu hỏi' : 'Thêm câu hỏi'" :style="{ width: 'min(40rem, 96vw)' }" @update:visible="v => { if (!v) faq = null }">
+      <form v-if="faq" class="form-grid" @submit.prevent="saveFaq">
+        <LocalizedField v-model="faq.question" label="Câu hỏi" required />
+        <LocalizedField v-model="faq.answer" label="Trả lời" required multiline :rows="3" />
+        <div class="flag-row">
+          <label><PToggleSwitch v-model="faq.isVisible" /> Hiện trên trang</label>
+          <label><PCheckbox v-model="faq.needsConfirmation" binary /> Cần xác nhận</label>
+        </div>
+        <div class="page__actions">
+          <PButton type="submit" label="Lưu" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="faq = null" />
+        </div>
+      </form>
+    </PDialog>
+
+    <PDialog :visible="!!service" modal :header="service?.id ? 'Sửa dịch vụ' : 'Thêm dịch vụ'" :style="{ width: 'min(46rem, 96vw)' }" @update:visible="v => { if (!v) service = null }">
       <form v-if="service" class="form-grid" @submit.prevent="saveService">
         <LocalizedField v-model="service.name" label="Tên dịch vụ" required />
-        <LocalizedField v-model="service.description" label="Mô tả ngắn" multiline :rows="2" />
+        <LocalizedField v-model="service.description" label="Mô tả ngắn" multiline :rows="2" hint="Dòng đầu tiên trong thẻ của dịch vụ." />
+        <LocalizedField v-model="service.audience!" label="Phù hợp với" multiline :rows="2" hint="Ai nên chọn dịch vụ này. Ví dụ: người mới bắt đầu, người hay đau lưng." />
+        <LocalizedList v-model="service.includes" label="Bao gồm" item-label="Mục" hint="Mỗi dòng một điều khách nhận được." />
+        <LocalizedField v-model="service.firstSession!" label="Buổi đầu tiên" multiline :rows="2" hint="Khách sẽ làm gì ở buổi đầu, để bớt ngại." />
+        <div class="form-grid form-grid--2">
+          <LocalizedField v-model="service.format!" label="Hình thức (bảng so sánh)" hint="Ví dụ: 1 kèm 1, Nhóm tối đa 4 người." />
+          <AdminField label="Cường độ (bảng so sánh)"><PSelect v-model="service.intensity" :options="intensities" option-label="label" option-value="value" fluid /></AdminField>
+        </div>
+        <label class="flag-row"><PCheckbox v-model="service.withCoach" binary /> Có huấn luyện viên kèm mỗi buổi</label>
         <AdminField label="Biểu tượng">
           <PSelect v-model="service.icon" :options="icons" option-label="label" option-value="value" fluid>
             <template #value="{ value }"><span class="icon-opt"><Icon :name="value" /> {{ icons.find(x => x.value === value)?.label }}</span></template>

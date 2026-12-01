@@ -258,8 +258,12 @@ public static partial class ContentEndpoints
             pendingReviews = await db.Reviews.CountAsync(x => x.Source == ReviewSource.Website && !x.IsVisible && x.NeedsConfirmation),
             unreadAlerts = await db.Alerts.CountAsync(x => !x.IsRead),
             urgentAlerts = await db.Alerts.CountAsync(x => !x.IsRead && x.Level == AlertLevel.Critical),
+            // Same keys as toConfirm, so the dashboard can show "x% confirmed".
             totals = new
             {
+                settings = 1,
+                services = await db.Services.CountAsync(),
+                classTypes = await db.ClassTypes.CountAsync(),
                 coaches = await db.Coaches.CountAsync(),
                 plans = await db.Plans.CountAsync(),
                 classSlots = await db.ClassSlots.CountAsync(),

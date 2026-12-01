@@ -39,3 +39,12 @@
 .is-selected td { background: color-mix(in srgb, var(--accent) 11%, transparent); }
 .is-selected td:first-child { box-shadow: 3px 0 0 var(--accent) inset; }
 .row-actions { position: relative; z-index: 1; }
+
+/* Flat tab bar for switching views within a page (Thông báo, Hộp thư). */
+.tabbar { display: flex; flex-wrap: wrap; gap: 0.3rem; border-bottom: 1px solid var(--line); }
+.tabbar button {
+  display: inline-flex; align-items: center; gap: 0.35rem; font: inherit; font-size: 0.9rem; color: var(--muted);
+  background: none; border: 0; border-bottom: 2px solid transparent; padding: 0.5rem 0.75rem; cursor: pointer; margin-bottom: -1px;
+}
+.tabbar button:hover { color: var(--text); }
+.tabbar button[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }

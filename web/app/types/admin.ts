@@ -24,6 +24,8 @@ export interface AdminSettings {
   shareImageUrl: string | null
   googleRating: number | null
   googleReviewCount: number | null
+  googleRatingUpdatedOn: string | null
+  pricingNote: LocalizedText | null
   ownerReviewerNames: string[]
   needsConfirmation: boolean
 }
@@ -33,7 +35,15 @@ export interface AdminCoach extends Editable {
   specialties: LocalizedText[], certifications: LocalizedText[], yearsExperience: number | null, languages: string[]
 }
 
-export interface AdminService extends Editable { name: LocalizedText, description: LocalizedText, icon: string }
+export interface AdminService extends Editable {
+  name: LocalizedText, description: LocalizedText, icon: string
+  audience: LocalizedText | null, includes: LocalizedText[], firstSession: LocalizedText | null
+  format: LocalizedText | null, withCoach: boolean, intensity: number | null
+}
+
+export interface AdminGoal extends Editable { name: LocalizedText, icon: string, advice: LocalizedText | null, serviceIds: number[] }
+
+export interface AdminFaq extends Editable { question: LocalizedText, answer: LocalizedText }
 
 export interface AdminPlan extends Editable {
   serviceId: number, name: LocalizedText, sessions: number | null, validityDays: number | null
@@ -42,7 +52,7 @@ export interface AdminPlan extends Editable {
 }
 
 export interface AdminClassType extends Editable {
-  name: LocalizedText, description: LocalizedText, defaultCapacity: number, defaultDurationMinutes: number
+  name: LocalizedText, description: LocalizedText, defaultCapacity: number, defaultDurationMinutes: number, color: string
 }
 
 export interface AdminSlot extends Editable {
@@ -62,7 +72,29 @@ export interface AdminSpecialHours {
 export interface AdminReview extends Editable {
   authorName: string, source: ReviewSource, externalId: string | null, rating: number
   text: string, language: string, sourceUrl: string | null, reviewedOn: string | null
+  photoUrls: string[], contactEmail: string | null, contactPhone: string | null, shortName: boolean
 }
+
+export type RequestStatus = 'New' | 'Contacted' | 'Joined' | 'Closed'
+export interface AdminRequest {
+  id: number, name: string, phone: string, message: string | null, preferredContact: 'phone' | 'zalo'
+  topic: string | null, language: string, status: RequestStatus, adminNote: string | null, createdAt: string
+}
+
+export type ReportStatus = 'New' | 'Fixed' | 'Ignored'
+export interface AdminProblemReport {
+  id: number, description: string, pageUrl: string | null, contact: string | null, errorCode: string | null
+  userAgent: string | null, source: 'website' | 'admin', screenshotUrls: string[], status: ReportStatus
+  adminNote: string | null, createdAt: string
+}
+
+export type AlertLevel = 'Info' | 'Warning' | 'Critical'
+export interface AdminAlert {
+  id: number, firstAt: string, lastAt: string, level: AlertLevel, kind: string
+  title: string, advice: string | null, technical: string | null, count: number, isRead: boolean
+}
+
+export interface ChangeEntry { id: number, at: string, area: string, action: string, title: string }
 
 export interface AdminMedia extends Editable {
   url: string, alt: LocalizedText, category: MediaCategory, width: number, height: number, credit: string | null
@@ -70,9 +102,5 @@ export interface AdminMedia extends Editable {
 
 export interface StoredImage { url: string, width: number, height: number }
 
-export interface AdminSummary {
-  toConfirm: Record<'settings' | 'coaches' | 'services' | 'plans' | 'classTypes' | 'classSlots' | 'reviews' | 'media', number>
-  totals: Record<'coaches' | 'plans' | 'classSlots' | 'reviews' | 'media', number>
-}
 
 export const emptyText = (): LocalizedText => ({ vi: '', en: '', zh: '' })

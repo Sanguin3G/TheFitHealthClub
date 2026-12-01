@@ -140,6 +140,15 @@ async function save() {
       <div class="form-grid form-grid--2">
         <AdminField label="Điểm trung bình"><PInputNumber v-model="s.googleRating" :min="1" :max="5" :min-fraction-digits="1" :max-fraction-digits="1" fluid /></AdminField>
         <AdminField label="Số lượt đánh giá"><PInputNumber v-model="s.googleReviewCount" :min="0" fluid /></AdminField>
+        <AdminField label="Cập nhật ngày" hint="Ngày bạn chép điểm từ Google Maps. Trang hiện &quot;cập nhật dd/mm/yyyy&quot; cạnh điểm.">
+          <div class="date-row">
+            <PInputText v-model="s.googleRatingUpdatedOn" type="date" fluid />
+            <PButton label="Hôm nay" severity="secondary" outlined size="small" @click="s.googleRatingUpdatedOn = vnToday()" />
+          </div>
+        </AdminField>
+        <AdminField label="Xem điểm hiện tại" hint="Mở Google Maps, đọc điểm và số lượt rồi nhập vào hai ô bên trên.">
+          <a :href="s.googleMapsUrl" target="_blank" rel="noopener" class="maps-link"><Icon name="simple-icons:google" /> Mở trang Google Maps của phòng tập</a>
+        </AdminField>
         <AdminField label="Tên của chủ / nhân viên trên Google, Facebook" hint="Đánh giá do những tên này viết sẽ không hiện trên trang. Cách nhau bằng dấu phẩy." class="span-all">
           <PInputText v-model="ownerNames" fluid />
         </AdminField>
@@ -154,3 +163,8 @@ async function save() {
     </section>
   </form>
 </template>
+
+<style scoped>
+.date-row { display: flex; gap: 0.5rem; align-items: center; }
+.maps-link { display: inline-flex; align-items: center; gap: 0.4rem; padding-top: 0.5rem; }
+</style>
