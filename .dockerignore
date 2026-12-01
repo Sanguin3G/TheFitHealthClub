@@ -1,0 +1,8 @@
+.git
+.claude
+.idea
+web
+**/bin
+**/obj
+**/node_modules
+api/TheFit.Api.Tests
