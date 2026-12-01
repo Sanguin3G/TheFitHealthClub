@@ -76,9 +76,9 @@
     {
       "name": "Đỗ Xuân Cương",
       "role": {
-        "vi": "Đồng sáng lập · Huấn luyện viên",
-        "en": "Co-founder · Coach",
-        "zh": "联合创始人 · 教练"
+        "vi": "Nhà sáng lập · Huấn luyện viên",
+        "en": "Founder · Coach",
+        "zh": "创始人 · 教练"
       },
       "bio": {
         "vi": "Giới thiệu đang được cập nhật.",
@@ -92,9 +92,9 @@
     {
       "name": "Nguyên Tú",
       "role": {
-        "vi": "Đồng sáng lập · Huấn luyện viên",
-        "en": "Co-founder · Coach",
-        "zh": "联合创始人 · 教练"
+        "vi": "Huấn luyện viên",
+        "en": "Coach",
+        "zh": "教练"
       },
       "bio": {
         "vi": "Giới thiệu đang được cập nhật.",
@@ -233,7 +233,7 @@
         "en": "Functional rack and battle ropes",
         "zh": "综合训练架与战绳"
       },
-      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "credit": "Google Maps · Nguyên Tú",
       "needsConfirmation": true
     },
     {
@@ -261,7 +261,7 @@
         "en": "Kettlebells, medicine balls and boxing gloves",
         "zh": "壶铃、药球与拳击手套"
       },
-      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "credit": "Google Maps · Nguyên Tú",
       "needsConfirmation": true
     },
     {
@@ -275,7 +275,7 @@
         "en": "Bright Pilates room with reformers",
         "zh": "明亮的普拉提核心床室"
       },
-      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "credit": "Google Maps · Nguyên Tú",
       "needsConfirmation": true
     },
     {
@@ -317,7 +317,7 @@
         "en": "Wall bars and seating corner",
         "zh": "肋木与休息角"
       },
-      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "credit": "Google Maps · Nguyên Tú",
       "needsConfirmation": true
     },
     {
@@ -331,7 +331,7 @@
         "en": "Pilates room through the plants",
         "zh": "绿植后的普拉提室"
       },
-      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "credit": "Google Maps · Nguyên Tú",
       "needsConfirmation": true
     },
     {
@@ -345,7 +345,7 @@
         "en": "Reception and waiting area",
         "zh": "前台与等候区"
       },
-      "credit": "Google Maps · Đỗ Xuân Cương (co-owner)",
+      "credit": "Google Maps · Đỗ Xuân Cương",
       "needsConfirmation": true
     },
     {
