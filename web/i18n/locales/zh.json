@@ -1,0 +1,12 @@
+{
+  "nav": { "prices": "价格", "schedule": "课程表", "coaches": "教练", "reviews": "评价", "visit": "联系", "menu": "菜单", "close": "关闭" },
+  "hero": { "cta": "通过 Zalo 预约体验", "rating": "{rating} · Google 上 {count} 条评价" },
+  "prices": { "title": "价格", "contact": "请咨询", "Gym": "健身", "PersonalTraining": "一对一私教", "Pilates": "普拉提", "Stretching": "拉伸" },
+  "schedule": { "title": "普拉提课程表", "capacity": "最多 {n} 人", "empty": "课程表即将更新。" },
+  "coaches": { "title": "教练" },
+  "reviews": { "title": "会员评价", "on": "来自 {source}" },
+  "visit": { "title": "到店", "hours": "营业时间", "closed": "休息", "googleMaps": "打开 Google 地图", "appleMaps": "打开 Apple 地图" },
+  "contact": { "label": "联系", "zalo": "Zalo", "messenger": "Messenger", "call": "电话", "directions": "导航", "tiktok": "TikTok", "facebook": "Facebook" },
+  "theme": { "system": "跟随系统", "light": "浅色", "dark": "深色" },
+  "days": { "Monday": "周一", "Tuesday": "周二", "Wednesday": "周三", "Thursday": "周四", "Friday": "周五", "Saturday": "周六", "Sunday": "周日" }
+}

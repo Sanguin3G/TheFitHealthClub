@@ -1,0 +1,12 @@
+{
+  "nav": { "prices": "Bảng giá", "schedule": "Lịch tập", "coaches": "Huấn luyện viên", "reviews": "Đánh giá", "visit": "Liên hệ", "menu": "Menu", "close": "Đóng" },
+  "hero": { "cta": "Chat Zalo để tập thử", "rating": "{rating} · {count} đánh giá trên Google" },
+  "prices": { "title": "Bảng giá", "contact": "Liên hệ", "Gym": "Gym", "PersonalTraining": "PT 1:1", "Pilates": "Pilates", "Stretching": "Giãn cơ" },
+  "schedule": { "title": "Lịch tập Pilates", "capacity": "Tối đa {n} người", "empty": "Lịch tập đang được cập nhật." },
+  "coaches": { "title": "Huấn luyện viên" },
+  "reviews": { "title": "Khách hàng nói gì", "on": "trên {source}" },
+  "visit": { "title": "Ghé phòng tập", "hours": "Giờ mở cửa", "closed": "Nghỉ", "googleMaps": "Mở Google Maps", "appleMaps": "Mở Apple Maps" },
+  "contact": { "label": "Liên hệ", "zalo": "Zalo", "messenger": "Messenger", "call": "Gọi", "directions": "Chỉ đường", "tiktok": "TikTok", "facebook": "Facebook" },
+  "theme": { "system": "Theo hệ thống", "light": "Sáng", "dark": "Tối" },
+  "days": { "Monday": "Thứ 2", "Tuesday": "Thứ 3", "Wednesday": "Thứ 4", "Thursday": "Thứ 5", "Friday": "Thứ 6", "Saturday": "Thứ 7", "Sunday": "Chủ nhật" }
+}
