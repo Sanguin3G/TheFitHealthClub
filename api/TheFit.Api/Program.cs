@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -22,8 +23,15 @@ builder.Services.AddSingleton<Mailer>();
 builder.Services.AddSingleton<AlertLog>();
 if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService<ReportScheduler>();
-builder.Services.AddSingleton(new MediaPaths(
-    Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Media:Root"] ?? "media"))));
+var mediaPaths = new MediaPaths(
+    Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Media:Root"] ?? "media")));
+builder.Services.AddSingleton(mediaPaths);
+
+// Sign-in cookies are encrypted with these keys. Keep them next to the photos (the persistent volume in production),
+// otherwise every redeploy makes new keys and signs the owner out.
+builder.Services.AddDataProtection()
+    .SetApplicationName("TheFit")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(Path.GetDirectoryName(mediaPaths.Private)!, "keys")));
 builder.Services.AddErrorCodes();
 builder.Services.AddOutputCache(o => o.AddBasePolicy(p => p.Expire(TimeSpan.FromSeconds(60))));
 builder.Services.ConfigureHttpJsonOptions(o =>
