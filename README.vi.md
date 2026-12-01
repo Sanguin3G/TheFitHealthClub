@@ -84,3 +84,17 @@ Dự án `the-fit`, môi trường `production`, đặt tại Singapore, tự tr
 
 `web`: `NUXT_API_BASE=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_SITE_ENV` (`staging` để Google không lập chỉ mục khi còn dùng địa chỉ `*.up.railway.app`; đổi sang `production` khi có tên miền thật).
 `api`: `ConnectionStrings__Default` (ghép từ biến của Postgres), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Mật khẩu và khoá chỉ nằm trong biến của Railway, không bao giờ nằm trong repo.
+
+### Staging
+
+Môi trường `staging` trong cùng dự án tự triển khai `develop` mỗi lần merge, để thử thay đổi trên máy chủ thật trước khi lên trang đang chạy.
+Địa chỉ: https://web-staging-staging-0d68f7e3.up.railway.app (quản trị ở `/admin`).
+
+| Service | Nguồn | Ghi chú |
+| --- | --- | --- |
+| `web-staging` | `develop`, thư mục `/web` | có tên miền công khai, cổng 3000 |
+| `api-staging` | `develop`, `api/Dockerfile` | chỉ mạng nội bộ (`api-staging.railway.internal`); volume `api-staging-media` ở `/data` |
+| `Postgres-zDEl` | template của Railway | cơ sở dữ liệu riêng, tách khỏi bản thật |
+
+`web-staging`: `NUXT_API_BASE=http://${{api-staging.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_SITE_ENV=staging` (không cho Google lập chỉ mục), khoá thử Turnstile luôn qua của Cloudflare.
+`api-staging`: khoá bí mật Turnstile thử tương ứng, tài khoản `Admin__*` riêng và không có `Mail__*`, nên khi thử không gửi email cho khách thật.
