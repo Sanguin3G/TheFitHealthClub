@@ -109,7 +109,7 @@ async function save() {
     </section>
 
     <section class="panel">
-      <p v-if="!published.length && !crud.loading.value" class="muted">Chưa có đánh giá.</p>
+      <AdminEmpty v-if="!published.length && !crud.loading.value" icon="ph:star-duotone" title="Chưa có đánh giá nào đang hiện" text="Đánh giá khách gửi từ trang web sẽ chờ bạn duyệt ở trên, rồi mới hiện ra đây." />
       <table class="list">
         <tbody>
           <tr v-for="(r, i) in published" :key="r.id" class="is-selectable" :class="{ 'is-selected': selectedId === r.id }" @click="selectedId = r.id">

@@ -7,7 +7,15 @@ const api = useAdminApi()
 const me = useState<{ email: string, name: string } | null>('admin-me')
 const inspector = useInspector()
 const menuOpen = ref(false)
-const panelOpen = useLocalStorage('thefit-admin-inspector', true)
+// Wide screens dock the inspector beside the page and remember the choice.
+// Narrower screens show it as a drawer over the page, so it starts closed there.
+const wide = useMediaQuery('(min-width: 1300px)')
+const docked = useLocalStorage('thefit-admin-inspector', true)
+const drawer = ref(false)
+const panelOpen = computed({
+  get: () => (wide.value ? docked.value : drawer.value),
+  set: (v: boolean) => { if (wide.value) docked.value = v; else drawer.value = v },
+})
 const { summary, refresh } = useAdminCounts()
 const reporting = ref(false)
 
@@ -44,6 +52,7 @@ const groups = [
 // Each page fills the inspector; start clean on every page.
 watch(() => route.path, () => {
   menuOpen.value = false
+  drawer.value = false
   inspector.value = { stats: [], selected: null, tips: [] }
 })
 

@@ -73,7 +73,7 @@ async function save() {
     </header>
 
     <section class="panel">
-      <p v-if="!crud.items.value.length && !crud.loading.value" class="muted">Chưa có huấn luyện viên.</p>
+      <AdminEmpty v-if="!crud.items.value.length && !crud.loading.value" icon="ph:user-circle-plus-duotone" title="Chưa có huấn luyện viên" text="Bấm &quot;Thêm huấn luyện viên&quot; để thêm người đầu tiên: tên, ảnh, chuyên môn." />
       <table class="list">
         <tbody>
           <tr v-for="(c, i) in crud.items.value" :key="c.id" class="is-selectable" :class="{ 'is-selected': selectedId === c.id }" @click="selectedId = c.id">
