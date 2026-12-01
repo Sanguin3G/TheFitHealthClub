@@ -76,7 +76,8 @@
     "on": "来自 {source}",
     "googleCount": "Google 上 {count} 条评价",
     "facebook": "访问 Facebook 主页",
-    "note": "每条评价都链接到原始出处。不展示店主本人的评价。"
+    "note": "每条评价都链接到原始出处。不展示店主本人的评价。",
+    "updatedOn": "更新于 {date}"
   },
   "visit": {
     "hours": "营业时间",
@@ -151,7 +152,38 @@
     "popular": "热门",
     "until": "截至 {date}",
     "from": "{price} 起",
-    "plans": "{n} 个方案"
+    "plans": "{n} 个方案",
+    "goalTitle": "您的目标是什么？",
+    "goalHint": "选择一个目标，查看适合的服务。",
+    "anyGoal": "查看全部",
+    "suggested": "为您推荐",
+    "compareTitle": "快速对比",
+    "service": "服务",
+    "format": "形式",
+    "coach": "教练陪同",
+    "intensity": "强度",
+    "startsAt": "起价",
+    "yes": "有",
+    "no": "无",
+    "levels": [
+      "温和",
+      "适中",
+      "较强"
+    ],
+    "fits": "适合",
+    "audience": "适合人群",
+    "includes": "包含",
+    "firstSession": "第一节课",
+    "save": "省 {n}%",
+    "ask": "咨询此套餐",
+    "askZalo": "Zalo 咨询",
+    "askMessenger": "Messenger",
+    "zaloCopied": "已复制留言，粘贴到 Zalo 发送即可。",
+    "zaloMessage": "您好 The Fit，我想咨询{topic}。",
+    "trialTitle": "还不确定选哪个？",
+    "trialText": "联系我们预约体验课，教练会为您推荐合适的套餐。",
+    "faqTitle": "常见问题",
+    "askBar": "咨询"
   },
   "coaches": {
     "specialties": "专长",
@@ -174,5 +206,42 @@
     "prev": "上一张",
     "next": "下一张",
     "error": "图片无法加载。"
+  },
+  "ask": {
+    "title": "咨询",
+    "lead": "留下电话，工作人员当天回复您。",
+    "name": "您的名字",
+    "phone": "电话号码",
+    "via": "联系方式",
+    "viaPhone": "电话",
+    "viaZalo": "Zalo",
+    "topic": "感兴趣的项目",
+    "topicAny": "还没决定，需要建议",
+    "message": "留言（可选）",
+    "send": "发送",
+    "sending": "发送中…",
+    "close": "关闭",
+    "sent": "已发送。谢谢，我们会尽快联系您。",
+    "failed": "发送失败。请重试，或通过 Zalo 联系我们。",
+    "tooMany": "发送次数过多，请通过 Zalo 或电话联系我们。",
+    "privacy": "您的信息仅用于回复咨询。"
+  },
+  "form": {
+    "errors": {
+      "name": "请填写您的名字（最多100个字符）。",
+      "phone": "电话号码格式不正确。例如：0912 345 678。",
+      "message": "留言太长，请控制在1000字以内。",
+      "description": "请描述问题（至少10个字符）。"
+    },
+    "problems": {
+      "fields": "有些内容需要修改，请查看各栏下方的红字提示。",
+      "verify": "防垃圾验证尚未完成。请稍等几秒后再点“发送”。",
+      "verifyBlocked": "防垃圾验证无法加载（常见原因：广告拦截插件或网络不佳）。请关闭拦截插件后刷新页面。",
+      "tooMany": "您在几分钟内发送了多次。请10分钟后再试，或直接联系我们。",
+      "offline": "网络未连接。请检查 Wi-Fi 或移动数据后再点“发送”，已填写的内容会保留。",
+      "server": "健身房的服务器出现故障，消息未能送达。这不是您的问题。",
+      "useZalo": "改用 Zalo 联系",
+      "code": "错误代码：{code}"
+    }
   }
 }

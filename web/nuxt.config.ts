@@ -57,7 +57,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     apiBase: 'http://localhost:5080', // NUXT_API_BASE; private network URL in production
-    public: { siteUrl },
+    // Cloudflare Turnstile site key (NUXT_PUBLIC_TURNSTILE_SITE_KEY). The default is Cloudflare's always-pass test key.
+    public: { siteUrl, turnstileSiteKey: '1x00000000000000000000AA' },
   },
 
   site: { url: siteUrl, name: 'The Fit Gym & Pilates' },
@@ -93,7 +94,9 @@ export default defineNuxtConfig({
     headers: {
       contentSecurityPolicy: {
         'img-src': ["'self'", 'data:', 'https:'],
-        'frame-src': ["'self'", 'https://maps.google.com', 'https://www.google.com'],
+        'frame-src': ["'self'", 'https://maps.google.com', 'https://www.google.com', 'https://challenges.cloudflare.com'],
+        'script-src': ["'self'", 'https:', "'unsafe-inline'", "'strict-dynamic'", "'nonce-{{nonce}}'", 'https://challenges.cloudflare.com'],
+        'connect-src': ["'self'", 'https://challenges.cloudflare.com'],
         'upgrade-insecure-requests': process.env.NODE_ENV === 'production',
       },
     },

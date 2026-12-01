@@ -149,6 +149,25 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .btn-plain:active { transform: translateY(1px); }
 
+/* Visitor form fields: label above, a clear inset box, a red line and plain hint when something's off. */
+.field { display: grid; gap: 0.3rem; font-size: 0.9rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field > span, .field > legend { font-weight: 500; padding: 0; }
+.field input:not([type='radio']), .field select, .field textarea {
+  font: inherit; font-size: 1rem; color: var(--text); width: 100%;
+  padding: 0.6rem 0.7rem; border-radius: 5px; border: 1px solid var(--line);
+  background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08) inset;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.field textarea { resize: vertical; }
+.field small { color: #b5432e; }
+html.dark .field small { color: #e88a74; }
+.field--bad input, .field--bad textarea { border-color: #c0503a; }
+.field--inline { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; align-items: center; }
+.field--inline legend { width: 100%; margin-bottom: 0.2rem; }
+.field--inline label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.field input[type='radio'] { accent-color: var(--brand-hi); width: 1.05rem; height: 1.05rem; }
+.btn:disabled { opacity: 0.7; cursor: progress; }
+
 /* Shared layout pieces used across pages. */
 .columns { display: grid; gap: 1.25rem; }
 @media (min-width: 768px) { .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; } }

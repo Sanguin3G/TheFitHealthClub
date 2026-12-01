@@ -4,6 +4,11 @@
 const { t } = useI18n()
 const { data: site } = useSite()
 const links = useContactLinks(site)
+// On the pricing page the third button asks about a plan instead of giving directions.
+const route = useRoute()
+const baseName = useRouteBaseName()
+const onPricing = computed(() => baseName(route) === 'pricing')
+const ask = useAsk()
 
 const visible = ref(false)
 const open = ref(false)
@@ -32,7 +37,8 @@ onMounted(() => {
     <nav class="dock__bar" :aria-label="t('contact.label')">
       <a :href="links.zalo" target="_blank" rel="noopener" class="dock__primary"><Icon name="simple-icons:zalo" size="1.5em" /> {{ t('contact.zalo') }}</a>
       <a :href="links.call"><Icon name="ph:phone-duotone" /> {{ t('contact.call') }}</a>
-      <a :href="links.directions" target="_blank" rel="noopener"><Icon name="ph:map-pin-duotone" /> {{ t('contact.directions') }}</a>
+      <button v-if="onPricing" type="button" @click="ask.open()"><Icon name="ph:chat-circle-text-duotone" /> {{ t('pricing.askBar') }}</button>
+      <a v-else :href="links.directions" target="_blank" rel="noopener"><Icon name="ph:map-pin-duotone" /> {{ t('contact.directions') }}</a>
     </nav>
 
     <div class="dock__desktop">
@@ -57,8 +63,8 @@ onMounted(() => {
   display: flex; background: var(--surface); border-top: 1px solid var(--line);
   box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 0.35); padding-bottom: env(safe-area-inset-bottom);
 }
-.dock__bar a { flex: 1; text-align: center; padding: 0.85rem 0; text-decoration: none; font-size: 0.9rem; }
-.dock__bar a + a { border-left: 1px solid var(--line); }
+.dock__bar a, .dock__bar button { flex: 1; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: center; padding: 0.85rem 0; text-decoration: none; font-size: 0.9rem; }
+.dock__bar > * + * { border-left: 1px solid var(--line); }
 .dock__primary { background: linear-gradient(180deg, var(--brand-hi), var(--brand)); color: var(--on-brand); }
 
 .dock__desktop { display: none; }

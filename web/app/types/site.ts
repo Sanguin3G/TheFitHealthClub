@@ -31,9 +31,16 @@ export interface Plan {
   priceVnd: number | null, regularPriceVnd: number | null, promoUntil: string | null
   perSessionVnd: number | null, isHighlighted: boolean, note: LocalizedText | null
 }
-export interface Service { id: number, name: LocalizedText, description: LocalizedText, icon: string, plans: Plan[] }
+export interface Service {
+  id: number, name: LocalizedText, description: LocalizedText, icon: string
+  audience: LocalizedText | null, includes: LocalizedText[], firstSession: LocalizedText | null
+  format: LocalizedText | null, withCoach: boolean, intensity: number | null
+  plans: Plan[]
+}
+export interface Goal { id: number, name: LocalizedText, icon: string, advice: LocalizedText | null, serviceIds: number[] }
+export interface Faq { id: number, question: LocalizedText, answer: LocalizedText }
 
-export interface ClassType { id: number, name: LocalizedText, description: LocalizedText, defaultCapacity: number, defaultDurationMinutes: number }
+export interface ClassType { id: number, name: LocalizedText, description: LocalizedText, defaultCapacity: number, defaultDurationMinutes: number, color: string }
 
 export interface Occurrence {
   slotId: number, date: string, start: string, end: string, classTypeId: number, coachId: number | null
@@ -67,11 +74,14 @@ export interface Site {
   announcement: LocalizedText | null
   googleRating: number | null
   googleReviewCount: number | null
+  googleRatingUpdatedOn: string | null
   logoUrl: string | null
   heroImageUrl: string | null
   shareImageUrl: string | null
   coaches: Coach[]
   services: Service[]
+  goals: Goal[]
+  faqs: Faq[]
   classTypes: ClassType[]
   reviews: Review[]
   gallery: Media[]

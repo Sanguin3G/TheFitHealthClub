@@ -76,7 +76,8 @@
     "on": "trên {source}",
     "googleCount": "{count} đánh giá trên Google",
     "facebook": "Xem trang Facebook",
-    "note": "Mỗi đánh giá đều dẫn về bài viết gốc. Đánh giá của chủ phòng tập không được đăng."
+    "note": "Mỗi đánh giá đều dẫn về bài viết gốc. Đánh giá của chủ phòng tập không được đăng.",
+    "updatedOn": "cập nhật {date}"
   },
   "visit": {
     "hours": "Giờ mở cửa",
@@ -151,7 +152,38 @@
     "popular": "Phổ biến",
     "until": "đến {date}",
     "from": "từ {price}",
-    "plans": "{n} gói"
+    "plans": "{n} gói",
+    "goalTitle": "Bạn muốn đạt điều gì?",
+    "goalHint": "Chọn một mục tiêu để xem dịch vụ phù hợp.",
+    "anyGoal": "Xem tất cả",
+    "suggested": "Gợi ý cho bạn",
+    "compareTitle": "So sánh nhanh",
+    "service": "Dịch vụ",
+    "format": "Hình thức",
+    "coach": "HLV kèm",
+    "intensity": "Cường độ",
+    "startsAt": "Giá từ",
+    "yes": "Có",
+    "no": "Không",
+    "levels": [
+      "Nhẹ nhàng",
+      "Vừa phải",
+      "Mạnh"
+    ],
+    "fits": "Phù hợp",
+    "audience": "Phù hợp với",
+    "includes": "Bao gồm",
+    "firstSession": "Buổi đầu tiên",
+    "save": "Tiết kiệm {n}%",
+    "ask": "Hỏi về gói này",
+    "askZalo": "Nhắn Zalo",
+    "askMessenger": "Messenger",
+    "zaloCopied": "Đã chép lời nhắn, dán vào Zalo để gửi.",
+    "zaloMessage": "Chào The Fit, mình muốn hỏi về {topic}.",
+    "trialTitle": "Chưa chắc chọn gói nào?",
+    "trialText": "Liên hệ để tập thử một buổi, HLV sẽ tư vấn gói hợp với bạn.",
+    "faqTitle": "Câu hỏi thường gặp",
+    "askBar": "Hỏi tư vấn"
   },
   "coaches": {
     "specialties": "Chuyên môn",
@@ -174,5 +206,42 @@
     "prev": "Ảnh trước",
     "next": "Ảnh sau",
     "error": "Không tải được ảnh."
+  },
+  "ask": {
+    "title": "Hỏi tư vấn",
+    "lead": "Để lại số điện thoại, phòng tập sẽ liên hệ lại trong ngày.",
+    "name": "Tên của bạn",
+    "phone": "Số điện thoại",
+    "via": "Liên hệ lại qua",
+    "viaPhone": "Gọi điện",
+    "viaZalo": "Zalo",
+    "topic": "Quan tâm đến",
+    "topicAny": "Chưa chọn, cần tư vấn",
+    "message": "Lời nhắn (không bắt buộc)",
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "close": "Đóng",
+    "sent": "Đã gửi. Cảm ơn bạn, phòng tập sẽ liên hệ lại sớm.",
+    "failed": "Chưa gửi được. Thử lại, hoặc nhắn Zalo cho nhanh.",
+    "tooMany": "Bạn đã gửi nhiều lần. Vui lòng nhắn Zalo hoặc gọi điện.",
+    "privacy": "Thông tin chỉ dùng để liên hệ tư vấn."
+  },
+  "form": {
+    "errors": {
+      "name": "Vui lòng nhập tên (tối đa 100 ký tự).",
+      "phone": "Số điện thoại chưa đúng. Ví dụ: 0912 345 678.",
+      "message": "Lời nhắn quá dài, vui lòng rút gọn dưới 1000 ký tự.",
+      "description": "Vui lòng mô tả vấn đề (ít nhất 10 ký tự)."
+    },
+    "problems": {
+      "fields": "Một vài ô chưa đúng, xem dòng chữ đỏ bên dưới từng ô.",
+      "verify": "Bước kiểm tra chống spam chưa xong. Đợi vài giây rồi bấm Gửi lại.",
+      "verifyBlocked": "Không tải được bước kiểm tra chống spam (có thể do trình chặn quảng cáo hoặc mạng yếu). Tắt trình chặn rồi tải lại trang.",
+      "tooMany": "Bạn đã gửi nhiều lần trong ít phút. Vui lòng đợi 10 phút, hoặc liên hệ trực tiếp.",
+      "offline": "Không có kết nối mạng. Kiểm tra Wi-Fi / 4G rồi bấm Gửi lại; nội dung bạn nhập vẫn còn.",
+      "server": "Máy chủ của phòng tập đang gặp sự cố nên chưa nhận được tin. Đây không phải lỗi của bạn.",
+      "useZalo": "Nhắn Zalo thay thế",
+      "code": "Mã lỗi: {code}"
+    }
   }
 }

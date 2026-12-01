@@ -76,7 +76,8 @@
     "on": "on {source}",
     "googleCount": "{count} reviews on Google",
     "facebook": "Visit the Facebook page",
-    "note": "Every review links back to where it was written. Reviews by the owners are never shown."
+    "note": "Every review links back to where it was written. Reviews by the owners are never shown.",
+    "updatedOn": "updated {date}"
   },
   "visit": {
     "hours": "Opening hours",
@@ -151,7 +152,38 @@
     "popular": "Popular",
     "until": "until {date}",
     "from": "from {price}",
-    "plans": "{n} plans"
+    "plans": "{n} plans",
+    "goalTitle": "What do you want to achieve?",
+    "goalHint": "Pick a goal to see the services that fit.",
+    "anyGoal": "Show all",
+    "suggested": "Suggested for you",
+    "compareTitle": "Quick comparison",
+    "service": "Service",
+    "format": "Format",
+    "coach": "With coach",
+    "intensity": "Intensity",
+    "startsAt": "From",
+    "yes": "Yes",
+    "no": "No",
+    "levels": [
+      "Gentle",
+      "Moderate",
+      "Hard"
+    ],
+    "fits": "Good fit",
+    "audience": "Good for",
+    "includes": "Includes",
+    "firstSession": "Your first session",
+    "save": "Save {n}%",
+    "ask": "Ask about this",
+    "askZalo": "Message on Zalo",
+    "askMessenger": "Messenger",
+    "zaloCopied": "Message copied. Paste it into Zalo to send.",
+    "zaloMessage": "Hi The Fit, I would like to ask about {topic}.",
+    "trialTitle": "Not sure which plan?",
+    "trialText": "Get in touch for a trial session; a coach will suggest the right plan.",
+    "faqTitle": "Common questions",
+    "askBar": "Ask us"
   },
   "coaches": {
     "specialties": "Specialties",
@@ -174,5 +206,42 @@
     "prev": "Previous photo",
     "next": "Next photo",
     "error": "The photo could not be loaded."
+  },
+  "ask": {
+    "title": "Ask us",
+    "lead": "Leave your number and the studio will get back to you the same day.",
+    "name": "Your name",
+    "phone": "Phone number",
+    "via": "Contact me by",
+    "viaPhone": "Phone call",
+    "viaZalo": "Zalo",
+    "topic": "Interested in",
+    "topicAny": "Not sure yet, need advice",
+    "message": "Message (optional)",
+    "send": "Send",
+    "sending": "Sending…",
+    "close": "Close",
+    "sent": "Sent. Thank you, the studio will contact you soon.",
+    "failed": "Could not send. Try again, or message us on Zalo.",
+    "tooMany": "Too many messages. Please message us on Zalo or call.",
+    "privacy": "Your details are only used to get back to you."
+  },
+  "form": {
+    "errors": {
+      "name": "Please enter your name (up to 100 characters).",
+      "phone": "That phone number doesn’t look right. Example: 0912 345 678.",
+      "message": "The message is too long; please keep it under 1000 characters.",
+      "description": "Please describe the problem (at least 10 characters)."
+    },
+    "problems": {
+      "fields": "Some fields need a fix; see the red note under each one.",
+      "verify": "The spam check hasn’t finished. Wait a few seconds, then press Send again.",
+      "verifyBlocked": "The spam check couldn’t load (often an ad blocker or a weak connection). Turn off the blocker and reload the page.",
+      "tooMany": "You’ve sent several messages in a few minutes. Please wait 10 minutes, or contact us directly.",
+      "offline": "You’re offline. Check your Wi-Fi or mobile data, then press Send again; what you typed is kept.",
+      "server": "The studio’s server has a problem, so your message didn’t arrive. This isn’t your fault.",
+      "useZalo": "Message us on Zalo instead",
+      "code": "Error code: {code}"
+    }
   }
 }
