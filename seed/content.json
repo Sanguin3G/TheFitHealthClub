@@ -70,7 +70,15 @@
     },
     "googleRating": 5,
     "googleReviewCount": 38,
-    "needsConfirmation": true
+    "needsConfirmation": true,
+    "ownerReviewerNames": [
+      "Cương Đỗ Xuân",
+      "Đỗ Xuân Cương",
+      "Nguyên Tú"
+    ],
+    "ctaText": null,
+    "announcementFrom": null,
+    "announcementUntil": null
   },
   "coaches": [
     {
@@ -87,7 +95,13 @@
       },
       "photoUrl": null,
       "sortOrder": 1,
-      "needsConfirmation": true
+      "needsConfirmation": true,
+      "specialties": [],
+      "certifications": [],
+      "yearsExperience": null,
+      "languages": [
+        "vi"
+      ]
     },
     {
       "name": "Nguyên Tú",
@@ -103,96 +117,280 @@
       },
       "photoUrl": null,
       "sortOrder": 2,
-      "needsConfirmation": true
+      "needsConfirmation": true,
+      "specialties": [],
+      "certifications": [],
+      "yearsExperience": null,
+      "languages": [
+        "vi"
+      ]
     }
   ],
-  "prices": [
+  "services": [
     {
-      "category": "Gym",
       "name": {
-        "vi": "Tập tự do · 1 tháng",
-        "en": "Open gym · 1 month",
-        "zh": "自由训练 · 1个月"
+        "vi": "Tập gym tự do",
+        "en": "Open gym",
+        "zh": "自由健身"
       },
-      "priceVnd": null,
+      "description": {
+        "vi": "Tự tập trên sàn gym với máy móc đầy đủ, không gian yên tĩnh.",
+        "en": "Train on your own on a fully equipped, quiet gym floor.",
+        "zh": "在器械齐全、安静的健身区自主训练。"
+      },
+      "icon": "ph:barbell-duotone",
       "sortOrder": 1,
-      "needsConfirmation": true
+      "needsConfirmation": true,
+      "plans": [
+        {
+          "name": {
+            "vi": "1 tháng",
+            "en": "1 month",
+            "zh": "1个月"
+          },
+          "sessions": null,
+          "validityDays": 30,
+          "priceVnd": null,
+          "sortOrder": 1,
+          "needsConfirmation": true
+        },
+        {
+          "name": {
+            "vi": "3 tháng",
+            "en": "3 months",
+            "zh": "3个月"
+          },
+          "sessions": null,
+          "validityDays": 90,
+          "priceVnd": null,
+          "sortOrder": 2,
+          "needsConfirmation": true,
+          "isHighlighted": true
+        }
+      ]
     },
     {
-      "category": "PersonalTraining",
       "name": {
-        "vi": "PT 1:1 · 12 buổi",
-        "en": "1:1 personal training · 12 sessions",
-        "zh": "一对一私教 · 12节"
+        "vi": "PT 1:1",
+        "en": "1:1 personal training",
+        "zh": "一对一私教"
       },
-      "priceVnd": null,
-      "sortOrder": 1,
-      "needsConfirmation": true
+      "description": {
+        "vi": "Huấn luyện viên theo sát từng buổi, giáo án riêng theo mục tiêu.",
+        "en": "A coach with you every session, with a plan built for your goal.",
+        "zh": "教练全程陪同，按目标定制训练计划。"
+      },
+      "icon": "ph:person-simple-run-duotone",
+      "sortOrder": 2,
+      "needsConfirmation": true,
+      "plans": [
+        {
+          "name": {
+            "vi": "12 buổi",
+            "en": "12 sessions",
+            "zh": "12节"
+          },
+          "sessions": 12,
+          "validityDays": 60,
+          "priceVnd": null,
+          "sortOrder": 1,
+          "needsConfirmation": true
+        },
+        {
+          "name": {
+            "vi": "24 buổi",
+            "en": "24 sessions",
+            "zh": "24节"
+          },
+          "sessions": 24,
+          "validityDays": 120,
+          "priceVnd": null,
+          "sortOrder": 2,
+          "needsConfirmation": true,
+          "isHighlighted": true
+        }
+      ]
     },
     {
-      "category": "Pilates",
       "name": {
-        "vi": "Pilates nhóm (tối đa 4) · 8 buổi",
-        "en": "Small-group Pilates (max 4) · 8 sessions",
-        "zh": "小班普拉提（最多4人）· 8节"
+        "vi": "Pilates nhóm nhỏ",
+        "en": "Small-group Pilates",
+        "zh": "小班普拉提"
       },
-      "priceVnd": null,
-      "sortOrder": 1,
-      "needsConfirmation": true
+      "description": {
+        "vi": "Lớp tối đa 4 người trên máy reformer và thảm.",
+        "en": "Classes of at most 4 people on reformers and mats.",
+        "zh": "核心床与垫上课程，每班最多4人。"
+      },
+      "icon": "ph:person-simple-tai-chi-duotone",
+      "sortOrder": 3,
+      "needsConfirmation": true,
+      "plans": [
+        {
+          "name": {
+            "vi": "8 buổi",
+            "en": "8 sessions",
+            "zh": "8节"
+          },
+          "sessions": 8,
+          "validityDays": 45,
+          "priceVnd": null,
+          "sortOrder": 1,
+          "needsConfirmation": true
+        },
+        {
+          "name": {
+            "vi": "12 buổi",
+            "en": "12 sessions",
+            "zh": "12节"
+          },
+          "sessions": 12,
+          "validityDays": 60,
+          "priceVnd": null,
+          "sortOrder": 2,
+          "needsConfirmation": true
+        }
+      ]
     },
     {
-      "category": "Stretching",
       "name": {
-        "vi": "Giãn cơ trị liệu · 1 buổi",
-        "en": "Assisted stretching · 1 session",
-        "zh": "辅助拉伸理疗 · 1节"
+        "vi": "Giãn cơ trị liệu",
+        "en": "Assisted stretching",
+        "zh": "辅助拉伸理疗"
       },
-      "priceVnd": null,
-      "sortOrder": 1,
-      "needsConfirmation": true
+      "description": {
+        "vi": "Giãn cơ có hỗ trợ giúp phục hồi và cải thiện độ linh hoạt.",
+        "en": "Assisted stretching for recovery and better mobility.",
+        "zh": "辅助拉伸，帮助恢复并提升柔韧性。"
+      },
+      "icon": "ph:flower-lotus-duotone",
+      "sortOrder": 4,
+      "needsConfirmation": true,
+      "plans": [
+        {
+          "name": {
+            "vi": "1 buổi",
+            "en": "1 session",
+            "zh": "1节"
+          },
+          "sessions": 1,
+          "validityDays": null,
+          "priceVnd": null,
+          "sortOrder": 1,
+          "needsConfirmation": true
+        },
+        {
+          "name": {
+            "vi": "5 buổi",
+            "en": "5 sessions",
+            "zh": "5节"
+          },
+          "sessions": 5,
+          "validityDays": 60,
+          "priceVnd": null,
+          "sortOrder": 2,
+          "needsConfirmation": true
+        }
+      ]
     }
   ],
-  "schedule": [
+  "classTypes": [
     {
+      "key": "mat",
+      "type": {
+        "name": {
+          "vi": "Mat Pilates",
+          "en": "Mat Pilates",
+          "zh": "垫上普拉提"
+        },
+        "description": {
+          "vi": "Pilates trên thảm, tập trung core và tư thế.",
+          "en": "Mat-based Pilates for core and posture.",
+          "zh": "垫上普拉提，专注核心与体态。"
+        },
+        "defaultCapacity": 4,
+        "defaultDurationMinutes": 60,
+        "sortOrder": 1,
+        "needsConfirmation": true
+      }
+    },
+    {
+      "key": "reformer",
+      "type": {
+        "name": {
+          "vi": "Reformer cơ bản",
+          "en": "Reformer basics",
+          "zh": "核心床基础"
+        },
+        "description": {
+          "vi": "Làm quen máy reformer, phù hợp người mới.",
+          "en": "Getting started on the reformer; good for beginners.",
+          "zh": "核心床入门，适合新手。"
+        },
+        "defaultCapacity": 4,
+        "defaultDurationMinutes": 60,
+        "sortOrder": 2,
+        "needsConfirmation": true
+      }
+    },
+    {
+      "key": "stretch",
+      "type": {
+        "name": {
+          "vi": "Giãn cơ sâu",
+          "en": "Deep stretch",
+          "zh": "深度拉伸"
+        },
+        "description": {
+          "vi": "Buổi giãn cơ chậm, thư giãn cuối ngày.",
+          "en": "A slow stretching session to unwind.",
+          "zh": "舒缓的深度拉伸课程。"
+        },
+        "defaultCapacity": 4,
+        "defaultDurationMinutes": 45,
+        "sortOrder": 3,
+        "needsConfirmation": true
+      }
+    }
+  ],
+  "classSlots": [
+    {
+      "classType": "mat",
+      "coach": "Nguyên Tú",
       "day": "Monday",
       "startTime": "07:00:00",
-      "durationMinutes": 60,
-      "capacity": 4,
-      "name": {
-        "vi": "Mat Pilates",
-        "en": "Mat Pilates",
-        "zh": "垫上普拉提"
-      },
-      "sortOrder": 1,
       "needsConfirmation": true
     },
     {
+      "classType": "reformer",
+      "coach": "Nguyên Tú",
       "day": "Wednesday",
       "startTime": "18:00:00",
-      "durationMinutes": 60,
-      "capacity": 4,
-      "name": {
-        "vi": "Pilates cơ bản",
-        "en": "Pilates basics",
-        "zh": "普拉提基础"
-      },
-      "sortOrder": 1,
       "needsConfirmation": true
     },
     {
+      "classType": "mat",
+      "coach": "Nguyên Tú",
+      "day": "Thursday",
+      "startTime": "07:00:00",
+      "needsConfirmation": true
+    },
+    {
+      "classType": "stretch",
+      "coach": "Đỗ Xuân Cương",
       "day": "Friday",
       "startTime": "19:30:00",
-      "durationMinutes": 45,
-      "capacity": 4,
-      "name": {
-        "vi": "Giãn cơ sâu",
-        "en": "Deep stretch",
-        "zh": "深度拉伸"
-      },
-      "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "classType": "reformer",
+      "coach": "Nguyên Tú",
+      "day": "Saturday",
+      "startTime": "09:00:00",
       "needsConfirmation": true
     }
   ],
+  "specialHours": [],
   "media": [
     {
       "url": "/media/gym-floor.webp",
