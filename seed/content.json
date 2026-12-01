@@ -1,0 +1,115 @@
+{
+  "site": {
+    "brandName": "The Fit Gym & Pilates",
+    "tagline": {
+      "vi": "Phòng tập riêng tư ở Bãi Cháy. Ít người, nhiều chú ý.",
+      "en": "A private gym in Bãi Cháy. Fewer people, more attention.",
+      "zh": "拜寨的私人健身房。人少，更专注于你。"
+    },
+    "phone": "0862088996",
+    "zaloPhone": "0862088996",
+    "email": null,
+    "address": {
+      "vi": "Shop House K8, Green Bay Premium, đường Hoàng Quốc Việt, Bãi Cháy, Hạ Long, Quảng Ninh",
+      "en": "Shop House K8, Green Bay Premium, Hoang Quoc Viet St, Bai Chay, Ha Long, Quang Ninh",
+      "zh": "广宁省下龙市拜寨 Hoang Quoc Viet 街 Green Bay Premium K8 商铺"
+    },
+    "latitude": 20.9582905,
+    "longitude": 107.0077779,
+    "googleMapsUrl": "https://maps.google.com/?cid=17417658999600818406",
+    "openingHours": [
+      { "day": "Monday", "opens": "07:00:00", "closes": "21:00:00" },
+      { "day": "Tuesday", "opens": "07:00:00", "closes": "21:00:00" },
+      { "day": "Wednesday", "opens": "07:00:00", "closes": "21:00:00" },
+      { "day": "Thursday", "opens": "07:00:00", "closes": "21:00:00" },
+      { "day": "Friday", "opens": "07:00:00", "closes": "21:00:00" },
+      { "day": "Saturday", "opens": "08:00:00", "closes": "20:00:00" },
+      { "day": "Sunday", "opens": null, "closes": null }
+    ],
+    "socials": {
+      "facebookUrl": "https://www.facebook.com/profile.php?id=61593592921033",
+      "messengerUrl": "https://m.me/61593592921033",
+      "tikTokUrl": "https://www.tiktok.com/@thefit2024",
+      "instagramUrl": null,
+      "weChatId": null
+    },
+    "announcementEnabled": false,
+    "announcement": { "vi": "" },
+    "googleRating": 5.0,
+    "googleReviewCount": 38,
+    "needsConfirmation": true
+  },
+  "coaches": [
+    {
+      "name": "HLV The Fit",
+      "role": { "vi": "Huấn luyện viên cá nhân", "en": "Personal trainer", "zh": "私人教练" },
+      "bio": {
+        "vi": "Thông tin huấn luyện viên đang được cập nhật.",
+        "en": "Coach profile coming soon.",
+        "zh": "教练资料即将更新。"
+      },
+      "photoUrl": null,
+      "sortOrder": 1,
+      "needsConfirmation": true
+    }
+  ],
+  "prices": [
+    {
+      "category": "Gym",
+      "name": { "vi": "Tập tự do · 1 tháng", "en": "Open gym · 1 month", "zh": "自由训练 · 1个月" },
+      "priceVnd": null,
+      "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "category": "PersonalTraining",
+      "name": { "vi": "PT 1:1 · 12 buổi", "en": "1:1 personal training · 12 sessions", "zh": "一对一私教 · 12节" },
+      "priceVnd": null,
+      "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "category": "Pilates",
+      "name": { "vi": "Pilates nhóm (tối đa 4) · 8 buổi", "en": "Small-group Pilates (max 4) · 8 sessions", "zh": "小班普拉提（最多4人）· 8节" },
+      "priceVnd": null,
+      "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "category": "Stretching",
+      "name": { "vi": "Giãn cơ trị liệu · 1 buổi", "en": "Assisted stretching · 1 session", "zh": "辅助拉伸理疗 · 1节" },
+      "priceVnd": null,
+      "sortOrder": 1,
+      "needsConfirmation": true
+    }
+  ],
+  "schedule": [
+    {
+      "day": "Monday", "startTime": "07:00:00", "durationMinutes": 60, "capacity": 4,
+      "name": { "vi": "Mat Pilates", "en": "Mat Pilates", "zh": "垫上普拉提" },
+      "sortOrder": 1, "needsConfirmation": true
+    },
+    {
+      "day": "Wednesday", "startTime": "18:00:00", "durationMinutes": 60, "capacity": 4,
+      "name": { "vi": "Pilates cơ bản", "en": "Pilates basics", "zh": "普拉提基础" },
+      "sortOrder": 1, "needsConfirmation": true
+    },
+    {
+      "day": "Friday", "startTime": "19:30:00", "durationMinutes": 45, "capacity": 4,
+      "name": { "vi": "Giãn cơ sâu", "en": "Deep stretch", "zh": "深度拉伸" },
+      "sortOrder": 1, "needsConfirmation": true
+    }
+  ],
+  "reviews": [
+    {
+      "authorName": "Cương Đỗ Xuân",
+      "source": "Google",
+      "rating": 5,
+      "text": "A spotless gym with top-notch equipment.",
+      "language": "en",
+      "sourceUrl": "https://maps.google.com/?cid=17417658999600818406",
+      "sortOrder": 1,
+      "needsConfirmation": true
+    }
+  ]
+}

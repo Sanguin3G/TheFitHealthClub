@@ -1,0 +1,37 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using TheFit.Api.Data;
+
+namespace TheFit.Api.Tests;
+
+/// <summary>Runs the real API against a throwaway database on the local compose Postgres (port 5433).</summary>
+public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly string _connectionString =
+        $"Host=localhost;Port=5433;Database=thefit_test_{Guid.NewGuid():N};Username=thefit;Password=thefit_dev_only";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        builder.UseSetting("ConnectionStrings:Default", _connectionString);
+        builder.UseSetting("Seed:Path", Path.Combine(RepoRoot(), "seed", "content.json"));
+    }
+
+    public AppDbContext CreateDbContext() => Services.CreateScope().ServiceProvider.GetRequiredService<AppDbContext>();
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        await using (var db = CreateDbContext()) await db.Database.EnsureDeletedAsync();
+        await base.DisposeAsync();
+    }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "TheFit.slnx"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("Repo root not found");
+    }
+}
