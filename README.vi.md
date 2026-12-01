@@ -43,6 +43,21 @@ http://localhost:3100/admin. Không có đăng ký: tài khoản chủ được 
 - Trên máy: lưu trong .NET user-secrets (ngoài repo). Xem bằng `dotnet user-secrets list --project api/TheFit.Api`.
 - Production: đặt `Admin__Email`, `Admin__Password` (và `Media__Root=/data/media` trên volume) cho service API.
 - Sai mật khẩu 5 lần sẽ khoá 15 phút; có thể bật xác thực 2 bước ở mục *Tài khoản*.
+- Mục *Thông báo* ghi lại đăng nhập, tin rác bị chặn, truy cập dồn dập và lỗi máy chủ (kèm mã lỗi, cũng có trong log API). Lỗi nghiêm trọng được gửi email cho người phát triển.
+
+## Biểu mẫu của khách và email
+
+Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (miễn phí), một ô bẫy ẩn và giới hạn theo IP (5 lần / 10 phút). Trên máy dùng khoá thử của Cloudflare và Mailpit (http://localhost:8026).
+
+| Cấu hình production | Service | Giá trị |
+| --- | --- | --- |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Site key của Turnstile |
+| `Turnstile__SecretKey` | API | Secret của Turnstile (thiếu thì mọi biểu mẫu bị từ chối) |
+| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password`, `Mail__From` | API | Nhà cung cấp SMTP bất kỳ |
+| `Mail__To` | API | Chủ phòng tập: khách hỏi tư vấn, đánh giá mới |
+| `Mail__DevTo` | API | Người phát triển: báo lỗi và cảnh báo nghiêm trọng |
+
+Ảnh kèm đánh giá công khai dưới `/media`; ảnh chụp màn hình báo lỗi nằm ở `private-media` cạnh thư mục media (cùng volume) và chỉ xem được trong trang quản trị. Số điện thoại, email của khách không bao giờ công khai, và được che trong email và trang quản trị cho tới khi bấm "Hiện".
 
 ## Kiểm thử
 

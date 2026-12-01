@@ -43,6 +43,21 @@ http://localhost:3100/admin. There is no sign-up: the owner account is created o
 - Local: stored in .NET user-secrets (outside the repo). See it with `dotnet user-secrets list --project api/TheFit.Api`.
 - Production: set `Admin__Email`, `Admin__Password` (and `Media__Root=/data/media` on a volume) on the API service.
 - Sign-in locks for 15 minutes after 5 wrong passwords; 2-step verification can be turned on under *Tài khoản*.
+- *Thông báo* lists sign-ins, blocked spam, rate limits and server errors (each with a reference code that is also in the API log). Serious ones are emailed to the developer.
+
+## Visitor forms and email
+
+Contact, review and problem-report forms use [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (free), a hidden honeypot field and a per-IP limit (5 per 10 minutes). Locally they use Cloudflare's test keys and Mailpit (http://localhost:8026).
+
+| Production setting | Service | Value |
+| --- | --- | --- |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile site key |
+| `Turnstile__SecretKey` | API | Turnstile secret (without it every form is rejected) |
+| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password`, `Mail__From` | API | Any SMTP provider |
+| `Mail__To` | API | Owner: new enquiries and reviews |
+| `Mail__DevTo` | API | Developer: problem reports and critical alerts |
+
+Review photos are public under `/media`; problem-report screenshots are kept in `private-media` next to the media folder (same volume) and are only readable in the admin. Visitor phone numbers and emails are never public and are masked in emails and in the admin until "Hiện" is pressed.
 
 ## Tests
 
