@@ -36,6 +36,14 @@ WSL stops Debian (and the containers) when nothing is attached: keep a terminal 
 The first API start creates the database and loads `seed/content.json`; to reload the seed, drop the database (`dotnet ef database drop -f` in `api/TheFit.Api`) and restart the API.
 Run the production images instead: `docker compose --profile full up -d --build` → http://localhost:3101.
 
+## Admin
+
+http://localhost:3100/admin. There is no sign-up: the owner account is created on first start from configuration.
+
+- Local: stored in .NET user-secrets (outside the repo). See it with `dotnet user-secrets list --project api/TheFit.Api`.
+- Production: set `Admin__Email`, `Admin__Password` (and `Media__Root=/data/media` on a volume) on the API service.
+- Sign-in locks for 15 minutes after 5 wrong passwords; 2-step verification can be turned on under *Tài khoản*.
+
 ## Tests
 
 ```bash

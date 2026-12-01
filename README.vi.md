@@ -36,6 +36,14 @@ WSL sẽ tắt Debian (và các container) khi không còn gì kết nối: gi�
 Lần chạy API đầu tiên sẽ tạo database và nạp `seed/content.json`; muốn nạp lại seed thì xoá database (`dotnet ef database drop -f` trong `api/TheFit.Api`) rồi chạy lại API.
 Chạy bản production thay thế: `docker compose --profile full up -d --build` → http://localhost:3101.
 
+## Trang quản trị
+
+http://localhost:3100/admin. Không có đăng ký: tài khoản chủ được tạo từ cấu hình ở lần chạy đầu.
+
+- Trên máy: lưu trong .NET user-secrets (ngoài repo). Xem bằng `dotnet user-secrets list --project api/TheFit.Api`.
+- Production: đặt `Admin__Email`, `Admin__Password` (và `Media__Root=/data/media` trên volume) cho service API.
+- Sai mật khẩu 5 lần sẽ khoá 15 phút; có thể bật xác thực 2 bước ở mục *Tài khoản*.
+
 ## Kiểm thử
 
 ```bash
