@@ -9,7 +9,7 @@ const { data: site } = await useSite()
     <PageIntro page="schedule" />
     <section class="page-body">
       <div class="wrap">
-        <ScheduleWeek :schedule="site.schedule" />
+        <WeekSchedule :site="site" />
       </div>
     </section>
   </div>

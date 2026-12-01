@@ -69,6 +69,7 @@ export default defineNuxtConfig({
     headers: {
       contentSecurityPolicy: {
         'img-src': ["'self'", 'data:', 'https:'],
+        'frame-src': ["'self'", 'https://maps.google.com', 'https://www.google.com'],
         'upgrade-insecure-requests': process.env.NODE_ENV === 'production',
       },
     },

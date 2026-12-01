@@ -9,8 +9,15 @@ const { data: site } = await useSite()
     <PageIntro page="contact" />
     <section class="page-body">
       <div class="wrap">
-        <VisitInfo :site="site" />
+        <div class="contact-grid">
+          <VisitInfo :site="site" />
+          <MapEmbed :site="site" />
+        </div>
       </div>
     </section>
   </div>
 </template>
+
+<style scoped>
+.contact-grid { display: grid; gap: 2.5rem; }
+</style>

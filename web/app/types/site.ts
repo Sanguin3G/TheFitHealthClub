@@ -1,11 +1,13 @@
-// Mirrors the API's SiteDto (api/TheFit.Api/Features/Public/PublicEndpoints.cs).
+// Mirrors the API DTOs (api/TheFit.Api/Features/Public/PublicEndpoints.cs).
 export interface LocalizedText { vi: string, en?: string | null, zh?: string | null }
 
 export type Day = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday'
-export type PriceCategory = 'Gym' | 'PersonalTraining' | 'Pilates' | 'Stretching'
 export type ReviewSource = 'Google' | 'Facebook' | 'Zalo' | 'Website' | 'InPerson'
+export type MediaCategory = 'Gym' | 'Pilates' | 'Space' | 'Team' | 'Promo'
+export type OccurrenceStatus = 'Scheduled' | 'Changed' | 'Cancelled'
 
 export interface OpeningHours { day: Day, opens: string | null, closes: string | null }
+export interface SpecialHours { date: string, isClosed: boolean, opens: string | null, closes: string | null, note: LocalizedText | null }
 
 export interface SocialLinks {
   facebookUrl: string | null
@@ -15,23 +17,38 @@ export interface SocialLinks {
   weChatId: string | null
 }
 
-export interface Coach { id: number, name: string, role: LocalizedText, bio: LocalizedText, photoUrl: string | null }
-export interface Price { id: number, category: PriceCategory, name: LocalizedText, priceVnd: number | null, note: LocalizedText | null }
-export interface Session {
-  id: number, day: Day, startTime: string, durationMinutes: number
-  name: LocalizedText, capacity: number, coachName: string | null
+export interface Coach {
+  id: number, name: string, role: LocalizedText, bio: LocalizedText, photoUrl: string | null
+  specialties: LocalizedText[], certifications: LocalizedText[], yearsExperience: number | null
+  languages: string[], classTypeIds: number[]
 }
+
+export interface Plan {
+  id: number, name: LocalizedText, sessions: number | null, validityDays: number | null
+  priceVnd: number | null, regularPriceVnd: number | null, promoUntil: string | null
+  perSessionVnd: number | null, isHighlighted: boolean, note: LocalizedText | null
+}
+export interface Service { id: number, name: LocalizedText, description: LocalizedText, icon: string, plans: Plan[] }
+
+export interface ClassType { id: number, name: LocalizedText, description: LocalizedText, defaultCapacity: number, defaultDurationMinutes: number }
+
+export interface Occurrence {
+  slotId: number, date: string, start: string, end: string, classTypeId: number, coachId: number | null
+  capacity: number, status: OccurrenceStatus, note: LocalizedText | null
+}
+export interface ScheduleWeek { from: string, days: number, classes: Occurrence[], closures: SpecialHours[] }
+
 export interface Review {
   id: number, authorName: string, source: ReviewSource, rating: number
   text: string, language: string, sourceUrl: string | null, reviewedOn: string | null
 }
 
-export type MediaCategory = 'Gym' | 'Pilates' | 'Space' | 'Team' | 'Promo'
 export interface Media { id: number, url: string, alt: LocalizedText, category: MediaCategory, width: number, height: number }
 
 export interface Site {
   brandName: string
   tagline: LocalizedText
+  ctaText: LocalizedText | null
   phone: string
   zaloPhone: string
   email: string | null
@@ -39,7 +56,9 @@ export interface Site {
   latitude: number
   longitude: number
   googleMapsUrl: string
+  mapEmbedUrl: string
   openingHours: OpeningHours[]
+  specialHours: SpecialHours[]
   socials: SocialLinks
   announcement: LocalizedText | null
   googleRating: number | null
@@ -48,8 +67,8 @@ export interface Site {
   heroImageUrl: string | null
   shareImageUrl: string | null
   coaches: Coach[]
-  prices: Price[]
-  schedule: Session[]
+  services: Service[]
+  classTypes: ClassType[]
   reviews: Review[]
   gallery: Media[]
 }

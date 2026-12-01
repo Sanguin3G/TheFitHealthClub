@@ -57,7 +57,20 @@
   },
   "schedule": {
     "capacity": "Tối đa {n} người",
-    "empty": "Lịch tập đang được cập nhật."
+    "empty": "Lịch tập đang được cập nhật.",
+    "weekNav": "Chọn tuần",
+    "prev": "Tuần trước",
+    "next": "Tuần sau",
+    "thisWeek": "Về tuần này",
+    "class": "Lớp",
+    "coach": "Huấn luyện viên",
+    "all": "Tất cả",
+    "today": "Hôm nay",
+    "closed": "Nghỉ",
+    "cancelled": "Hủy lớp",
+    "changed": "Đổi lịch",
+    "noClasses": "Không có lớp",
+    "emptyWeek": "Tuần này chưa có lớp nào."
   },
   "reviews": {
     "on": "trên {source}",
@@ -69,7 +82,8 @@
     "hours": "Giờ mở cửa",
     "closed": "Nghỉ",
     "googleMaps": "Mở Google Maps",
-    "appleMaps": "Mở Apple Maps"
+    "appleMaps": "Mở Apple Maps",
+    "special": "Ngày đặc biệt"
   },
   "contact": {
     "label": "Liên hệ",
@@ -79,7 +93,9 @@
     "call": "Gọi",
     "directions": "Chỉ đường",
     "tiktok": "TikTok",
-    "facebook": "Facebook"
+    "facebook": "Facebook",
+    "showMap": "Hiện bản đồ",
+    "mapTitle": "Bản đồ đến phòng tập"
   },
   "theme": {
     "label": "Giao diện",
@@ -106,5 +122,34 @@
     "Friday": "Thứ 6",
     "Saturday": "Thứ 7",
     "Sunday": "Chủ nhật"
+  },
+  "pricing": {
+    "plan": "Gói",
+    "sessionsCol": "Số buổi",
+    "validityCol": "Thời hạn",
+    "priceCol": "Giá",
+    "perSessionCol": "Giá / buổi",
+    "sessions": "{n} buổi",
+    "unlimited": "Không giới hạn",
+    "months": "{n} tháng",
+    "days": "{n} ngày",
+    "popular": "Phổ biến",
+    "until": "đến {date}",
+    "from": "từ {price}",
+    "plans": "{n} gói"
+  },
+  "coaches": {
+    "specialties": "Chuyên môn",
+    "teaches": "Dạy lớp",
+    "experience": "Kinh nghiệm",
+    "years": "{n} năm",
+    "certifications": "Chứng chỉ",
+    "languages": "Ngôn ngữ",
+    "trainWith": "Liên hệ để tập với {name}",
+    "lang": {
+      "vi": "Tiếng Việt",
+      "en": "English",
+      "zh": "中文"
+    }
   }
 }

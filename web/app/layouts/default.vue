@@ -34,6 +34,7 @@ useSeoMeta({
   <div>
     <a href="#main" class="sr-only">Skip to content</a>
     <SiteHeader />
+    <AnnouncementBar />
     <main id="main">
       <slot />
     </main>

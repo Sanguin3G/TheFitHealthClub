@@ -57,7 +57,20 @@
   },
   "schedule": {
     "capacity": "Max {n} people",
-    "empty": "Schedule coming soon."
+    "empty": "Schedule coming soon.",
+    "weekNav": "Choose week",
+    "prev": "Previous week",
+    "next": "Next week",
+    "thisWeek": "Back to this week",
+    "class": "Class",
+    "coach": "Coach",
+    "all": "All",
+    "today": "Today",
+    "closed": "Closed",
+    "cancelled": "Cancelled",
+    "changed": "Rescheduled",
+    "noClasses": "No classes",
+    "emptyWeek": "No classes this week yet."
   },
   "reviews": {
     "on": "on {source}",
@@ -69,7 +82,8 @@
     "hours": "Opening hours",
     "closed": "Closed",
     "googleMaps": "Open Google Maps",
-    "appleMaps": "Open Apple Maps"
+    "appleMaps": "Open Apple Maps",
+    "special": "Special days"
   },
   "contact": {
     "label": "Contact",
@@ -79,7 +93,9 @@
     "call": "Call",
     "directions": "Directions",
     "tiktok": "TikTok",
-    "facebook": "Facebook"
+    "facebook": "Facebook",
+    "showMap": "Show map",
+    "mapTitle": "Map to the gym"
   },
   "theme": {
     "label": "Theme",
@@ -106,5 +122,34 @@
     "Friday": "Friday",
     "Saturday": "Saturday",
     "Sunday": "Sunday"
+  },
+  "pricing": {
+    "plan": "Plan",
+    "sessionsCol": "Sessions",
+    "validityCol": "Valid for",
+    "priceCol": "Price",
+    "perSessionCol": "Per session",
+    "sessions": "{n} sessions",
+    "unlimited": "Unlimited",
+    "months": "{n} months",
+    "days": "{n} days",
+    "popular": "Popular",
+    "until": "until {date}",
+    "from": "from {price}",
+    "plans": "{n} plans"
+  },
+  "coaches": {
+    "specialties": "Specialties",
+    "teaches": "Teaches",
+    "experience": "Experience",
+    "years": "{n} years",
+    "certifications": "Certifications",
+    "languages": "Languages",
+    "trainWith": "Contact us to train with {name}",
+    "lang": {
+      "vi": "Tiếng Việt",
+      "en": "English",
+      "zh": "中文"
+    }
   }
 }

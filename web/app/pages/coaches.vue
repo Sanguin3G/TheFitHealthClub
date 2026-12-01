@@ -9,7 +9,7 @@ const { data: site } = await useSite()
     <PageIntro page="coaches" />
     <section class="page-body">
       <div class="wrap">
-        <CoachList :coaches="site.coaches" />
+        <CoachList :coaches="site.coaches" :class-types="site.classTypes" />
       </div>
     </section>
   </div>

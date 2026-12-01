@@ -31,6 +31,14 @@ const links = useContactLinks(toRef(props, 'site'))
         <span class="leader__fill" aria-hidden="true" />
         <span :class="{ muted: !h.opens }">{{ h.opens ? `${fmt.hhmm(h.opens)}–${fmt.hhmm(h.closes)}` : t('visit.closed') }}</span>
       </div>
+      <template v-if="site.specialHours.length">
+        <h3 class="group__title special__title"><Icon name="ph:calendar-x-duotone" /> {{ t('visit.special') }}</h3>
+        <div v-for="s in site.specialHours" :key="s.date" class="leader">
+          <span>{{ fmt.day(dayOf(s.date)) }} {{ fmt.date(s.date) }}<span v-if="s.note" class="muted"> · {{ localized(s.note) }}</span></span>
+          <span class="leader__fill" aria-hidden="true" />
+          <span>{{ s.isClosed ? t('visit.closed') : `${fmt.hhmm(s.opens)}–${fmt.hhmm(s.closes)}` }}</span>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -40,4 +48,5 @@ const links = useContactLinks(toRef(props, 'site'))
 .visit__row { display: flex; gap: 0.6rem; align-items: flex-start; }
 .visit__links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; }
 .visit__links a { display: inline-flex; align-items: center; gap: 0.35rem; }
+.special__title { margin-top: 1.25rem; }
 </style>

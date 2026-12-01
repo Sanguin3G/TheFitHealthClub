@@ -9,7 +9,7 @@ const { data: site } = await useSite()
     <PageIntro page="pricing" />
     <section class="page-body">
       <div class="wrap">
-        <PriceBoards :prices="site.prices" />
+        <ServicePricing :services="site.services" />
       </div>
     </section>
   </div>

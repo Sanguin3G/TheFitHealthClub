@@ -45,11 +45,11 @@ if (site.value) {
     </HomeTeaser>
 
     <HomeTeaser page="pricing" :summary="t('home.pricingSummary')">
-      <PriceBoards :prices="site.prices" :limit="1" />
+      <ServicePricing :services="site.services" compact />
     </HomeTeaser>
 
     <HomeTeaser page="schedule" :summary="t('home.scheduleSummary')">
-      <ScheduleWeek :schedule="site.schedule" :limit="3" />
+      <UpcomingClasses :site="site" />
     </HomeTeaser>
 
     <HomeTeaser page="coaches">

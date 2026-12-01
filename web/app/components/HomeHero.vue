@@ -32,7 +32,7 @@ const ratingText = computed(() =>
         <span class="hero__stars" aria-hidden="true">★★★★★</span> {{ ratingText }}
       </NuxtLink>
       <div class="hero__actions">
-        <NuxtLink :to="localePath({ name: 'contact' })" class="btn"><Icon name="ph:chat-circle-dots-duotone" size="1.25em" /> {{ t('hero.cta') }}</NuxtLink>
+        <NuxtLink :to="localePath({ name: 'contact' })" class="btn"><Icon name="ph:chat-circle-dots-duotone" size="1.25em" /> {{ localized(site.ctaText) || t('hero.cta') }}</NuxtLink>
         <NuxtLink :to="localePath({ name: 'pricing' })" class="hero__link">{{ t('hero.secondary') }} <Icon name="ph:arrow-right" /></NuxtLink>
       </div>
     </div>
