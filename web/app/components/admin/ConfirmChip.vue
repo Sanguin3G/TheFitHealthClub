@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// "Cần xác nhận" + a one-click "Đúng rồi": content seeded from Facebook / Google Maps that the owner should check.
+// "Cần kiểm tra" + a one-click "Đúng rồi": content seeded from Facebook / Google Maps that the owner should check.
 // Clicking confirms it as correct; editing and saving the item also confirms it.
 const emit = defineEmits<{ confirm: [] }>()
 const busy = ref(false)
@@ -12,8 +12,8 @@ async function onClick() {
 
 <template>
   <span class="cc">
-    <span class="chip chip--warn" title="Nội dung lấy từ Facebook / Google Maps, nên kiểm tra lại">Cần xác nhận</span>
-    <button type="button" class="cc__ok" :disabled="busy" title="Thông tin này đúng rồi" @click.stop="onClick">
+    <span class="chip chip--warn" title="Lấy từ Facebook / Google Maps hoặc viết tạm, chưa được bạn kiểm tra. Vẫn hiện trên trang. Bấm “Đúng rồi” khi đã kiểm tra, hoặc sửa rồi lưu.">Cần kiểm tra</span>
+    <button type="button" class="cc__ok" :disabled="busy" title="Tôi đã kiểm tra, thông tin này đúng" @click.stop="onClick">
       <Icon name="ph:check-bold" /> Đúng rồi
     </button>
   </span>

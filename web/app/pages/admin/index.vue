@@ -100,7 +100,7 @@ watchEffect(() => {
   inspector.value = {
     previewPath: '/',
     previewLabel: 'trang chủ',
-    stats: summary.value ? [{ label: 'Nội dung đã xác nhận', value: progress.value, total: 100 }] : [],
+    stats: summary.value ? [{ label: 'Nội dung đã kiểm tra', value: progress.value, total: 100 }] : [],
     selected: null,
     tips: ['Mỗi thay đổi hiện lên trang web ngay sau khi lưu.', 'Chưa chắc chỗ nào? Bấm "Báo lỗi" ở thanh dưới cùng để hỏi người phát triển.'],
   }
@@ -151,7 +151,7 @@ watchEffect(() => {
     <section class="panel">
       <div class="progress__head">
         <h2><Icon name="ph:flag-checkered-duotone" /> Trang web đã hoàn thiện {{ progress }}%</h2>
-        <span class="muted">Nội dung ban đầu lấy từ Facebook và Google Maps; kiểm tra xong mục nào thì bỏ dấu "Cần xác nhận".</span>
+        <span class="muted">Mục có nhãn "Cần kiểm tra" được lấy từ Facebook / Google Maps hoặc viết tạm. Chúng vẫn hiện trên trang; bấm "Đúng rồi" khi đã kiểm tra, hoặc sửa rồi lưu.</span>
       </div>
       <div class="bar" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: `${progress}%` }" /></div>
     </section>

@@ -1,6 +1,6 @@
 import type { LocalizedText } from '~/types/site'
 
-/** One progress bar in the inspector, e.g. "Đã xác nhận 6/12". Clicking can filter the page's list. */
+/** One progress bar in the inspector, e.g. "Đã kiểm tra 6/12". Clicking can filter the page's list. */
 export interface InspectorStat { label: string, value: number, total: number, onClick?: () => void }
 export interface InspectorField { label: string, value: string }
 

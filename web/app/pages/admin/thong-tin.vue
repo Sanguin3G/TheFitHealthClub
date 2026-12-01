@@ -162,7 +162,7 @@ async function save() {
     </section>
 
     <section class="panel">
-      <label class="flag-row"><PCheckbox v-model="s.needsConfirmation" binary /> Vẫn cần xác nhận lại (bỏ chọn khi thông tin đã đúng)</label>
+      <label class="flag-row"><PCheckbox v-model="s.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
       <div class="page__actions">
         <PButton type="submit" label="Lưu thay đổi" :loading="saving"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
       </div>

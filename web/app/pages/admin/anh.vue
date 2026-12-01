@@ -41,7 +41,7 @@ watchEffect(() => {
     previewPath: '/khong-gian',
     previewLabel: 'trang Không gian',
     stats: [
-      { label: 'Đã xác nhận', value: items.filter(m => !m.needsConfirmation).length, total: items.length },
+      { label: 'Đã kiểm tra', value: items.filter(m => !m.needsConfirmation).length, total: items.length },
       { label: 'Có chú thích', value: items.filter(m => m.alt.vi.trim()).length, total: items.length, onClick: () => { onlyMissing.value = !onlyMissing.value } },
       ...translationStats(items.map(m => m.alt)),
     ],

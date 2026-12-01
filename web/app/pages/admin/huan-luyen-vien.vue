@@ -16,7 +16,7 @@ watchEffect(() => {
     previewPath: '/huan-luyen-vien',
     previewLabel: 'trang Huấn luyện viên',
     stats: [
-      { label: 'Đã xác nhận', value: items.filter(c => !c.needsConfirmation).length, total: items.length },
+      { label: 'Đã kiểm tra', value: items.filter(c => !c.needsConfirmation).length, total: items.length },
       { label: 'Có ảnh chân dung', value: items.filter(c => c.photoUrl).length, total: items.length },
       { label: 'Có giới thiệu', value: items.filter(c => c.bio.vi.trim() && !c.bio.vi.includes('đang được cập nhật')).length, total: items.length },
       ...translationStats(items.flatMap(c => [c.role, c.bio])),

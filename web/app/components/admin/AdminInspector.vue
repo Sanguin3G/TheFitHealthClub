@@ -70,7 +70,7 @@ const pct = (v: number, t: number) => (t ? Math.round((v / t) * 100) : 0)
           </dl>
           <div class="sel__toggles">
             <label v-if="inspector.selected.onToggleVisible"><PToggleSwitch :model-value="inspector.selected.isVisible" @update:model-value="inspector.selected.onToggleVisible()" /> Hiện trên trang</label>
-            <label v-if="inspector.selected.onToggleConfirm"><PCheckbox :model-value="!inspector.selected.needsConfirmation" binary @update:model-value="inspector.selected.onToggleConfirm()" /> Đã xác nhận</label>
+            <label v-if="inspector.selected.onToggleConfirm"><PCheckbox :model-value="!inspector.selected.needsConfirmation" binary @update:model-value="inspector.selected.onToggleConfirm()" /> Đã kiểm tra, đúng rồi</label>
           </div>
           <PButton v-if="inspector.selected.onEdit" label="Sửa chi tiết" size="small" severity="secondary" outlined @click="inspector.selected.onEdit()">
             <template #icon><Icon name="ph:pencil-simple" /></template>

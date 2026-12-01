@@ -273,7 +273,7 @@ watchEffect(() => {
     previewLabel: 'trang Lịch tập',
     stats: [
       { label: 'Lớp đã có HLV', value: s.filter(x => x.coachId).length, total: s.length },
-      { label: 'Lớp đã xác nhận', value: s.filter(x => !x.needsConfirmation).length, total: s.length },
+      { label: 'Lớp đã kiểm tra', value: s.filter(x => !x.needsConfirmation).length, total: s.length },
     ],
     selected: null,
     tips: [

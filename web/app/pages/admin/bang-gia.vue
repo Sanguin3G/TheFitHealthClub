@@ -91,7 +91,7 @@ watchEffect(() => {
     previewLabel: 'trang Bảng giá',
     stats: [
       { label: 'Gói đã có giá', value: all.filter(p => p.priceVnd != null).length, total: all.length },
-      { label: 'Gói đã xác nhận', value: all.filter(p => !p.needsConfirmation).length, total: all.length },
+      { label: 'Gói đã kiểm tra', value: all.filter(p => !p.needsConfirmation).length, total: all.length },
       ...translationStats([...services.items.value.flatMap(s => [s.name, s.description]), ...all.map(p => p.name)]),
     ],
     selected: sel

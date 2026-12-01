@@ -27,7 +27,7 @@ watchEffect(() => {
     stats: [
       { label: 'Đang hiện', value: items.filter(r => r.isVisible).length, total: items.length },
       { label: 'Có link bài gốc', value: items.filter(r => r.sourceUrl).length, total: items.length },
-      { label: 'Đã xác nhận', value: items.filter(r => !r.needsConfirmation).length, total: items.length },
+      { label: 'Đã kiểm tra', value: items.filter(r => !r.needsConfirmation).length, total: items.length },
     ],
     selected: sel
       ? {
