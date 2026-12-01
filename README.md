@@ -1,5 +1,47 @@
 # The Fit Gym & Pilates
 
-Website for The Fit Gym & Pilates, a private gym and Pilates studio at Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
+**English** · [Tiếng Việt](README.vi.md)
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branching and commit conventions.
+Website for a private gym and Pilates studio at Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
+The owner edits all content (prices, timetable, coaches, reviews, hours) from an admin page.
+
+## Stack
+
+| Part | Tech |
+|---|---|
+| `web/` | Nuxt 4 (Vue), server-rendered; site in VI / EN / 中文, `/admin` |
+| `api/` | ASP.NET Core 10 minimal API, EF Core, PostgreSQL |
+| `seed/` | Starting content from public sources, loaded into an empty database |
+| Hosting | Railway (Singapore) behind Cloudflare, domain `.vn` |
+
+The API is never public: only the Nuxt server talks to it, over Railway's private network.
+
+## Run locally
+
+Needs .NET 10 SDK, Node 24+, Docker (here: inside WSL Debian).
+
+```bash
+# 1. Postgres (5433) + Mailpit (http://localhost:8026), from WSL Debian
+docker compose up -d
+
+# 2. API → http://localhost:5080
+dotnet run --project api/TheFit.Api
+
+# 3. Site → http://localhost:3100
+cd web && npm install && npm run dev
+```
+
+The first API start creates the database and loads `seed/content.json`.
+Run the production images instead: `docker compose --profile full up -d --build` → http://localhost:3101.
+
+## Tests
+
+```bash
+dotnet test          # needs the compose Postgres running
+cd web && npm run typecheck
+```
+
+## Branches and deploys
+
+`main` = live site · `develop` = staging · work on `feat/…`, `fix/…`, `chore/…` off `develop`.
+Details: [CONTRIBUTING.md](CONTRIBUTING.md).

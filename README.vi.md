@@ -1,0 +1,47 @@
+# The Fit Gym & Pilates
+
+[English](README.md) · **Tiếng Việt**
+
+Website cho phòng tập gym và Pilates riêng tư tại Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
+Chủ phòng tập tự sửa mọi nội dung (bảng giá, lịch tập, HLV, đánh giá, giờ mở cửa) trong trang quản trị.
+
+## Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| `web/` | Nuxt 4 (Vue), render phía server; giao diện VI / EN / 中文, `/admin` |
+| `api/` | ASP.NET Core 10 minimal API, EF Core, PostgreSQL |
+| `seed/` | Nội dung ban đầu lấy từ nguồn công khai, nạp vào database trống |
+| Hosting | Railway (Singapore) sau Cloudflare, tên miền `.vn` |
+
+API không mở ra internet: chỉ server Nuxt gọi tới, qua mạng nội bộ của Railway.
+
+## Chạy trên máy
+
+Cần .NET 10 SDK, Node 24+, Docker (ở đây: trong WSL Debian).
+
+```bash
+# 1. Postgres (5433) + Mailpit (http://localhost:8026), chạy trong WSL Debian
+docker compose up -d
+
+# 2. API → http://localhost:5080
+dotnet run --project api/TheFit.Api
+
+# 3. Website → http://localhost:3100
+cd web && npm install && npm run dev
+```
+
+Lần chạy API đầu tiên sẽ tạo database và nạp `seed/content.json`.
+Chạy bản production thay thế: `docker compose --profile full up -d --build` → http://localhost:3101.
+
+## Kiểm thử
+
+```bash
+dotnet test          # cần Postgres của compose đang chạy
+cd web && npm run typecheck
+```
+
+## Nhánh và triển khai
+
+`main` = bản đang chạy thật · `develop` = staging · làm việc trên `feat/…`, `fix/…`, `chore/…` tách từ `develop`.
+Chi tiết: [CONTRIBUTING.vi.md](CONTRIBUTING.vi.md).
