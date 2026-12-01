@@ -149,6 +149,25 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .btn-plain:active { transform: translateY(1px); }
 
+/* Shared layout pieces used across pages. */
+.columns { display: grid; gap: 1.25rem; }
+@media (min-width: 768px) { .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; } }
+.group__title {
+  display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem;
+  font-size: 0.8rem; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.page-body { padding-block: 1rem 4rem; }
+
+/* Page-to-page: the old page lifts away, the new one rises in. The header stays put. */
+@keyframes page-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+::view-transition-old(root) { animation: 180ms ease-in both page-out; }
+::view-transition-new(root) { animation: 340ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both page-in; }
+::view-transition-group(site-header) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
 /* Phosphor duotone: tint the soft second tone brass, like the cove light. */
 .iconify { flex-shrink: 0; vertical-align: -0.15em; }.iconify [opacity] { fill: var(--accent); opacity: 0.55; }
 

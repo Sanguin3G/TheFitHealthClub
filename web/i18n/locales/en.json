@@ -1,20 +1,54 @@
 {
   "nav": {
+    "home": "Home",
+    "main": "Main navigation",
+    "menu": "Menu",
+    "close": "Close",
     "space": "The space",
-    "prices": "Prices",
+    "pricing": "Pricing",
     "schedule": "Schedule",
     "coaches": "Coaches",
     "reviews": "Reviews",
-    "visit": "Contact",
-    "menu": "Menu",
-    "close": "Close"
+    "contact": "Contact"
   },
   "hero": {
-    "cta": "Chat on Zalo for a trial",
+    "cta": "Contact us for a trial",
+    "secondary": "See pricing",
     "rating": "{rating} · {count} reviews on Google"
   },
+  "home": {
+    "more": "See details",
+    "spaceSummary": "Gym floor, Pilates rooms and lounge · {n} photos",
+    "pricingSummary": "Gym, 1:1 training, small-group Pilates and stretching.",
+    "scheduleSummary": "Small-group Pilates, at most 4 people per class."
+  },
+  "pages": {
+    "space": {
+      "title": "The space",
+      "lead": "A warm-lit gym floor and bright, calm, private Pilates rooms."
+    },
+    "pricing": {
+      "title": "Pricing",
+      "lead": "Get in touch and we will suggest the plan that fits your goals."
+    },
+    "schedule": {
+      "title": "Pilates schedule",
+      "lead": "Small groups of at most 4. Contact us to reserve a spot."
+    },
+    "coaches": {
+      "title": "Coaches",
+      "lead": "The people who guide you through every session."
+    },
+    "reviews": {
+      "title": "Reviews",
+      "lead": "Collected from Google, Facebook and members at the gym."
+    },
+    "contact": {
+      "title": "Contact & visit",
+      "lead": "Message us on Zalo, call, or drop by the gym in Bãi Cháy."
+    }
+  },
   "prices": {
-    "title": "Prices",
     "contact": "Contact us",
     "Gym": "Gym",
     "PersonalTraining": "1:1 training",
@@ -22,19 +56,16 @@
     "Stretching": "Stretching"
   },
   "schedule": {
-    "title": "Pilates schedule",
     "capacity": "Max {n} people",
     "empty": "Schedule coming soon."
   },
-  "coaches": {
-    "title": "Coaches"
-  },
   "reviews": {
-    "title": "What members say",
-    "on": "on {source}"
+    "on": "on {source}",
+    "googleCount": "{count} reviews on Google",
+    "facebook": "Visit the Facebook page",
+    "note": "Every review links back to where it was written. Reviews by the owners are never shown."
   },
   "visit": {
-    "title": "Visit us",
     "hours": "Opening hours",
     "closed": "Closed",
     "googleMaps": "Open Google Maps",
@@ -42,6 +73,7 @@
   },
   "contact": {
     "label": "Contact",
+    "quick": "Quick contact",
     "zalo": "Zalo",
     "messenger": "Messenger",
     "call": "Call",
@@ -50,9 +82,21 @@
     "facebook": "Facebook"
   },
   "theme": {
+    "label": "Theme",
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "lang": {
+    "label": "Language"
+  },
+  "gallery": {
+    "Gym": "Gym floor",
+    "Pilates": "Pilates rooms",
+    "Space": "Reception & lounge",
+    "Team": "Team",
+    "all": "See all {n} photos",
+    "less": "Show less"
   },
   "days": {
     "Monday": "Monday",
@@ -62,14 +106,5 @@
     "Friday": "Friday",
     "Saturday": "Saturday",
     "Sunday": "Sunday"
-  },
-  "gallery": {
-    "title": "The space",
-    "Gym": "Gym floor",
-    "Pilates": "Pilates rooms",
-    "Space": "Reception & lounge",
-    "Team": "Team",
-    "all": "See all {n} photos",
-    "less": "Show less"
   }
 }

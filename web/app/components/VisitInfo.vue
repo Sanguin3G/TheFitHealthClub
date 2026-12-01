@@ -1,0 +1,43 @@
+<script setup lang="ts">
+import type { Site } from '~/types/site'
+
+const props = defineProps<{ site: Site }>()
+const { t } = useI18n()
+const localized = useLocalized()
+const fmt = useFormat()
+const links = useContactLinks(toRef(props, 'site'))
+</script>
+
+<template>
+  <div v-if="links" class="columns">
+    <div class="visit">
+      <p class="visit__row"><Icon name="ph:map-pin-duotone" size="1.3em" /><span>{{ localized(site.address) }}</span></p>
+      <p class="visit__row"><Icon name="ph:phone-duotone" size="1.3em" /><a :href="links.call">{{ site.phone }}</a></p>
+      <p class="visit__links">
+        <a :href="links.directions" target="_blank" rel="noopener"><Icon name="ph:navigation-arrow-duotone" /> {{ t('visit.googleMaps') }}</a>
+        <a :href="links.appleMaps" target="_blank" rel="noopener"><Icon name="ph:navigation-arrow-duotone" /> {{ t('visit.appleMaps') }}</a>
+      </p>
+      <p class="visit__links">
+        <a :href="links.zalo" target="_blank" rel="noopener"><Icon name="simple-icons:zalo" size="1.5em" /> {{ t('contact.zalo') }}</a>
+        <a v-if="links.messenger" :href="links.messenger" target="_blank" rel="noopener"><Icon name="simple-icons:messenger" /> {{ t('contact.messenger') }}</a>
+        <a v-if="links.facebook" :href="links.facebook" target="_blank" rel="noopener"><Icon name="simple-icons:facebook" /> {{ t('contact.facebook') }}</a>
+        <a v-if="links.tiktok" :href="links.tiktok" target="_blank" rel="noopener"><Icon name="simple-icons:tiktok" /> {{ t('contact.tiktok') }}</a>
+      </p>
+    </div>
+    <div class="board">
+      <h3 class="group__title"><Icon name="ph:clock-duotone" /> {{ t('visit.hours') }}</h3>
+      <div v-for="h in site.openingHours" :key="h.day" class="leader">
+        <span>{{ fmt.day(h.day) }}</span>
+        <span class="leader__fill" aria-hidden="true" />
+        <span :class="{ muted: !h.opens }">{{ h.opens ? `${fmt.hhmm(h.opens)}–${fmt.hhmm(h.closes)}` : t('visit.closed') }}</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.visit { display: grid; gap: 0.9rem; align-content: start; }
+.visit__row { display: flex; gap: 0.6rem; align-items: flex-start; }
+.visit__links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; }
+.visit__links a { display: inline-flex; align-items: center; gap: 0.35rem; }
+</style>

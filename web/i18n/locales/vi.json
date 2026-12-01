@@ -1,20 +1,54 @@
 {
   "nav": {
+    "home": "Trang chủ",
+    "main": "Điều hướng chính",
+    "menu": "Menu",
+    "close": "Đóng",
     "space": "Không gian",
-    "prices": "Bảng giá",
+    "pricing": "Bảng giá",
     "schedule": "Lịch tập",
     "coaches": "Huấn luyện viên",
     "reviews": "Đánh giá",
-    "visit": "Liên hệ",
-    "menu": "Menu",
-    "close": "Đóng"
+    "contact": "Liên hệ"
   },
   "hero": {
-    "cta": "Chat Zalo để tập thử",
+    "cta": "Liên hệ để tập thử",
+    "secondary": "Xem bảng giá",
     "rating": "{rating} · {count} đánh giá trên Google"
   },
+  "home": {
+    "more": "Xem chi tiết",
+    "spaceSummary": "Khu gym, phòng Pilates và khu nghỉ · {n} ảnh",
+    "pricingSummary": "Gym, PT 1:1, Pilates nhóm nhỏ và giãn cơ.",
+    "scheduleSummary": "Pilates nhóm nhỏ, tối đa 4 người mỗi lớp."
+  },
+  "pages": {
+    "space": {
+      "title": "Không gian tập",
+      "lead": "Khu gym ấm đèn vàng và phòng Pilates sáng sủa, gọn gàng, riêng tư."
+    },
+    "pricing": {
+      "title": "Bảng giá",
+      "lead": "Liên hệ để được tư vấn gói tập phù hợp với mục tiêu của bạn."
+    },
+    "schedule": {
+      "title": "Lịch tập Pilates",
+      "lead": "Lớp nhóm nhỏ, tối đa 4 người. Liên hệ trước để giữ chỗ."
+    },
+    "coaches": {
+      "title": "Huấn luyện viên",
+      "lead": "Những người theo sát bạn trong từng buổi tập."
+    },
+    "reviews": {
+      "title": "Đánh giá",
+      "lead": "Tổng hợp từ Google, Facebook và khách tập tại phòng."
+    },
+    "contact": {
+      "title": "Liên hệ & ghé thăm",
+      "lead": "Nhắn Zalo, gọi điện hoặc ghé trực tiếp phòng tập ở Bãi Cháy."
+    }
+  },
   "prices": {
-    "title": "Bảng giá",
     "contact": "Liên hệ",
     "Gym": "Gym",
     "PersonalTraining": "PT 1:1",
@@ -22,19 +56,16 @@
     "Stretching": "Giãn cơ"
   },
   "schedule": {
-    "title": "Lịch tập Pilates",
     "capacity": "Tối đa {n} người",
     "empty": "Lịch tập đang được cập nhật."
   },
-  "coaches": {
-    "title": "Huấn luyện viên"
-  },
   "reviews": {
-    "title": "Khách hàng nói gì",
-    "on": "trên {source}"
+    "on": "trên {source}",
+    "googleCount": "{count} đánh giá trên Google",
+    "facebook": "Xem trang Facebook",
+    "note": "Mỗi đánh giá đều dẫn về bài viết gốc. Đánh giá của chủ phòng tập không được đăng."
   },
   "visit": {
-    "title": "Ghé phòng tập",
     "hours": "Giờ mở cửa",
     "closed": "Nghỉ",
     "googleMaps": "Mở Google Maps",
@@ -42,6 +73,7 @@
   },
   "contact": {
     "label": "Liên hệ",
+    "quick": "Liên hệ nhanh",
     "zalo": "Zalo",
     "messenger": "Messenger",
     "call": "Gọi",
@@ -50,9 +82,21 @@
     "facebook": "Facebook"
   },
   "theme": {
+    "label": "Giao diện",
     "system": "Theo hệ thống",
     "light": "Sáng",
     "dark": "Tối"
+  },
+  "lang": {
+    "label": "Ngôn ngữ"
+  },
+  "gallery": {
+    "Gym": "Khu gym",
+    "Pilates": "Phòng Pilates",
+    "Space": "Lễ tân & khu nghỉ",
+    "Team": "Đội ngũ",
+    "all": "Xem tất cả {n} ảnh",
+    "less": "Thu gọn"
   },
   "days": {
     "Monday": "Thứ 2",
@@ -62,14 +106,5 @@
     "Friday": "Thứ 6",
     "Saturday": "Thứ 7",
     "Sunday": "Chủ nhật"
-  },
-  "gallery": {
-    "title": "Không gian",
-    "Gym": "Khu gym",
-    "Pilates": "Phòng Pilates",
-    "Space": "Lễ tân & khu nghỉ",
-    "Team": "Đội ngũ",
-    "all": "Xem tất cả {n} ảnh",
-    "less": "Thu gọn"
   }
 }

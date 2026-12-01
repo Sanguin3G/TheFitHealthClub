@@ -3,6 +3,7 @@ const { t } = useI18n()
 const { data: site } = useSite()
 const localized = useLocalized()
 const links = useContactLinks(site)
+const nav = useNav()
 </script>
 
 <template>
@@ -13,7 +14,12 @@ const links = useContactLinks(site)
         <p class="muted">{{ localized(site.address) }}</p>
         <p><a :href="links.call"><Icon name="ph:phone-duotone" /> {{ site.phone }}</a></p>
       </div>
-      <ul class="footer__links">
+      <ul class="footer__list">
+        <li v-for="item in nav" :key="item.name">
+          <NuxtLink :to="item.to"><Icon :name="item.icon" /> {{ item.label }}</NuxtLink>
+        </li>
+      </ul>
+      <ul class="footer__list">
         <li><a :href="links.zalo" target="_blank" rel="noopener"><Icon name="simple-icons:zalo" size="1.5em" /> {{ t('contact.zalo') }}</a></li>
         <li v-if="links.facebook"><a :href="links.facebook" target="_blank" rel="noopener"><Icon name="simple-icons:facebook" /> {{ t('contact.facebook') }}</a></li>
         <li v-if="links.messenger"><a :href="links.messenger" target="_blank" rel="noopener"><Icon name="simple-icons:messenger" /> {{ t('contact.messenger') }}</a></li>
@@ -26,12 +32,14 @@ const links = useContactLinks(site)
 
 <style scoped>
 .footer { border-top: 1px solid var(--line); background: var(--bg-alt); padding-block: 2.5rem 5rem; font-size: 0.9rem; }
-.footer__grid { display: grid; gap: 1.5rem; }
+.footer__grid { display: grid; gap: 1.75rem; }
 .footer__brand { font-weight: 600; margin-bottom: 0.25rem; }
-.footer__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; align-content: start; }
+.footer__list a { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
+.footer__list a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
 .footer__copy { margin-top: 2rem; font-size: 0.8rem; }
 @media (min-width: 768px) {
   .footer { padding-bottom: 2.5rem; }
-  .footer__grid { grid-template-columns: 2fr 1fr; }
+  .footer__grid { grid-template-columns: 2fr 1fr 1fr; }
 }
 </style>
