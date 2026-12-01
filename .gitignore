@@ -1,0 +1,38 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+appsettings.Development.local.json
+*.pfx
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+*.trx
+coverage*/
+
+# Node / Nuxt
+node_modules/
+.nuxt/
+.output/
+.nitro/
+.cache/
+dist/
+.data/
+npm-debug.log*
+
+# Local uploads / scratch
+uploads/
+*.log
