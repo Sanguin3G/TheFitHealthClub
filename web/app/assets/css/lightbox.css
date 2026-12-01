@@ -1,0 +1,23 @@
+/* PhotoSwipe themed like the gym at night: green-black backdrop, brass controls. */
+.pswp {
+  --pswp-bg: #0c0f0d;
+  --pswp-placeholder-bg: #1a1f1c;
+  --pswp-icon-color: #ece8e0;
+  --pswp-icon-color-secondary: #0c0f0d;
+  --pswp-icon-stroke-color: #0c0f0d;
+  --pswp-icon-stroke-width: 1px;
+  --pswp-error-text-color: #ece8e0;
+  font-family: var(--font-sans);
+}
+.pswp__button { transition: opacity 0.15s ease; }
+.pswp__button:hover .pswp__icn { fill: #d0ab70; }
+.pswp__counter { color: #d0ab70; font-size: 0.9rem; opacity: 1; text-shadow: none; }
+.pswp__caption {
+  position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%);
+  max-width: min(42rem, 90vw); padding: 0.55rem 1rem; border-radius: 6px;
+  color: #ece8e0; font-size: 0.95rem; text-align: center;
+  background: rgb(12 15 13 / 0.72); border-top: 2px solid #d0ab70;
+  pointer-events: none;
+}
+.pswp__caption:empty { display: none; }
+.pswp__img { border-radius: 2px; }

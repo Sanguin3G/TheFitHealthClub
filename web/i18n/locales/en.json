@@ -151,5 +151,13 @@
       "en": "English",
       "zh": "中文"
     }
+  },
+  "lightbox": {
+    "open": "View larger: {name}",
+    "close": "Close (Esc)",
+    "zoom": "Zoom",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "error": "The photo could not be loaded."
   }
 }

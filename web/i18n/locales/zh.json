@@ -151,5 +151,13 @@
       "en": "English",
       "zh": "中文"
     }
+  },
+  "lightbox": {
+    "open": "查看大图：{name}",
+    "close": "关闭 (Esc)",
+    "zoom": "放大",
+    "prev": "上一张",
+    "next": "下一张",
+    "error": "图片无法加载。"
   }
 }

@@ -151,5 +151,13 @@
       "en": "English",
       "zh": "中文"
     }
+  },
+  "lightbox": {
+    "open": "Xem ảnh lớn: {name}",
+    "close": "Đóng (Esc)",
+    "zoom": "Phóng to",
+    "prev": "Ảnh trước",
+    "next": "Ảnh sau",
+    "error": "Không tải được ảnh."
   }
 }

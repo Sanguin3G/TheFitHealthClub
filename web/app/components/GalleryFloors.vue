@@ -12,22 +12,29 @@ const groups = computed(() =>
     .map(c => ({ category: c, items: props.gallery.filter(m => m.category === c) }))
     .filter(g => g.items.length))
 const expanded = reactive<Partial<Record<MediaCategory, boolean>>>({})
+
+const root = ref<HTMLElement>()
+usePhotoLightbox(root)
 </script>
 
 <template>
-  <div class="floors">
+  <div ref="root" class="floors">
     <section v-for="group in groups" :key="group.category" class="floor" :class="`floor--${group.category.toLowerCase()}`">
       <h2 class="group__title">{{ t(`gallery.${group.category}`) }}</h2>
       <div class="floor__grid" :class="{ 'floor__grid--single': group.items.length === 1 }">
         <figure v-for="(m, i) in group.items.slice(0, 3)" :key="m.id" class="shot" :class="{ 'shot--lead': i === 0 }">
-          <img :src="m.url" :alt="localized(m.alt)" :width="m.width" :height="m.height" loading="lazy" decoding="async">
+          <a :href="m.url" :data-pswp-width="m.width" :data-pswp-height="m.height" target="_blank" class="shot__link" :aria-label="t('lightbox.open', { name: localized(m.alt) })">
+            <img :src="m.url" :alt="localized(m.alt)" :width="m.width" :height="m.height" loading="lazy" decoding="async">
+          </a>
           <figcaption class="muted">{{ localized(m.alt) }}</figcaption>
         </figure>
       </div>
       <template v-if="group.items.length > 3">
-        <div v-if="expanded[group.category]" class="floor__more">
+        <div v-show="expanded[group.category]" class="floor__more">
           <figure v-for="m in group.items.slice(3)" :key="m.id" class="shot">
+            <a :href="m.url" :data-pswp-width="m.width" :data-pswp-height="m.height" target="_blank" class="shot__link" :aria-label="t('lightbox.open', { name: localized(m.alt) })">
             <img :src="m.url" :alt="localized(m.alt)" :width="m.width" :height="m.height" loading="lazy" decoding="async">
+          </a>
             <figcaption class="muted">{{ localized(m.alt) }}</figcaption>
           </figure>
         </div>
@@ -59,6 +66,9 @@ const expanded = reactive<Partial<Record<MediaCategory, boolean>>>({})
   width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 24px -14px rgb(0 0 0 / 0.6);
 }
+.shot__link { display: block; flex: 1; min-height: 0; cursor: zoom-in; border-radius: 4px; }
+.shot__link img { transition: transform 0.25s ease, filter 0.25s ease; }
+.shot__link:hover img { filter: brightness(1.06); transform: translateY(-2px); }
 .shot figcaption { font-size: 0.8rem; margin-top: 0.4rem; }
 .shot--lead { grid-column: 1 / -1; }
 .shot--lead img { aspect-ratio: 16 / 10; }
