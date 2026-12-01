@@ -1,0 +1,196 @@
+/*
+  Materials from the real space:
+  - light theme = the Pilates room: warm plaster, light oak reformers
+  - dark theme  = the gym floor: green-black rubber, brass cove lighting
+  - the cove-light glow (a thin warm strip with a soft halo) is the signature detail
+*/
+:root {
+  --bg: #f3efe7;
+  --bg-alt: #e9e3d7;
+  --surface: #faf8f3;
+  --text: #1b1f1c;
+  --muted: #5f5c55;
+  --line: #d4cdbf;
+  --brand: #1f3a2e;
+  --brand-hi: #2d5242;
+  --on-brand: #f6f2ea;
+  --accent: #8a6a3f;          /* oak / brass, darkened for contrast on light */
+  --glow: rgb(214 170 98 / 0.28);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(40 30 15 / 0.12), 0 6px 16px -8px rgb(40 30 15 / 0.25);
+  --grain-opacity: 0.05;
+
+  --font-sans: 'Be Vietnam Pro', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Fraunces', Georgia, 'Songti SC', serif;
+
+  --gutter: 16px;
+  --max: 72rem;
+  --radius: 6px;
+
+  color-scheme: light;
+}
+
+html.dark {
+  --bg: #121614;
+  --bg-alt: #181d1a;
+  --surface: #1c221f;
+  --text: #ece8e0;
+  --muted: #a39f96;
+  --line: #2c3330;
+  --brand: #2b4f3f;
+  --brand-hi: #376351;
+  --on-brand: #f1ece3;
+  --accent: #d0ab70;
+  --glow: rgb(214 170 98 / 0.22);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 1px 2px rgb(0 0 0 / 0.5), 0 10px 24px -12px rgb(0 0 0 / 0.7);
+  --grain-opacity: 0.06;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fine grain so surfaces read as plaster / rubber rather than flat fill. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1, h2, h3 { line-height: 1.2; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+img { max-width: 100%; display: block; }
+
+/* Links look like links. */
+a { color: inherit; text-decoration-line: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+@media (min-width: 768px) { :root { --gutter: 32px; } }
+
+.serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+:lang(zh) .serif { font-style: normal; } /* CJK has no true italic; slanting it looks broken */
+.muted { color: var(--muted); }
+
+/* The cove-light strip: thin warm line with a soft halo below it. */
+.cove { position: relative; }
+.cove::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent) 15%, var(--accent) 85%, transparent);
+  box-shadow: 0 0 18px 2px var(--glow);
+}
+
+/* Numbered editorial section. */
+.section { padding-block: 3.5rem; scroll-margin-top: 4rem; }
+.section + .section { border-top: 1px solid var(--line); }
+.section__label {
+  display: flex; align-items: center; gap: 0.6rem;
+  color: var(--accent); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.6rem;
+}
+.section__label::after { content: ''; width: 2.5rem; height: 1px; background: currentColor; }
+.section__title { font-size: clamp(1.6rem, 4.2vw, 2.4rem); margin-bottom: 1.75rem; }
+
+/* Wall menu board: slightly raised surface with a brass top edge. Used once per section, never nested. */
+.board {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 2px 2px var(--radius) var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+
+/* Menu rows with a dotted leader, for prices, timetable and hours. */
+.leader { display: flex; align-items: baseline; gap: 0.5rem; padding-block: 0.6rem; border-bottom: 1px solid var(--line); }
+.leader:last-child { border-bottom: 0; }
+.leader > :last-child { white-space: nowrap; }
+.leader__fill { flex: 1; border-bottom: 1px dotted var(--muted); opacity: 0.55; transform: translateY(-0.25rem); }
+
+/* Buttons look pressable: a lit top edge, a darker base, and they move down when pressed. */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1.3rem;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--brand) 70%, black);
+  background: linear-gradient(180deg, var(--brand-hi), var(--brand));
+  color: var(--on-brand);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 2px 0 color-mix(in srgb, var(--brand) 60%, black), 0 8px 18px -8px var(--glow);
+  text-decoration: none; font-weight: 500;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 0 0 color-mix(in srgb, var(--brand) 60%, black); }
+
+/* Secondary control: outlined, still clearly a button. */
+.btn-plain {
+  font: inherit; font-size: 0.8rem; cursor: pointer;
+  color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-bottom-color: color-mix(in srgb, var(--line) 70%, black);
+  border-radius: 4px; padding: 0.3rem 0.6rem;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset;
+}
+.btn-plain:active { transform: translateY(1px); }
+
+/* Visitor form fields: label above, a clear inset box, a red line and plain hint when something's off. */
+.field { display: grid; gap: 0.3rem; font-size: 0.9rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.field > span, .field > legend { font-weight: 500; padding: 0; }
+.field input:not([type='radio']), .field select, .field textarea {
+  font: inherit; font-size: 1rem; color: var(--text); width: 100%;
+  padding: 0.6rem 0.7rem; border-radius: 5px; border: 1px solid var(--line);
+  background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08) inset;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+.field textarea { resize: vertical; }
+.field small { color: #b5432e; }
+html.dark .field small { color: #e88a74; }
+.field--bad input, .field--bad textarea { border-color: #c0503a; }
+.field--inline { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; align-items: center; }
+.field--inline legend { width: 100%; margin-bottom: 0.2rem; }
+.field--inline label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.field input[type='radio'] { accent-color: var(--brand-hi); width: 1.05rem; height: 1.05rem; }
+.btn:disabled { opacity: 0.7; cursor: progress; }
+
+/* Shared layout pieces used across pages. */
+.columns { display: grid; gap: 1.25rem; }
+@media (min-width: 768px) { .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; } }
+.group__title {
+  display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem;
+  font-size: 0.8rem; color: var(--accent); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.page-body { padding-block: 1rem 4rem; }
+
+/* Page-to-page: the old page lifts away, the new one rises in. The header stays put. */
+@keyframes page-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+::view-transition-old(root) { animation: 180ms ease-in both page-out; }
+::view-transition-new(root) { animation: 340ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both page-in; }
+::view-transition-group(site-header) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* Phosphor duotone: tint the soft second tone brass, like the cove light. */
+.iconify { flex-shrink: 0; vertical-align: -0.15em; }.iconify [opacity] { fill: var(--accent); opacity: 0.55; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sr-only:focus { position: static; width: auto; height: auto; clip: auto; }

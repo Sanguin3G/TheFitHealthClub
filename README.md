@@ -1,5 +1,73 @@
 # The Fit Gym & Pilates
 
-Website for The Fit Gym & Pilates, a private gym and Pilates studio at Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
+**English** · [Tiếng Việt](README.vi.md)
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branching and commit conventions.
+Website for a private gym and Pilates studio at Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
+The owner edits all content (prices, timetable, coaches, reviews, hours) from an admin page.
+
+## Stack
+
+| Part | Tech |
+|---|---|
+| `web/` | Nuxt 4 (Vue), server-rendered; site in VI / EN / 中文, `/admin` |
+| `api/` | ASP.NET Core 10 minimal API, EF Core, PostgreSQL |
+| `seed/` | Starting content and photos from his Facebook / Google Maps, loaded into an empty database |
+| Photos | Stored by the API under `Media:Root` (Railway: a volume at `/data/media`), served at `/media/…` |
+| Hosting | Railway (Singapore) behind Cloudflare, domain `.vn` |
+
+The API is never public: only the Nuxt server talks to it, over Railway's private network.
+
+## Run locally
+
+Needs .NET 10 SDK, Node 24+, Docker (here: inside WSL Debian).
+
+```bash
+# 1. Postgres (5433) + Mailpit (http://localhost:8026), from WSL Debian
+docker compose up -d
+
+# 2. API → http://localhost:5080
+dotnet run --project api/TheFit.Api
+
+# 3. Site → http://localhost:3100
+cd web && npm install && npm run dev
+```
+
+WSL stops Debian (and the containers) when nothing is attached: keep a terminal open with `wsl -d Debian`.
+The first API start creates the database and loads `seed/content.json`; to reload the seed, drop the database (`dotnet ef database drop -f` in `api/TheFit.Api`) and restart the API.
+Run the production images instead: `docker compose --profile full up -d --build` → http://localhost:3101.
+
+## Admin
+
+http://localhost:3100/admin. There is no sign-up: the owner account is created on first start from configuration.
+
+- Local: stored in .NET user-secrets (outside the repo). See it with `dotnet user-secrets list --project api/TheFit.Api`.
+- Production: set `Admin__Email`, `Admin__Password` (and `Media__Root=/data/media` on a volume) on the API service.
+- Sign-in locks for 15 minutes after 5 wrong passwords; 2-step verification can be turned on under *Tài khoản*.
+- *Thông báo* lists sign-ins, blocked spam, rate limits and server errors (each with a reference code that is also in the API log). Serious ones are emailed to the developer.
+- *Báo cáo & Xuất file* previews weekly/monthly stats, exports Excel (`.xlsx`) / CSV files, and schedules automated email summaries to configured owner/manager addresses when SMTP is set.
+
+## Visitor forms and email
+
+Contact, review and problem-report forms use [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (free), a hidden honeypot field and a per-IP limit (5 per 10 minutes). Locally they use Cloudflare's test keys and Mailpit (http://localhost:8026). The privacy policy (`/chinh-sach-bao-mat` / `/privacy`) covers data collected under Decree 13/2023/ND-CP, and social posts on `/tin-tuc` / `/updates` only load third-party embeds when clicked.
+
+| Production setting | Service | Value |
+| --- | --- | --- |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile site key |
+| `Turnstile__SecretKey` | API | Turnstile secret (without it every form is rejected) |
+| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password`, `Mail__From` | API | Any SMTP provider |
+| `Mail__To` | API | Owner: new enquiries and reviews |
+| `Mail__DevTo` | API | Developer: problem reports and critical alerts |
+
+Review photos are public under `/media`; problem-report screenshots are kept in `private-media` next to the media folder (same volume) and are only readable in the admin. Visitor phone numbers and emails are never public and are masked in emails and in the admin until "Hiện" is pressed.
+
+## Tests
+
+```bash
+dotnet test          # needs the compose Postgres running
+cd web && npm run typecheck
+```
+
+## Branches and deploys
+
+`main` = live site · `develop` = staging · work on `feat/…`, `fix/…`, `chore/…` off `develop`.
+Details: [CONTRIBUTING.md](CONTRIBUTING.md).

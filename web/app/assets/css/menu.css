@@ -1,0 +1,12 @@
+/* Items inside PopMenu panels (shared by the language and theme menus). */
+.pop-item {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%;
+  padding: 0.5rem 0.65rem; border-radius: 4px;
+  font: inherit; font-size: 0.9rem; color: var(--text); text-decoration: none; text-align: left;
+  background: none; border: 0; cursor: pointer;
+}
+.pop-item:hover { background: var(--bg-alt); }
+.pop-item[aria-checked='true'] { font-weight: 600; }
+.pop-item__end { margin-left: auto; color: var(--muted); font-size: 0.75rem; }
+.pop-item__check { margin-left: auto; color: var(--accent); }
+.flag { width: 1.3em; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }

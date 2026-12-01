@@ -1,0 +1,56 @@
+# Local development services. Run from WSL Debian:
+#   docker compose -f /mnt/d/Hackerman/Dev\ Projects/RiderProjects/TheFitHealthClub/compose.yaml up -d
+# Ports avoid clashes with other local stacks (5432, 1025/8025, 3000 are taken).
+name: thefit
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: thefit-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: thefit
+      POSTGRES_USER: thefit
+      POSTGRES_PASSWORD: thefit_dev_only
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - thefit-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thefit -d thefit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.29
+    container_name: thefit-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1026:1025"
+      - "127.0.0.1:8026:8025"
+
+  # Production images, same as Railway runs them. Start with: docker compose --profile full up -d --build
+  api:
+    profiles: [full]
+    build: { context: ., dockerfile: api/Dockerfile }
+    container_name: thefit-api
+    environment:
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=thefit;Username=thefit;Password=thefit_dev_only
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    profiles: [full]
+    build: ./web
+    container_name: thefit-web
+    environment:
+      NUXT_API_BASE: http://api:8080
+      NUXT_PUBLIC_SITE_URL: http://localhost:3101
+      NUXT_SITE_ENV: staging
+    ports:
+      - "127.0.0.1:3101:3000"
+    depends_on: [api]
+
+volumes:
+  thefit-pgdata:
