@@ -4,6 +4,7 @@ import type { Site } from '~/types/site'
 // Per-source totals with a link to read every review where it was written.
 defineProps<{ site: Site }>()
 const { t } = useI18n()
+const fmt = useFormat()
 </script>
 
 <template>
@@ -12,7 +13,7 @@ const { t } = useI18n()
       <Icon name="simple-icons:google" size="1.4em" />
       <span>
         <strong>{{ site.googleRating.toFixed(1) }}</strong> <span class="summary__stars" aria-hidden="true">★★★★★</span><br>
-        <span class="muted">{{ t('reviews.googleCount', { count: site.googleReviewCount ?? 0 }) }}</span>
+        <span class="muted">{{ t('reviews.googleCount', { count: site.googleReviewCount ?? 0 }) }}<template v-if="site.googleRatingUpdatedOn"> · {{ t('reviews.updatedOn', { date: fmt.date(site.googleRatingUpdatedOn, true) }) }}</template></span>
       </span>
       <Icon name="ph:arrow-square-out" class="summary__out" />
     </a>

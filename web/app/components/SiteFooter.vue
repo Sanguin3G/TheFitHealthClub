@@ -4,6 +4,7 @@ const { data: site } = useSite()
 const localized = useLocalized()
 const links = useContactLinks(site)
 const nav = useNav()
+const report = useReport()
 </script>
 
 <template>
@@ -26,7 +27,10 @@ const nav = useNav()
         <li v-if="links.tiktok"><a :href="links.tiktok" target="_blank" rel="noopener"><Icon name="simple-icons:tiktok" /> {{ t('contact.tiktok') }}</a></li>
       </ul>
     </div>
-    <p class="wrap muted footer__copy">© {{ new Date().getFullYear() }} {{ site.brandName }}</p>
+    <p class="wrap muted footer__copy">
+      © {{ new Date().getFullYear() }} {{ site.brandName }}
+      · <button type="button" class="footer__report" @click="report.open()"><Icon name="ph:bug-beetle-duotone" /> {{ t('report.link') }}</button>
+    </p>
   </footer>
 </template>
 
@@ -38,6 +42,8 @@ const nav = useNav()
 .footer__list a { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
 .footer__list a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
 .footer__copy { margin-top: 2rem; font-size: 0.8rem; }
+.footer__report { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); display: inline-flex; align-items: center; gap: 0.25rem; }
+.footer__report:hover { text-decoration-color: var(--accent); }
 @media (min-width: 768px) {
   .footer { padding-bottom: 2.5rem; }
   .footer__grid { grid-template-columns: 2fr 1fr 1fr; }

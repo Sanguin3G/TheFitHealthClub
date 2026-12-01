@@ -1,6 +1,6 @@
-// Visitor forms (contact, problem report) go to the API with the visitor's IP for rate limiting.
-// Only these two paths are forwarded; everything else under /api/public is read-only.
-const FORMS = new Set(['contact', 'report'])
+// Visitor forms (contact, problem report, review) go to the API with the visitor's IP for rate limiting.
+// Only these paths are forwarded; everything else under /api/public is read-only.
+const FORMS = new Set(['contact', 'report', 'review'])
 
 export default defineEventHandler((event) => {
   const path = getRouterParam(event, 'path') ?? ''

@@ -77,7 +77,16 @@
     "googleCount": "{count} reviews on Google",
     "facebook": "Visit the Facebook page",
     "note": "Every review links back to where it was written. Reviews by the owners are never shown.",
-    "updatedOn": "updated {date}"
+    "updatedOn": "updated {date}",
+    "write": "Write a review",
+    "writeHint": "Trained at The Fit? Share how it went.",
+    "writeLead": "Your review appears on the page after the studio has a look (to keep spam out).",
+    "yourRating": "How many stars?",
+    "pickStars": "Choose 1 to 5 stars.",
+    "yourReview": "Your review",
+    "textLength": "Write 10 to 2000 characters.",
+    "thanks": "Thank you! Your review will appear once the studio approves it.",
+    "moderated": "Only your name and review are shown. No email or phone needed."
   },
   "visit": {
     "hours": "Opening hours",
@@ -243,5 +252,35 @@
       "useZalo": "Message us on Zalo instead",
       "code": "Error code: {code}"
     }
+  },
+  "report": {
+    "link": "Report a problem",
+    "title": "Report a problem with the site",
+    "lead": "Something not working or looking wrong? A short description helps us fix it faster.",
+    "what": "What went wrong?",
+    "placeholder": "For example: I pressed Send on the Pricing page and nothing happened.",
+    "contact": "Phone or Zalo (optional, if you’d like to hear back)",
+    "sent": "Sent. Thanks for letting us know; we’ll look into it soon.",
+    "privacy": "The page you’re on and your browser type are included to help find the problem."
+  },
+  "errorPage": {
+    "notFound": {
+      "title": "Page not found",
+      "lead": "The link may be old, or mistyped.",
+      "next": "Go to the home page or pick a section from the menu above."
+    },
+    "unavailable": {
+      "title": "The page can’t load right now",
+      "lead": "The studio’s server is restarting or lost its connection. This isn’t your fault.",
+      "next": "It usually takes about a minute. Press Try again; if it’s urgent, message or call the studio."
+    },
+    "broken": {
+      "title": "Something went wrong",
+      "lead": "A server error stopped this page from showing. This isn’t your fault.",
+      "next": "Press Try again. If it still fails, press Report a problem; the code below helps us find it."
+    },
+    "retry": "Try again",
+    "home": "Home page",
+    "technical": "Technical details (for whoever fixes it)"
   }
 }

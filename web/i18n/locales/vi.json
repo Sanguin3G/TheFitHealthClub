@@ -77,7 +77,16 @@
     "googleCount": "{count} đánh giá trên Google",
     "facebook": "Xem trang Facebook",
     "note": "Mỗi đánh giá đều dẫn về bài viết gốc. Đánh giá của chủ phòng tập không được đăng.",
-    "updatedOn": "cập nhật {date}"
+    "updatedOn": "cập nhật {date}",
+    "write": "Viết đánh giá",
+    "writeHint": "Bạn đã tập ở The Fit? Chia sẻ cảm nhận của bạn.",
+    "writeLead": "Đánh giá sẽ hiện trên trang sau khi phòng tập xem qua (để chặn tin rác).",
+    "yourRating": "Bạn chấm mấy sao?",
+    "pickStars": "Chọn từ 1 đến 5 sao.",
+    "yourReview": "Cảm nhận của bạn",
+    "textLength": "Viết từ 10 đến 2000 ký tự.",
+    "thanks": "Cảm ơn bạn! Đánh giá sẽ hiện sau khi phòng tập duyệt.",
+    "moderated": "Chỉ hiện tên và nội dung bạn viết. Không cần email hay số điện thoại."
   },
   "visit": {
     "hours": "Giờ mở cửa",
@@ -243,5 +252,35 @@
       "useZalo": "Nhắn Zalo thay thế",
       "code": "Mã lỗi: {code}"
     }
+  },
+  "report": {
+    "link": "Báo lỗi trang web",
+    "title": "Báo lỗi trang web",
+    "lead": "Có chỗ nào không hoạt động hoặc hiển thị sai? Mô tả ngắn giúp chúng tôi sửa nhanh hơn.",
+    "what": "Bạn gặp vấn đề gì?",
+    "placeholder": "Ví dụ: bấm nút Gửi ở trang Bảng giá nhưng không thấy gì xảy ra.",
+    "contact": "Số điện thoại hoặc Zalo (không bắt buộc, nếu muốn được báo lại)",
+    "sent": "Đã gửi. Cảm ơn bạn đã báo, chúng tôi sẽ kiểm tra sớm.",
+    "privacy": "Trang bạn đang xem và loại trình duyệt được gửi kèm để dễ tìm lỗi."
+  },
+  "errorPage": {
+    "notFound": {
+      "title": "Không tìm thấy trang này",
+      "lead": "Đường link có thể đã cũ, hoặc bị gõ nhầm.",
+      "next": "Về trang chủ hoặc chọn mục ở menu phía trên."
+    },
+    "unavailable": {
+      "title": "Trang tạm thời chưa tải được",
+      "lead": "Máy chủ của phòng tập đang khởi động lại hoặc mất kết nối. Đây không phải lỗi của bạn.",
+      "next": "Thường chỉ mất khoảng một phút. Bấm Thử lại; nếu cần gấp, nhắn Zalo hoặc gọi điện cho phòng tập."
+    },
+    "broken": {
+      "title": "Trang gặp sự cố",
+      "lead": "Có lỗi phía máy chủ nên trang không hiển thị được. Đây không phải lỗi của bạn.",
+      "next": "Bấm Thử lại. Nếu vẫn lỗi, bấm Báo lỗi; mã lỗi bên dưới giúp người sửa tìm đúng chỗ."
+    },
+    "retry": "Thử lại",
+    "home": "Về trang chủ",
+    "technical": "Chi tiết kỹ thuật (dành cho người sửa lỗi)"
   }
 }

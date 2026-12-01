@@ -9,7 +9,7 @@ export type FormFailure =
 
 interface Problem { status?: number, errors?: Record<string, string[]>, traceId?: string, code?: string }
 
-export async function sendPublicForm(path: 'contact' | 'report', body: Record<string, unknown>): Promise<FormFailure | null> {
+export async function sendPublicForm(path: 'contact' | 'report' | 'review', body: Record<string, unknown>): Promise<FormFailure | null> {
   try {
     await $fetch(`/api/public/${path}`, { method: 'POST', body })
     return null

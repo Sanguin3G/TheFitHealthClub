@@ -1,5 +1,9 @@
 <script setup lang="ts">
-const { data: site } = useSite()
+const { data: site, error } = await useSite()
+// No content at all (API down or restarting): show the friendly error page instead of an empty page.
+if (error.value && !site.value) {
+  throw createError({ statusCode: 503, statusMessage: 'Site content unavailable', data: { code: (error.value.data as { code?: string } | undefined)?.code, cause: error.value.message }, fatal: true })
+}
 const localized = useLocalized()
 const i18nHead = useLocaleHead()
 const { public: { siteUrl } } = useRuntimeConfig()
@@ -40,5 +44,6 @@ useSeoMeta({
     </main>
     <SiteFooter />
     <ContactDock />
+    <ReportDialog />
   </div>
 </template>
