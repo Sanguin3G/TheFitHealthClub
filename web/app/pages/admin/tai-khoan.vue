@@ -95,7 +95,7 @@ const groupedKey = computed(() => tf.value?.sharedKey?.toLowerCase().match(/.{1,
       <template v-else>
         <p class="muted">Nên bật: kể cả khi lộ mật khẩu, người khác vẫn không đăng nhập được nếu không có điện thoại của bạn.</p>
         <ol class="steps">
-          <li>Cài <strong>Google Authenticator</strong> hoặc <strong>Microsoft Authenticator</strong> trên điện thoại.</li>
+          <li>Cài một ứng dụng xác thực trên điện thoại: <strong>Google Authenticator</strong> hoặc <strong>Microsoft Authenticator</strong> (dễ dùng nhất), hay bất kỳ ứng dụng nào hỗ trợ mã TOTP như Aegis, Proton Pass, 1Password.</li>
           <li>
             Quét mã QR này trong ứng dụng:
             <img v-if="qr" :src="qr" alt="Mã QR xác thực" class="qr">

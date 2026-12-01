@@ -18,27 +18,46 @@ const categories: { value: MediaCategory, label: string }[] = [
 const categoryLabel = (c: MediaCategory) => categories.find(x => x.value === c)?.label ?? c
 const byCategory = (c: MediaCategory) => crud.items.value.filter(m => m.category === c)
 
-// Upload one or more photos; each becomes a gallery item in the chosen area.
+// Each uploaded photo becomes a gallery item in the chosen area, live on the site right away.
 const uploadCategory = ref<MediaCategory>('Gym')
-const fileInput = ref<HTMLInputElement>()
-const uploading = ref(0)
-async function onFiles(e: Event) {
-  const files = [...((e.target as HTMLInputElement).files ?? [])]
-  uploading.value = files.length
-  for (const file of files) {
-    try {
-      const img = await api.upload(file)
-      const last = byCategory(uploadCategory.value).at(-1)?.sortOrder ?? 0
-      await crud.save({
-        id: 0, url: img.url, width: img.width, height: img.height, category: uploadCategory.value,
-        alt: emptyText(), credit: null, sortOrder: last + 1, isVisible: true, needsConfirmation: false,
-      })
-    }
-    catch { /* toast already shown */ }
-    finally { uploading.value-- }
-  }
-  if (fileInput.value) fileInput.value.value = ''
+async function onUploaded(img: { url: string, width: number, height: number }) {
+  const last = byCategory(uploadCategory.value).at(-1)?.sortOrder ?? 0
+  await crud.save({
+    id: 0, url: img.url, width: img.width, height: img.height, category: uploadCategory.value,
+    alt: emptyText(), credit: null, sortOrder: last + 1, isVisible: true, needsConfirmation: false,
+  })
 }
+
+// Inspector: status bars, the clicked photo, tips, preview of the public page.
+const inspector = useInspector()
+const selectedId = ref<number | null>(null)
+const onlyMissing = ref(false)
+const shown = (c: MediaCategory) => byCategory(c).filter(m => !onlyMissing.value || !m.alt.vi.trim())
+async function quickSave(m: AdminMedia, patch: Partial<AdminMedia>) { await crud.save({ ...m, ...patch }) }
+watchEffect(() => {
+  const items = crud.items.value
+  const sel = items.find(m => m.id === selectedId.value)
+  inspector.value = {
+    previewPath: '/khong-gian',
+    previewLabel: 'trang Không gian',
+    stats: [
+      { label: 'Đã xác nhận', value: items.filter(m => !m.needsConfirmation).length, total: items.length },
+      { label: 'Có chú thích', value: items.filter(m => m.alt.vi.trim()).length, total: items.length, onClick: () => { onlyMissing.value = !onlyMissing.value } },
+      ...translationStats(items.map(m => m.alt)),
+    ],
+    selected: sel
+      ? {
+          title: sel.alt.vi || 'Ảnh chưa có chú thích', subtitle: categoryLabel(sel.category), image: sel.url,
+          fields: [{ label: 'Kích thước', value: `${sel.width} × ${sel.height}` }, { label: 'Nguồn', value: sel.credit ?? '' }, { label: 'Thứ tự', value: String(byCategory(sel.category).indexOf(sel) + 1) }],
+          isVisible: sel.isVisible, needsConfirmation: sel.needsConfirmation,
+          onToggleVisible: () => quickSave(sel, { isVisible: !sel.isVisible }),
+          onToggleConfirm: () => quickSave(sel, { needsConfirmation: !sel.needsConfirmation }),
+          onEdit: () => open(sel),
+        }
+      : null,
+    tips: ['Ảnh đầu tiên của mỗi khu là ảnh lớn trên trang. Dùng mũi tên để đổi thứ tự.', 'Chú thích ngắn gọn giúp khách và Google hiểu ảnh.', 'Bấm "Có chú thích" để chỉ hiện ảnh còn thiếu chú thích.'],
+  }
+})
 
 // Edit dialog
 const editing = ref<AdminMedia | null>(null)
@@ -57,23 +76,24 @@ async function saveEdit() {
         <h1>Ảnh</h1>
         <p class="muted">Ảnh hiện ở trang Không gian và trang chủ. Ảnh đầu tiên của mỗi khu là ảnh lớn.</p>
       </div>
-      <div class="page__actions">
-        <PSelect v-model="uploadCategory" :options="categories" option-label="label" option-value="value" aria-label="Khu" />
-        <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden @change="onFiles">
-        <PButton :label="uploading ? `Đang tải ${uploading} ảnh…` : 'Tải ảnh lên'" :loading="uploading > 0" @click="fileInput?.click()">
-          <template #icon><Icon name="ph:upload-simple" /></template>
-        </PButton>
-      </div>
     </header>
+
+    <section class="panel">
+      <h2><Icon name="ph:plus-circle-duotone" /> Thêm ảnh</h2>
+      <AdminField label="Ảnh mới sẽ vào khu">
+        <PSelect v-model="uploadCategory" :options="categories" option-label="label" option-value="value" class="upload-cat" />
+      </AdminField>
+      <DropZone multiple @uploaded="onUploaded" />
+    </section>
 
     <section v-for="c in categories" :key="c.value" class="panel">
       <div class="panel__head">
         <h2>{{ c.label }} <span class="chip">{{ byCategory(c.value).length }} ảnh</span></h2>
       </div>
-      <p v-if="!byCategory(c.value).length" class="muted">Chưa có ảnh.</p>
+      <p v-if="!shown(c.value).length" class="muted">{{ onlyMissing ? 'Không có ảnh thiếu chú thích.' : 'Chưa có ảnh.' }}</p>
       <table v-else class="list">
         <tbody>
-          <tr v-for="(m, i) in byCategory(c.value)" :key="m.id">
+          <tr v-for="(m, i) in shown(c.value)" :key="m.id" class="is-selectable" :class="{ 'is-selected': selectedId === m.id }" @click="selectedId = m.id">
             <td>
               <img :src="m.url" alt="" class="thumb">
               <span>
@@ -116,5 +136,6 @@ async function saveEdit() {
 </template>
 
 <style scoped>
+.upload-cat { min-width: 14rem; }
 .dialog-img { width: 100%; max-height: 16rem; object-fit: contain; background: var(--bg-alt); border-radius: 6px; }
 </style>

@@ -11,6 +11,7 @@ const placeholder: Record<ContactKind, string> = {
   Messenger: 'https://m.me/…', Facebook: 'https://facebook.com/…', TikTok: 'https://tiktok.com/@…', Instagram: 'https://instagram.com/…', Website: 'https://…',
 }
 const translating = ref<number | null>(null)
+const sameKind = (kind: ContactKind) => model.value.filter(c => c.kind === kind).length
 
 function update(i: number, patch: Partial<ContactChannel>) {
   model.value = model.value.map((c, k) => (k === i ? { ...c, ...patch } : c))
@@ -57,7 +58,20 @@ const setLabel = (i: number, lang: 'vi' | 'en' | 'zh', v: string) =>
           <PInputText :model-value="c.label?.zh ?? ''" placeholder="中文" aria-label="Nhãn tiếng Trung" @update:model-value="setLabel(i, 'zh', $event ?? '')" />
         </template>
       </div>
-      <PRadioButton :model-value="c.isPrimary" :value="true" :name="`primary-${c.kind}`" :aria-label="`Đặt làm ${CONTACT_KINDS[c.kind].label} chính`" @update:model-value="setPrimary(i)" />
+      <div class="ce__primary">
+        <button
+          v-if="sameKind(c.kind) > 1"
+          type="button"
+          class="star"
+          :class="{ 'star--on': c.isPrimary }"
+          :aria-pressed="c.isPrimary"
+          :title="c.isPrimary ? 'Đang là số chính cho nút Gọi / Zalo' : 'Đặt làm số chính'"
+          @click="setPrimary(i)"
+        >
+          <Icon :name="c.isPrimary ? 'ph:star-fill' : 'ph:star'" /> {{ c.isPrimary ? 'Chính' : 'Đặt chính' }}
+        </button>
+        <span v-else class="ce__only" title="Chỉ có một mục loại này nên tự động là chính">Duy nhất</span>
+      </div>
       <div class="row-actions">
         <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="move(i, -1)"><Icon name="ph:arrow-up" /></PButton>
         <PButton severity="secondary" text :disabled="i === model.length - 1" aria-label="Xuống" @click="move(i, 1)"><Icon name="ph:arrow-down" /></PButton>
@@ -75,11 +89,14 @@ const setLabel = (i: number, lang: 'vi' | 'en' | 'zh', v: string) =>
 
 <style scoped>
 .ce { display: grid; gap: 0.5rem; }
-.ce__head, .ce__row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr) 3rem auto; gap: 0.5rem; align-items: start; }
+.ce__head, .ce__row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr) 6.5rem auto; gap: 0.5rem; align-items: start; }
 .ce__head { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); }
 .ce__head span:nth-child(4) { text-align: center; }
 .ce__row { padding-block: 0.35rem; border-bottom: 1px dashed var(--line); }
-.ce__row > .p-radiobutton { justify-self: center; margin-top: 0.65rem; }
+.ce__primary { display: grid; justify-items: center; padding-top: 0.45rem; }
+.star { display: inline-flex; align-items: center; gap: 0.25rem; font: inherit; font-size: 0.78rem; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.5rem; cursor: pointer; white-space: nowrap; }
+.star--on { color: #8a5a1f; border-color: #e0b878; background: #fbecd9; }
+.ce__only { font-size: 0.75rem; color: var(--muted); padding-top: 0.2rem; }
 .ce__kind { display: inline-flex; align-items: center; gap: 0.45rem; }
 .ce__label { display: grid; gap: 0.35rem; }
 .ce__translate { justify-self: start; font: inherit; font-size: 0.78rem; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); }
@@ -90,6 +107,6 @@ const setLabel = (i: number, lang: 'vi' | 'en' | 'zh', v: string) =>
 @media (max-width: 899px) {
   .ce__head { display: none; }
   .ce__row { grid-template-columns: 1fr 1fr; }
-  .ce__row > .p-radiobutton { justify-self: start; }
+  .ce__primary { justify-items: start; }
 }
 </style>

@@ -60,7 +60,7 @@ async function submit() {
       </template>
 
       <template v-else>
-        <p class="muted">Mở ứng dụng xác thực (Google Authenticator, Microsoft Authenticator…) và nhập mã 6 số.</p>
+        <p class="muted">Mở ứng dụng xác thực của bạn (Google Authenticator, Microsoft Authenticator, Aegis, Proton Pass…) và nhập mã 6 số.</p>
         <AdminField v-if="!useRecovery" label="Mã xác thực">
           <PInputOtp v-model="code" :length="6" integer-only />
         </AdminField>

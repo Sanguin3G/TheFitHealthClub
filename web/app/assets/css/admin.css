@@ -32,3 +32,10 @@
 .row-actions .p-button { padding: 0.35rem 0.5rem; }
 .flag-row { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
 .flag-row label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+
+/* Rows that fill the inspector when clicked */
+.is-selectable { cursor: pointer; }
+.is-selectable:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.is-selected td { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.is-selected td:first-child { box-shadow: 3px 0 0 var(--accent) inset; }
+.row-actions { position: relative; z-index: 1; }
