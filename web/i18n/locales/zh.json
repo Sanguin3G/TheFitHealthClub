@@ -26,7 +26,8 @@
     "spaceSummary": "Impulse、Joinder 进口器械、普拉提室与休息区 · {n} 张照片",
     "pricingSummary": "一对一健身、双人私教、少儿体能、一对一普拉提与垫上普拉提。",
     "scheduleSummary": "小班普拉提，每班最多 4 人。",
-    "updatesSummary": "训练技巧、会员蜕变记录与工作室短视频。"
+    "updatesSummary": "训练技巧、会员蜕变记录与工作室短视频。",
+    "pageTitle": "私人健身与普拉提工作室"
   },
   "pages": {
     "space": {
@@ -92,7 +93,8 @@
     "bookTrial": "预约免费体验",
     "classDetail": "课程详情",
     "reserveClass": "咨询 / 预约此课程",
-    "legendHint": "按课程筛选："
+    "legendHint": "按课程筛选：",
+    "noGroupClass": "无团课 · 一对一私教需预约"
   },
   "reviews": {
     "on": "来自 {source}",
@@ -436,5 +438,9 @@
     "controllerTitle": "数据控制与保护方",
     "controllerLabel": "工作室",
     "updated": "更新于：2026年12月"
+  },
+  "scroll": {
+    "left": "向左滑动",
+    "right": "向右滑动"
   }
 }

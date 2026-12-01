@@ -13,7 +13,13 @@ const leads = computed(() => {
   return (site.value?.gallery ?? []).filter(m => !seen.has(m.category) && seen.add(m.category)).slice(0, 3)
 })
 
-useSeoMeta({ title: () => localized(site.value?.tagline), ogLocale: () => locale.value })
+// Browser tab and Google: "The Fit Gym & Pilates – Phòng tập Gym & Pilates riêng tư" (short; editable in admin).
+const homeTitle = computed(() => {
+  const brand = site.value?.brandName?.trim() || 'The Fit Gym & Pilates'
+  return `${brand} – ${localized(site.value?.pageTitle) || t('home.pageTitle')}`
+})
+useHead({ title: homeTitle, titleTemplate: null })
+useSeoMeta({ ogTitle: homeTitle, ogLocale: () => locale.value })
 
 // Structured data for Google's local results. Data is already resolved by the await above.
 if (site.value) {
@@ -84,14 +90,14 @@ if (site.value) {
     </HomeTeaser>
 
     <HomeTeaser v-if="site.socialPosts.length" page="updates" :summary="t('home.updatesSummary')">
-      <div class="board">
-        <div v-for="p in site.socialPosts.slice(0, 3)" :key="p.id" class="leader">
-          <span class="muted">{{ p.platform }}</span>
-          <a :href="p.url" target="_blank" rel="noopener">{{ localized(p.title) }}</a>
-          <span class="leader__fill" aria-hidden="true" />
-          <span class="muted">{{ t(`updates.categories.${p.category}`) }}</span>
-        </div>
-      </div>
+      <ul class="board posts">
+        <li v-for="p in site.socialPosts.slice(0, 3)" :key="p.id" class="posts__item">
+          <span class="posts__meta">
+            <Icon :name="`simple-icons:${p.platform.toLowerCase()}`" /> {{ p.platform }} · {{ t(`updates.categories.${p.category}`) }}
+          </span>
+          <a :href="p.url" target="_blank" rel="noopener" class="posts__title">{{ localized(p.title) }}</a>
+        </li>
+      </ul>
     </HomeTeaser>
 
     <HomeTeaser
@@ -109,6 +115,13 @@ if (site.value) {
 </template>
 
 <style scoped>
+/* Latest posts: a small "network · kind" line above a full-width title, so long titles wrap cleanly on phones. */
+.posts { list-style: none; margin: 0; }
+.posts__item { display: grid; gap: 0.2rem; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
+.posts__item:last-child { border-bottom: 0; }
+.posts__meta { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+.posts__title { font-weight: 500; line-height: 1.4; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.posts__title:hover { text-decoration: underline; }
 .about__grid { display: grid; gap: 1.5rem 2.5rem; align-items: start; }
 .about__story { max-width: 58ch; font-size: 1.05rem; }
 .about__facts { display: grid; gap: 1rem; padding-bottom: 1.15rem; }

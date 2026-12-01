@@ -77,6 +77,7 @@ export interface Site {
   brandName: string
   tagline: LocalizedText
   ctaText: LocalizedText | null
+  pageTitle: LocalizedText | null
   phone: string
   zaloPhone: string
   email: string | null

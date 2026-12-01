@@ -41,6 +41,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.ShareImageUrl).HasMaxLength(300);
             e.OwnsOne(x => x.Tagline, o => o.ToJson());
             e.OwnsOne(x => x.CtaText, o => o.ToJson());
+            e.OwnsOne(x => x.PageTitle, o => o.ToJson());
             e.OwnsOne(x => x.PricingNote, o => o.ToJson());
             e.OwnsOne(x => x.Address, o => o.ToJson());
             e.OwnsOne(x => x.Announcement, o => o.ToJson());

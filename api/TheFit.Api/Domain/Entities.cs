@@ -34,6 +34,8 @@ public sealed class SiteSettings : ITimestamped
     public LocalizedText Tagline { get; set; } = new();
     /// <summary>Main call-to-action label. Empty = the site's default wording.</summary>
     public LocalizedText? CtaText { get; set; }
+    /// <summary>Short description after the brand in the browser tab and Google ("The Fit Gym &amp; Pilates – …"). Empty = the site's default wording.</summary>
+    public LocalizedText? PageTitle { get; set; }
     /// <summary>Every phone, Zalo, email and social link, each with a label (e.g. "HLV Cương"). One per kind can be primary.</summary>
     public List<ContactChannel> Contacts { get; set; } = [];
     public LocalizedText Address { get; set; } = new();

@@ -26,6 +26,10 @@ const viewMode = ref<'week' | 'list'>('week')
 const classType = ref<number | ''>('')
 const coach = ref<number | ''>('')
 const pickedDay = ref<string | null>(null)
+// Phone day strip: start with today in view (later in the week it would sit off-screen).
+const strip = ref<{ reveal: (el?: HTMLElement | null) => void }>()
+const revealToday = () => nextTick(() => strip.value?.reveal(document.querySelector<HTMLElement>('.mstrip__day.is-today')))
+onMounted(revealToday)
 const detail = ref<Occurrence | null>(null)
 
 const typeOf = (id: number) => props.site.classTypes.find(c => c.id === id)
@@ -63,9 +67,10 @@ const days = computed(() => Array.from({ length: 7 }, (_, i) => {
 }))
 
 // Mobile day selector: shows selected day if tapped, else active days cleanly.
-watch(week, () => { pickedDay.value = null })
+watch(week, () => { pickedDay.value = null; revealToday() })
 const mobileDays = computed(() => (pickedDay.value ? days.value.filter(d => d.date === pickedDay.value) : days.value))
-const agendaDays = computed(() => days.value.filter(d => d.classes.length || d.closure || d.isToday || d.isSunday))
+// Every day of the week, so a day with no group class reads as "none" instead of looking missing.
+const agendaDays = computed(() => days.value)
 
 // Live Vietnam clock string shown on Today's column header.
 const nowTime = ref<string | null>(null)
@@ -195,7 +200,7 @@ function reserveFromDetail(c: Occurrence) {
         v-for="d in agendaDays"
         :key="`a-${d.date}`"
         class="agenda__row"
-        :class="{ 'is-today': d.isToday, 'is-sun': d.isSunday, 'is-past': d.isPast }"
+        :class="{ 'is-today': d.isToday, 'is-sun': d.isSunday, 'is-past': d.isPast, 'is-quiet': !d.classes.length && !d.closure }"
       >
         <div class="agenda__day">
           <div class="wcol__top">
@@ -232,14 +237,14 @@ function reserveFromDetail(c: Occurrence) {
           </button>
 
           <p v-if="!d.classes.length && !d.closure" class="muted agenda__none">
-            {{ d.isSunday && d.hours === t('visit.closed') ? t('schedule.sundayClosed') : t('schedule.ptByAppt') }}
+            {{ d.isSunday && d.hours === t('visit.closed') ? t('schedule.sundayClosed') : t('schedule.noGroupClass') }}
           </p>
         </div>
       </div>
     </div>
 
     <!-- Mobile 7-day selector strip -->
-    <div class="mstrip">
+    <HScroll ref="strip" class="mstrip-wrap" inner="mstrip" bar>
       <button type="button" class="mstrip__all" :class="{ 'is-on': pickedDay === null }" @click="pickedDay = null">
         {{ t('schedule.allClasses') }}
       </button>
@@ -257,7 +262,7 @@ function reserveFromDetail(c: Occurrence) {
           <i v-for="c in d.classes.slice(0, 4)" :key="`${c.slotId}-${c.date}`" :style="{ background: typeColor(c.classTypeId) }" />
         </span>
       </button>
-    </div>
+    </HScroll>
 
     <!-- Mobile Day List -->
     <div class="week__grid" :class="{ 'is-loading': status === 'pending' }">
@@ -299,7 +304,7 @@ function reserveFromDetail(c: Occurrence) {
         </button>
 
         <p v-if="!d.classes.length && !d.closure" class="day__none muted">
-          {{ d.isSunday && d.hours === t('visit.closed') ? t('schedule.sundayClosed') : t('schedule.ptByAppt') }}
+          {{ d.isSunday && d.hours === t('visit.closed') ? t('schedule.sundayClosed') : t('schedule.noGroupClass') }}
         </p>
       </section>
     </div>
@@ -474,14 +479,11 @@ html.dark .agenda__row.is-sun .agenda__name, html.dark .agenda__row.is-sun .agen
 .agenda__date, .agenda__hours { font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .agenda__items { display: grid; gap: 0.5rem; }
 .agenda__none { font-size: 0.88rem; padding-top: 0.15rem; }
+.agenda__row.is-quiet { padding-block: 0.65rem; }
 
 /* ── Mobile 7-day strip ── */
-.mstrip {
-  display: flex; align-items: stretch; gap: 0.35rem;
-  overflow-x: auto; max-width: 100%; padding: 2px 2px 0.3rem;
-  -webkit-overflow-scrolling: touch; scrollbar-width: none;
-}
-.mstrip::-webkit-scrollbar { display: none; }
+.mstrip-wrap { max-width: 100%; }
+.mstrip-wrap :deep(.mstrip) { display: flex; align-items: stretch; gap: 0.35rem; padding: 2px 2px 0.3rem; }
 .mstrip__all, .mstrip__day {
   flex: 0 0 auto; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
   padding: 0.42rem 0.55rem; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 0.1rem; white-space: nowrap;
@@ -554,13 +556,14 @@ html.dark .day__badge { color: #141916; }
 .cdet__meta { padding-block: 0.5rem 0.25rem; }
 .cdet__status { color: var(--accent); font-size: 0.92rem; }
 
+/* Phones: a day without group classes stays in the list (so no day looks missing), just shorter. */
 @media (max-width: 899px) {
-  .day--empty { display: none; }
+  .day--empty { padding-block: 0.6rem; gap: 0.25rem; }
 }
 @media (min-width: 900px) {
   .week__view { display: inline-flex; }
   .wboard { display: grid; }
   .agenda { display: block; }
-  .mstrip, .week__grid { display: none; }
+  .mstrip-wrap, .week__grid { display: none; }
 }
 </style>

@@ -8,6 +8,7 @@ export interface AdminSettings {
   brandName: string
   tagline: LocalizedText
   ctaText: LocalizedText | null
+  pageTitle: LocalizedText | null
   contacts: ContactChannel[]
   address: LocalizedText
   latitude: number
