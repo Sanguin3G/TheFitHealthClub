@@ -51,7 +51,7 @@ const blank = (): AdminCoach => ({
 })
 const editing = ref<AdminCoach | null>(null)
 const saving = ref(false)
-const open = (c?: AdminCoach) => { editing.value = c ? JSON.parse(JSON.stringify(c)) : blank() }
+const open = (c?: AdminCoach) => { editing.value = c ? crud.draft(c) : blank() }
 async function save() {
   if (!editing.value) return
   saving.value = true
@@ -84,7 +84,7 @@ async function save() {
                 <strong>{{ c.name }}</strong><br>
                 <span class="muted">{{ c.role.vi }}</span>
                 <span v-if="!c.isVisible" class="chip chip--off">Đang ẩn</span>
-                <span v-if="c.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+                <ConfirmChip v-if="c.needsConfirmation" @confirm="crud.confirm(c)" />
               </span>
             </td>
             <td class="num">
@@ -116,7 +116,7 @@ async function save() {
         </AdminField>
         <div class="flag-row">
           <label><PToggleSwitch v-model="editing.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="editing.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="editing.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" :loading="saving" />

@@ -57,5 +57,17 @@ export function useCrud<T extends { id: number }>(path: string) {
       ((a as { sortOrder?: number }).sortOrder ?? 0) - ((b as { sortOrder?: number }).sortOrder ?? 0))
   }
 
-  return { items, loading, load, save, remove, move }
+  /** "Đúng rồi": the owner checked a seeded item and it's correct. */
+  async function confirmItem(item: T) {
+    await save({ ...item, needsConfirmation: false })
+  }
+
+  /** Copy for an edit dialog. Opening an item to edit counts as checking it, so the flag starts cleared. */
+  function draft(item: T): T {
+    const copy = JSON.parse(JSON.stringify(item)) as T & { needsConfirmation?: boolean }
+    if ('needsConfirmation' in copy) copy.needsConfirmation = false
+    return copy
+  }
+
+  return { items, loading, load, save, remove, move, confirm: confirmItem, draft }
 }

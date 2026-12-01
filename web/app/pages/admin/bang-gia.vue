@@ -40,7 +40,7 @@ const icons = [
 const service = ref<AdminService | null>(null)
 const openService = (s?: AdminService) => {
   service.value = s
-    ? JSON.parse(JSON.stringify(s))
+    ? services.draft(s)
     : {
         id: 0, name: emptyText(), description: emptyText(), icon: 'ph:barbell-duotone', sortOrder: services.items.value.length + 1, isVisible: true, needsConfirmation: false,
         audience: null, includes: [], firstSession: null, format: null, withCoach: false, intensity: null,
@@ -66,7 +66,7 @@ async function removeService(s: AdminService) {
 const plan = ref<AdminPlan | null>(null)
 const openPlan = (s: AdminService, p?: AdminPlan) => {
   plan.value = p
-    ? JSON.parse(JSON.stringify(p))
+    ? plans.draft(p)
     : {
         id: 0, serviceId: s.id, name: emptyText(), sessions: null, validityDays: 30, priceVnd: null, promoPriceVnd: null,
         promoUntil: null, isHighlighted: false, note: emptyText(), sortOrder: plansOf(s).length + 1, isVisible: true, needsConfirmation: false,
@@ -122,7 +122,7 @@ const goalIcons = [
 ]
 const goal = ref<AdminGoal | null>(null)
 const openGoal = (g?: AdminGoal) => {
-  goal.value = g ? JSON.parse(JSON.stringify(g)) : { id: 0, name: emptyText(), icon: 'ph:target-duotone', advice: null, serviceIds: [], sortOrder: goals.items.value.length + 1, isVisible: true, needsConfirmation: false }
+  goal.value = g ? goals.draft(g) : { id: 0, name: emptyText(), icon: 'ph:target-duotone', advice: null, serviceIds: [], sortOrder: goals.items.value.length + 1, isVisible: true, needsConfirmation: false }
   goal.value!.advice ??= emptyText()
 }
 async function saveGoal() {
@@ -135,7 +135,7 @@ const serviceName = (id: number) => services.items.value.find(s => s.id === id)?
 // ── FAQ ──
 const faq = ref<AdminFaq | null>(null)
 const openFaq = (f?: AdminFaq) => {
-  faq.value = f ? JSON.parse(JSON.stringify(f)) : { id: 0, question: emptyText(), answer: emptyText(), sortOrder: faqs.items.value.length + 1, isVisible: true, needsConfirmation: false }
+  faq.value = f ? faqs.draft(f) : { id: 0, question: emptyText(), answer: emptyText(), sortOrder: faqs.items.value.length + 1, isVisible: true, needsConfirmation: false }
 }
 async function saveFaq() {
   if (!faq.value) return
@@ -180,7 +180,7 @@ const perSession = computed(() => {
         <h2>
           <Icon :name="s.icon" /> {{ s.name.vi }}
           <span v-if="!s.isVisible" class="chip chip--off">Đang ẩn</span>
-          <span v-if="s.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+          <ConfirmChip v-if="s.needsConfirmation" @confirm="services.confirm(s)" />
         </h2>
         <div class="row-actions">
           <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="services.move(services.items.value, s, -1)"><Icon name="ph:arrow-up" /></PButton>
@@ -201,7 +201,7 @@ const perSession = computed(() => {
               {{ p.name.vi }}
               <span v-if="p.isHighlighted" class="chip"><Icon name="ph:star-duotone" /> Phổ biến</span>
               <span v-if="!p.isVisible" class="chip chip--off">Đang ẩn</span>
-              <span v-if="p.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+              <ConfirmChip v-if="p.needsConfirmation" @confirm="plans.confirm(p)" />
             </td>
             <td>{{ p.sessions ?? 'Không giới hạn' }}</td>
             <td>{{ p.validityDays ? `${p.validityDays} ngày` : '—' }}</td>
@@ -239,7 +239,7 @@ const perSession = computed(() => {
               <Icon :name="g.icon" /> <strong>{{ g.name.vi }}</strong>
               <span class="muted"> → {{ g.serviceIds.map(serviceName).join(', ') || 'chưa chọn dịch vụ' }}</span>
               <span v-if="!g.isVisible" class="chip chip--off">Đang ẩn</span>
-              <span v-if="g.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+              <ConfirmChip v-if="g.needsConfirmation" @confirm="goals.confirm(g)" />
             </td>
             <td class="num">
               <div class="row-actions">
@@ -267,7 +267,7 @@ const perSession = computed(() => {
               <span>
                 <strong>{{ f.question.vi }}</strong><br><span class="muted">{{ f.answer.vi }}</span>
                 <span v-if="!f.isVisible" class="chip chip--off">Đang ẩn</span>
-                <span v-if="f.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+                <ConfirmChip v-if="f.needsConfirmation" @confirm="faqs.confirm(f)" />
               </span>
             </td>
             <td class="num">
@@ -307,7 +307,7 @@ const perSession = computed(() => {
         <LocalizedField v-model="goal.advice!" label="Lời khuyên ngắn" multiline :rows="2" hint="Hiện khi khách chọn mục tiêu này." />
         <div class="flag-row">
           <label><PToggleSwitch v-model="goal.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="goal.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="goal.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
@@ -322,7 +322,7 @@ const perSession = computed(() => {
         <LocalizedField v-model="faq.answer" label="Trả lời" required multiline :rows="3" />
         <div class="flag-row">
           <label><PToggleSwitch v-model="faq.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="faq.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="faq.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
@@ -351,7 +351,7 @@ const perSession = computed(() => {
         </AdminField>
         <div class="flag-row">
           <label><PToggleSwitch v-model="service.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="service.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="service.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
@@ -375,7 +375,7 @@ const perSession = computed(() => {
         <div class="flag-row">
           <label><PCheckbox v-model="plan.isHighlighted" binary /> Đánh dấu "Phổ biến"</label>
           <label><PToggleSwitch v-model="plan.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="plan.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="plan.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />

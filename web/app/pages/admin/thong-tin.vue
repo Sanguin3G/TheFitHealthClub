@@ -74,6 +74,12 @@ async function save() {
       </div>
     </header>
 
+    <div v-if="s.needsConfirmation" class="confirm-banner">
+      <Icon name="ph:seal-question-duotone" />
+      <p>Thông tin trên trang này được lấy từ Facebook và Google Maps. Xem qua từng mục bên dưới; nếu đúng hết, bấm <strong>Đúng rồi</strong>. Nếu cần sửa, sửa xong bấm Lưu.</p>
+      <PButton label="Đúng rồi" size="small" :loading="saving" @click="s.needsConfirmation = false; save()"><template #icon><Icon name="ph:check-bold" /></template></PButton>
+    </div>
+
     <section class="panel">
       <h2><Icon name="ph:sparkle-duotone" /> Tên & khẩu hiệu</h2>
       <div class="form-grid form-grid--2">
@@ -166,5 +172,8 @@ async function save() {
 
 <style scoped>
 .date-row { display: flex; gap: 0.5rem; align-items: center; }
+.confirm-banner { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 1rem; border-radius: 8px; background: color-mix(in srgb, #b7791f 10%, var(--surface)); border: 1px solid color-mix(in srgb, #b7791f 40%, var(--line)); }
+.confirm-banner > .iconify { font-size: 1.6rem; color: #b7791f; flex-shrink: 0; }
+.confirm-banner p { flex: 1; font-size: 0.92rem; }
 .maps-link { display: inline-flex; align-items: center; gap: 0.4rem; padding-top: 0.5rem; }
 </style>

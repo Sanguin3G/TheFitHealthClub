@@ -61,7 +61,7 @@ watchEffect(() => {
 
 // Edit dialog
 const editing = ref<AdminMedia | null>(null)
-const open = (m: AdminMedia) => { editing.value = JSON.parse(JSON.stringify(m)) }
+const open = (m: AdminMedia) => { editing.value = crud.draft(m) }
 async function saveEdit() {
   if (!editing.value) return
   await crud.save(editing.value)
@@ -100,7 +100,7 @@ async function saveEdit() {
                 {{ m.alt.vi || 'Chưa có chú thích' }}
                 <span v-if="i === 0" class="chip">Ảnh lớn</span>
                 <span v-if="!m.isVisible" class="chip chip--off">Đang ẩn</span>
-                <span v-if="m.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+                <ConfirmChip v-if="m.needsConfirmation" @confirm="crud.confirm(m)" />
               </span>
             </td>
             <td class="num">
@@ -124,7 +124,7 @@ async function saveEdit() {
         <AdminField label="Nguồn ảnh (không bắt buộc)"><PInputText v-model="editing.credit" fluid /></AdminField>
         <div class="flag-row">
           <label><PToggleSwitch v-model="editing.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="editing.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="editing.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />

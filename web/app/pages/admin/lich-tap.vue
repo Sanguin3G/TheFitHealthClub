@@ -182,7 +182,7 @@ const options = computed<CalendarOptions>(() => ({
 const swatches = ['#a8743a', '#4f7a6a', '#7a5c8f', '#b0553f', '#3f6a8f', '#8a8a3a', '#5c5c5c']
 const type = ref<AdminClassType | null>(null)
 const openType = (t?: AdminClassType) => {
-  type.value = t ? JSON.parse(JSON.stringify(t)) : { id: 0, name: emptyText(), description: emptyText(), defaultCapacity: 4, defaultDurationMinutes: 60, color: swatches[types.items.value.length % swatches.length]!, sortOrder: types.items.value.length + 1, isVisible: true, needsConfirmation: false }
+  type.value = t ? types.draft(t) : { id: 0, name: emptyText(), description: emptyText(), defaultCapacity: 4, defaultDurationMinutes: 60, color: swatches[types.items.value.length % swatches.length]!, sortOrder: types.items.value.length + 1, isVisible: true, needsConfirmation: false }
 }
 async function saveType() { if (type.value) { await types.save(type.value); type.value = null } }
 
@@ -193,7 +193,7 @@ const openSlot = (s?: AdminSlot, day: Day = 'Monday', start = '07:00:00', durati
   const first = types.items.value[0]
   copyTo.value = []
   slot.value = s
-    ? JSON.parse(JSON.stringify(s))
+    ? slots.draft(s)
     : { id: 0, classTypeId: first?.id ?? 0, coachId: null, day, startTime: start, durationMinutes: duration && duration >= 15 ? duration : (first?.defaultDurationMinutes ?? 60), capacity: first?.defaultCapacity ?? 4, validFrom: null, validUntil: null, sortOrder: 0, isVisible: true, needsConfirmation: false }
 }
 async function saveSlot() {
@@ -387,7 +387,7 @@ watchEffect(() => {
               <strong>{{ t.name.vi }}</strong>
               <span class="muted">{{ t.defaultDurationMinutes }} phút · tối đa {{ t.defaultCapacity }} người</span>
               <span v-if="!t.isVisible" class="chip chip--off">Đang ẩn</span>
-              <span v-if="t.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+              <ConfirmChip v-if="t.needsConfirmation" @confirm="types.confirm(t)" />
             </td>
             <td class="num">
               <div class="row-actions">
@@ -420,7 +420,7 @@ watchEffect(() => {
         </AdminField>
         <div class="flag-row">
           <label><PToggleSwitch v-model="slot.isVisible" /> Hiện trên lịch</label>
-          <label><PCheckbox v-model="slot.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="slot.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
@@ -501,7 +501,7 @@ watchEffect(() => {
         </AdminField>
         <div class="flag-row">
           <label><PToggleSwitch v-model="type.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="type.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="type.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />

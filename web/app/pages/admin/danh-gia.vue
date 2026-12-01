@@ -60,7 +60,7 @@ const src = (s: ReviewSource) => sources.find(x => x.value === s)!
 const editing = ref<AdminReview | null>(null)
 const open = (r?: AdminReview) => {
   editing.value = r
-    ? JSON.parse(JSON.stringify(r))
+    ? (isPending(r) ? JSON.parse(JSON.stringify(r)) : crud.draft(r))
     : { id: 0, authorName: '', source: 'Google', externalId: null, rating: 5, text: '', language: 'vi', sourceUrl: null, reviewedOn: null, sortOrder: crud.items.value.length + 1, isVisible: true, needsConfirmation: false, photoUrls: [], contactEmail: null, contactPhone: null, shortName: false }
 }
 async function save() {
@@ -118,7 +118,7 @@ async function save() {
                 <span class="muted quote">"{{ r.text }}"</span>
                 <span v-if="r.photoUrls.length" class="chip"><Icon name="ph:image" /> {{ r.photoUrls.length }}</span>
                 <span v-if="!r.isVisible" class="chip chip--off">Đang ẩn</span>
-                <span v-if="r.needsConfirmation" class="chip chip--warn">Cần xác nhận</span>
+                <ConfirmChip v-if="r.needsConfirmation" @confirm="crud.confirm(r)" />
               </span>
             </td>
             <td class="num">
@@ -167,7 +167,7 @@ async function save() {
         <div class="flag-row">
           <label><PCheckbox v-model="editing.shortName" binary /> Chỉ hiện tên viết tắt<template v-if="editing.shortName && editing.authorName"> ({{ shortName(editing.authorName) }})</template></label>
           <label><PToggleSwitch v-model="editing.isVisible" /> Hiện trên trang</label>
-          <label><PCheckbox v-model="editing.needsConfirmation" binary /> Cần xác nhận</label>
+          <label><PCheckbox v-model="editing.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
