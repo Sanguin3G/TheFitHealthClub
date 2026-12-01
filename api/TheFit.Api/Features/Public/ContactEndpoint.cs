@@ -11,8 +11,9 @@ namespace TheFit.Api.Features.Public;
 public static partial class ContactEndpoint
 {
     public sealed record ContactForm(
-        string? Name, string? Phone, string? Message, string? PreferredContact, string? Topic, string? Language,
-        string? Website, string? Token);
+        string? Name, string? Phone, string? Address, string? Discipline, string? Message,
+        string? PreferredContact, string? PreferredTime,
+        string? Topic, string? Language, string? Website, string? Token);
 
     public static void MapContactEndpoint(this IEndpointRouteBuilder app) =>
         app.MapPost("/api/public/contact", Submit).RequireRateLimiting("contact").DisableAntiforgery();
@@ -37,12 +38,21 @@ public static partial class ContactEndpoint
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["token"] = ["Verification failed. Please try again."] });
         }
 
+        var preferredTime = form.PreferredTime?.Trim() switch
+        {
+            "morning" or "afternoon" or "evening" or "any" => form.PreferredTime.Trim(),
+            _ => null,
+        };
+        var discipline = form.Discipline?.Trim() is "gym-1-1" or "pilates-1-1" ? form.Discipline.Trim() : null;
         var request = new ContactRequest
         {
             Name = name,
             Phone = phone,
+            Address = Clip(form.Address, 300),
+            Discipline = discipline,
             Message = string.IsNullOrWhiteSpace(form.Message) ? null : form.Message.Trim(),
             PreferredContact = form.PreferredContact == "zalo" ? "zalo" : "phone",
+            PreferredTime = preferredTime,
             Topic = Clip(form.Topic, 200),
             Language = form.Language is "en" or "zh" ? form.Language : "vi",
         };
@@ -51,17 +61,28 @@ public static partial class ContactEndpoint
 
         await alerts.RaiseAsync("new-request", AlertLevel.Info, "Có khách mới hỏi tư vấn",
             "Mở Yêu cầu tư vấn để gọi hoặc nhắn Zalo cho khách, rồi đánh dấu Đã liên hệ.", $"{request.Name} · {request.Topic}");
+        var timeLabel = preferredTime switch
+        {
+            "morning" => "Sáng (8:00–12:00)",
+            "afternoon" => "Trưa – Chiều (12:00–17:00)",
+            "evening" => "Tối (17:00–21:00)",
+            "any" => "Bất kỳ lúc nào",
+            _ => "Không ghi chú",
+        };
         mailer.SendInBackground(mailer.OwnerAddress,
             $"Khách hỏi tư vấn: {request.Name}{(request.Topic is null ? "" : $" · {request.Topic}")}",
             $"""
             Tên: {request.Name}
-            Điện thoại: {request.Phone} (muốn liên hệ qua {(request.PreferredContact == "zalo" ? "Zalo" : "điện thoại")})
+            Điện thoại: {Redact.Phone(request.Phone)} (muốn liên hệ qua {(request.PreferredContact == "zalo" ? "Zalo" : "điện thoại")} — xem số đầy đủ trong trang quản trị)
+            Địa chỉ: {request.Address ?? "—"}
+            Bộ môn: {(discipline == "pilates-1-1" ? "Pilates 1:1" : discipline == "gym-1-1" ? "Gym 1:1" : "—")}
+            Khung giờ tiện liên hệ: {timeLabel}
             Quan tâm: {request.Topic ?? "—"}
             Ngôn ngữ: {request.Language}
 
             {request.Message ?? "(không có lời nhắn)"}
 
-            Xem và đánh dấu đã liên hệ trong trang quản trị → Yêu cầu tư vấn.
+            Xem và đánh dấu đã liên hệ trong trang quản trị → Hộp thư.
             """);
         return Results.Ok();
     }

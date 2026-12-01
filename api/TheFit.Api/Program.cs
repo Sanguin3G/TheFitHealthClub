@@ -20,6 +20,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpClient<ITurnstile, CloudflareTurnstile>(c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddSingleton<Mailer>();
 builder.Services.AddSingleton<AlertLog>();
+if (!builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddHostedService<ReportScheduler>();
 builder.Services.AddSingleton(new MediaPaths(
     Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Media:Root"] ?? "media"))));
 builder.Services.AddErrorCodes();
@@ -74,6 +76,7 @@ builder.Services.AddRateLimiter(o =>
     o.OnRejected = (ctx, _) =>
     {
         var http = ctx.HttpContext;
+        if (http.Request.Path.StartsWithSegments("/api/public/stat")) return ValueTask.CompletedTask; // dropped counts aren't news
         http.RequestServices.GetRequiredService<AlertLog>().Raise("rate-limited", AlertLevel.Warning,
             "Một máy gửi quá nhiều yêu cầu trong thời gian ngắn và đã bị chặn tạm",
             "Thường là bot hoặc ai đó bấm liên tục; trang tự chặn rồi tự mở lại sau vài phút. Nếu thấy lặp lại nhiều ngày, báo cho người phát triển.",
@@ -92,6 +95,10 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("contact", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
+    // Anonymous visit counter: a person browsing never gets near 30 pages a minute.
+    o.AddPolicy("stat", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
 });
 
 var app = builder.Build();

@@ -60,6 +60,10 @@ public sealed class SiteSettings : ITimestamped
     public LocalizedText? PricingNote { get; set; }
     /// <summary>Reviewer names belonging to the owners/staff; their reviews are never shown.</summary>
     public List<string> OwnerReviewerNames { get; set; } = [];
+    public int? FoundedYear { get; set; }
+    public LocalizedText? AboutStory { get; set; }
+    public LocalizedText? AboutPhilosophy { get; set; }
+    public LocalizedText? FacilitiesNote { get; set; }
     public bool NeedsConfirmation { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
@@ -133,6 +137,8 @@ public sealed class Service : ContentItem
     public bool WithCoach { get; set; }
     /// <summary>Comparison table: 1 gentle · 2 moderate · 3 hard. Null = not shown.</summary>
     public int? Intensity { get; set; }
+    /// <summary>Opens first on the pricing page for visitors reading in English or Chinese (e.g. the day pass most foreigners buy).</summary>
+    public bool ForForeignVisitors { get; set; }
     public List<Plan> Plans { get; set; } = [];
 }
 
@@ -243,9 +249,15 @@ public sealed class ContactRequest : ITimestamped, IHasId
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public string Phone { get; set; } = "";
+    /// <summary>Optional, asked for on the free-trial form (owner's request).</summary>
+    public string? Address { get; set; }
+    /// <summary>"gym-1-1" or "pilates-1-1": what the visitor wants to try.</summary>
+    public string? Discipline { get; set; }
     public string? Message { get; set; }
     /// <summary>"phone" or "zalo": how the visitor wants to be contacted.</summary>
     public string PreferredContact { get; set; } = "phone";
+    /// <summary>"any", "morning", "afternoon", or "evening": when the visitor prefers to be contacted.</summary>
+    public string? PreferredTime { get; set; }
     /// <summary>Plain-text summary of what they asked about, e.g. "PT 1 kèm 1 · 12 buổi", kept even if the plan is later deleted.</summary>
     public string? Topic { get; set; }
     public string Language { get; set; } = "vi";
@@ -337,4 +349,66 @@ public sealed class Review : ContentItem
     public string? ContactPhone { get; set; }
     /// <summary>Show "Minh N." instead of the full name.</summary>
     public bool ShortName { get; set; }
+}
+
+// ───────────────────────────── Site statistics ─────────────────────────────
+
+/// <summary>
+/// Anonymous daily counter: page views ("view", key = path) and contact clicks ("click", key = channel).
+/// No cookies, no IP, nothing per person: just "how many" for the owner's reports.
+/// </summary>
+public sealed class SiteStat
+{
+    public long Id { get; set; }
+    public DateOnly Date { get; set; }
+    public string Kind { get; set; } = "";
+    public string Key { get; set; } = "";
+    public int Count { get; set; }
+}
+
+// ───────────────────────────── Social updates & reports ─────────────────────────────
+
+public enum SocialPlatform { Facebook, TikTok, Instagram, YouTube, Other }
+public enum SocialCategory { Info, Transformation, ShortVideo, Studio }
+
+/// <summary>
+/// A curated post or video from the gym's social channels. Links out cleanly or embeds on click,
+/// and can optionally be flagged as a studio event without needing a separate event planner.
+/// </summary>
+public sealed class SocialPost : ContentItem
+{
+    public SocialPlatform Platform { get; set; } = SocialPlatform.Facebook;
+    public SocialCategory Category { get; set; } = SocialCategory.Info;
+    public LocalizedText Title { get; set; } = new();
+    public LocalizedText? Summary { get; set; }
+    public string Url { get; set; } = "";
+    public string? ThumbnailUrl { get; set; }
+    public DateOnly? PublishedOn { get; set; }
+    public bool IsPinned { get; set; }
+    public bool IsEvent { get; set; }
+    public DateOnly? EventDate { get; set; }
+    public DateOnly? EventEndDate { get; set; }
+}
+
+/// <summary>Single-row configuration for customizable weekly/monthly email reports.</summary>
+public sealed class ReportSettings : ITimestamped
+{
+    public int Id { get; set; } = 1;
+    public List<string> Recipients { get; set; } = [];
+    public bool WeeklyEnabled { get; set; }
+    public DayOfWeek WeeklyDay { get; set; } = DayOfWeek.Monday;
+    public bool MonthlyEnabled { get; set; }
+    public int MonthlyDay { get; set; } = 1;
+    public int SendHour { get; set; } = 8;
+    public bool IncludeVisits { get; set; } = true;
+    public bool IncludeEnquiries { get; set; } = true;
+    public bool IncludeReviews { get; set; } = true;
+    public bool IncludeSchedule { get; set; } = true;
+    public bool IncludeAlertsAndReports { get; set; } = true;
+    public bool IncludeContentChecklist { get; set; } = true;
+    public bool AttachSpreadsheet { get; set; } = true;
+    public DateOnly? LastWeeklySentOn { get; set; }
+    public DateOnly? LastMonthlySentOn { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
 }

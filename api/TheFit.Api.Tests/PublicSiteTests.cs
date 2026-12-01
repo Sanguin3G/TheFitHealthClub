@@ -30,10 +30,17 @@ public sealed class PublicSiteTests(ApiFactory factory) : IClassFixture<ApiFacto
 
         Assert.NotNull(site);
         Assert.Equal("The Fit Gym & Pilates", site.BrandName);
-        Assert.NotEmpty(site.Services);
+        Assert.Equal(2024, site.FoundedYear);
+        Assert.Equal(5, site.Services.Count);
         Assert.All(site.Services, s => Assert.NotEmpty(s.Plans));
+        // Mr Cương: no open gym any more, so the day pass is seeded hidden (one switch in the admin brings it back).
+        Assert.DoesNotContain(site.Services, s => s.ForForeignVisitors);
         Assert.DoesNotContain(site.Coaches, c => c.Name == "Hidden coach");
         Assert.NotEmpty(site.Gallery);
+        Assert.NotEmpty(site.SocialPosts);
+
+        await using var checkDb = factory.CreateDbContext();
+        Assert.Contains(checkDb.Plans, p => p.PriceVnd == 90_000 && p.ValidityDays == 1);
     }
 
     [Fact]
@@ -77,6 +84,25 @@ public sealed class PublicSiteTests(ApiFactory factory) : IClassFixture<ApiFacto
         var json = await factory.CreateClient().GetStringAsync("/api/public/site");
         Assert.Contains("Minh N.", json);
         Assert.DoesNotContain("minh@example.com", json);
+    }
+
+    [Fact]
+    public async Task Visit_counter_keeps_only_known_pages_from_real_browsers()
+    {
+        var browser = factory.CreateClient();
+        browser.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (iPhone)");
+        var bot = factory.CreateClient();
+        bot.DefaultRequestHeaders.UserAgent.ParseAdd("Googlebot/2.1");
+
+        await browser.PostAsJsonAsync("/api/public/stat", new { kind = "view", key = "pricing" });
+        await browser.PostAsJsonAsync("/api/public/stat", new { kind = "view", key = "pricing" });
+        await browser.PostAsJsonAsync("/api/public/stat", new { kind = "view", key = "/admin/anything" });
+        await bot.PostAsJsonAsync("/api/public/stat", new { kind = "view", key = "pricing" });
+
+        await using var db = factory.CreateDbContext();
+        var rows = db.SiteStats.ToList();
+        Assert.Equal(2, Assert.Single(rows).Count);
+        Assert.Equal("pricing", rows[0].Key);
     }
 
     [Fact]

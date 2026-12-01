@@ -38,6 +38,8 @@ public static class DbSeeder
         var classTypes = seed.ClassTypes.ToDictionary(c => c.Key, c => c.Type);
         db.ClassTypes.AddRange(classTypes.Values);
         db.Faqs.AddRange(seed.Faqs);
+        if (seed.SocialPosts is { Count: > 0 }) db.SocialPosts.AddRange(seed.SocialPosts);
+        db.ReportSettings.Add(new ReportSettings { Id = 1 });
         await db.SaveChangesAsync(ct);
 
         // Goals point at services by their Vietnamese name in the seed file.
@@ -90,7 +92,8 @@ public static class DbSeeder
         List<Review> Reviews,
         List<MediaItem> Media,
         List<SeedGoal> Goals,
-        List<FaqItem> Faqs);
+        List<FaqItem> Faqs,
+        List<SocialPost>? SocialPosts);
 
     private sealed record SeedGoal(LocalizedText Name, string Icon, LocalizedText? Advice, List<string> Services, int SortOrder, bool NeedsConfirmation);
 

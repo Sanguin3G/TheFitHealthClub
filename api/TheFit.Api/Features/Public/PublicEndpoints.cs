@@ -18,6 +18,7 @@ public static class PublicEndpoints
         app.MapContactEndpoint();
         app.MapReportEndpoint();
         app.MapReviewEndpoint();
+        app.MapStatEndpoint();
     }
 
     private static async Task<IResult> GetSite(AppDbContext db, TimeProvider clock, CancellationToken ct)
@@ -38,7 +39,7 @@ public static class PublicEndpoints
                 .Include(x => x.Plans.Where(p => p.IsVisible).OrderBy(p => p.SortOrder))
                 .ToListAsync(ct))
             .Select(s => new ServiceDto(s.Id, s.Name, s.Description, s.Icon,
-                s.Audience, s.Includes, s.FirstSession, s.Format, s.WithCoach, s.Intensity,
+                s.Audience, s.Includes, s.FirstSession, s.Format, s.WithCoach, s.Intensity, s.ForForeignVisitors,
                 s.Plans.Select(p => ToDto(p, today)).ToList()))
             .ToList();
         var serviceIds = services.Select(s => s.Id).ToHashSet();
@@ -73,6 +74,17 @@ public static class PublicEndpoints
             .Select(x => new SpecialHoursDto(x.Date, x.IsClosed, x.Opens, x.Closes, x.Note))
             .ToListAsync(ct);
 
+        var socialPosts = await db.SocialPosts.AsNoTracking()
+            .Where(x => x.IsVisible)
+            .OrderByDescending(x => x.IsPinned)
+            .ThenByDescending(x => x.PublishedOn)
+            .ThenBy(x => x.SortOrder)
+            .ThenByDescending(x => x.Id)
+            .Select(x => new SocialPostDto(
+                x.Id, x.Platform, x.Category, x.Title, x.Summary, x.Url, x.ThumbnailUrl,
+                x.PublishedOn, x.IsPinned, x.IsEvent, x.EventDate, x.EventEndDate))
+            .ToListAsync(ct);
+
         var announcementLive = site.AnnouncementEnabled
             && (site.AnnouncementFrom is null || site.AnnouncementFrom <= today)
             && (site.AnnouncementUntil is null || site.AnnouncementUntil >= today);
@@ -88,8 +100,9 @@ public static class PublicEndpoints
             site.Contacts,
             announcementLive ? site.Announcement : null,
             site.GoogleRating, site.GoogleReviewCount, site.GoogleRatingUpdatedOn, site.PricingNote,
+            site.FoundedYear, site.AboutStory, site.AboutPhilosophy, site.FacilitiesNote,
             site.LogoUrl, site.HeroImageUrl, site.ShareImageUrl,
-            coaches, services, goals, faqs, classTypes, reviews, gallery));
+            coaches, services, goals, faqs, classTypes, reviews, gallery, socialPosts));
     }
 
     /// <summary>Dated classes for a range: ?from=2026-12-07&amp;days=7 (defaults: today, 7 days, max 31).</summary>
@@ -117,7 +130,7 @@ public static class PublicEndpoints
     {
         var price = Pricing.For(p, today);
         return new PlanDto(p.Id, p.Name, p.Sessions, p.ValidityDays, price.Price, price.RegularPrice, price.PromoUntil,
-            price.PerSession, p.IsHighlighted, p.Note);
+            price.PerSession, price.PerMonth, p.IsHighlighted, p.Note);
     }
 
     /// <summary>The value marked primary for a kind, else the first of that kind.</summary>
@@ -134,9 +147,10 @@ public sealed record SiteDto(
     List<OpeningHours> OpeningHours, List<SpecialHoursDto> SpecialHours, SocialLinksDto Socials, List<ContactChannel> Contacts,
     LocalizedText? Announcement,
     double? GoogleRating, int? GoogleReviewCount, DateOnly? GoogleRatingUpdatedOn, LocalizedText? PricingNote,
+    int? FoundedYear, LocalizedText? AboutStory, LocalizedText? AboutPhilosophy, LocalizedText? FacilitiesNote,
     string? LogoUrl, string? HeroImageUrl, string? ShareImageUrl,
     List<CoachDto> Coaches, List<ServiceDto> Services, List<GoalDto> Goals, List<FaqDto> Faqs, List<ClassTypeDto> ClassTypes,
-    List<ReviewDto> Reviews, List<MediaDto> Gallery);
+    List<ReviewDto> Reviews, List<MediaDto> Gallery, List<SocialPostDto> SocialPosts);
 
 public sealed record SocialLinksDto(string? FacebookUrl, string? MessengerUrl, string? TikTokUrl, string? InstagramUrl, string? WeChatId);
 
@@ -148,6 +162,7 @@ public sealed record CoachDto(int Id, string Name, LocalizedText Role, Localized
 
 public sealed record ServiceDto(int Id, LocalizedText Name, LocalizedText Description, string Icon,
     LocalizedText? Audience, List<LocalizedText> Includes, LocalizedText? FirstSession, LocalizedText? Format, bool WithCoach, int? Intensity,
+    bool ForForeignVisitors,
     List<PlanDto> Plans);
 
 public sealed record GoalDto(int Id, LocalizedText Name, string Icon, LocalizedText? Advice, List<int> ServiceIds);
@@ -155,7 +170,11 @@ public sealed record GoalDto(int Id, LocalizedText Name, string Icon, LocalizedT
 public sealed record FaqDto(int Id, LocalizedText Question, LocalizedText Answer);
 
 public sealed record PlanDto(int Id, LocalizedText Name, int? Sessions, int? ValidityDays, long? PriceVnd, long? RegularPriceVnd,
-    DateOnly? PromoUntil, long? PerSessionVnd, bool IsHighlighted, LocalizedText? Note);
+    DateOnly? PromoUntil, long? PerSessionVnd, long? PerMonthVnd, bool IsHighlighted, LocalizedText? Note);
+
+public sealed record SocialPostDto(int Id, SocialPlatform Platform, SocialCategory Category, LocalizedText Title,
+    LocalizedText? Summary, string Url, string? ThumbnailUrl, DateOnly? PublishedOn, bool IsPinned,
+    bool IsEvent, DateOnly? EventDate, DateOnly? EventEndDate);
 
 public sealed record ClassTypeDto(int Id, LocalizedText Name, LocalizedText Description, int DefaultCapacity, int DefaultDurationMinutes, string Color);
 

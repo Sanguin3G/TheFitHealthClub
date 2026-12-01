@@ -117,8 +117,25 @@
     "ownerReviewerNames": [
       "Cương Đỗ Xuân",
       "Đỗ Xuân Cương",
-      "Nguyên Tú"
+      "Nguyên Tú",
+      "Thảo Nguyên"
     ],
+    "foundedYear": 2024,
+    "aboutStory": {
+      "vi": "The Fit được thành lập năm 2024 với mong muốn xây dựng phòng tập private đầu tiên tại Bãi Cháy, Quảng Ninh — mang đến một mô hình và không gian tập luyện mới mẻ, riêng biệt để khách hàng rèn luyện, chăm sóc sức khỏe thể chất và tinh thần.",
+      "en": "Founded in 2024 as the first private training studio in Bãi Cháy, Quảng Ninh — bringing a fresh, dedicated space for members to train and care for both physical and mental health.",
+      "zh": "成立于2024年，是广宁省拜寨首家私人健身工作室——为您提供新颖、私密、专注的训练空间，全面呵护身心健康。"
+    },
+    "aboutPhilosophy": {
+      "vi": "Hướng dẫn bằng sự tử tế — tận tâm, chân thành trong từng buổi tập luyện của khách hàng.",
+      "en": "Coaching with kindness — genuine care and attentiveness in every single session.",
+      "zh": "以善意与专业指导——在每一节训练课中真诚、用心地陪伴每位会员。"
+    },
+    "facilitiesNote": {
+      "vi": "Trang bị dòng máy nhập khẩu cao cấp từ Impulse và Joinder, cho cảm giác êm ái trong từng chuyển động và tối ưu hiệu quả tập luyện.",
+      "en": "Equipped with imported Impulse and Joinder machines — delivering smooth motion and optimal training results.",
+      "zh": "配备进口高端 Impulse 与 Joinder 品牌器械——运动轨迹顺滑平稳，提升每一次训练效果。"
+    },
     "announcementFrom": null,
     "announcementUntil": null
   },
@@ -131,14 +148,69 @@
         "zh": "创始人 · 教练"
       },
       "bio": {
-        "vi": "Giới thiệu đang được cập nhật.",
-        "en": "Profile coming soon.",
-        "zh": "简介即将更新。"
+        "vi": "Nhà sáng lập The Fit (2024). Hướng dẫn bằng sự tử tế và tận tâm trong từng buổi tập luyện của khách hàng.",
+        "en": "Founder of The Fit (2024). Coaching with kindness and dedication in every session.",
+        "zh": "The Fit 创始人（2024年）。以善意与用心指导每一位会员的训练。"
       },
       "photoUrl": null,
       "sortOrder": 1,
       "needsConfirmation": true,
-      "specialties": [],
+      "specialties": [
+        {
+          "vi": "Gym",
+          "en": "Gym",
+          "zh": "力量健身"
+        }
+      ],
+      "certifications": [
+        {
+          "vi": "Đại học Sư phạm Hà Nội",
+          "en": "Hanoi National University of Education",
+          "zh": "河内师范大学"
+        },
+        {
+          "vi": "Bằng Huấn luyện viên Thể hình & Fitness — Liên đoàn Cử tạ - Thể hình Việt Nam",
+          "en": "Fitness & Bodybuilding Coach Certificate — Vietnam Weightlifting & Bodybuilding Federation",
+          "zh": "越南举重健美联合会健身与健美教练证书"
+        }
+      ],
+      "yearsExperience": null,
+      "languages": [
+        "vi"
+      ]
+    },
+    {
+      "name": "Thảo Nguyên",
+      "role": {
+        "vi": "Huấn luyện viên",
+        "en": "Coach",
+        "zh": "教练"
+      },
+      "bio": {
+        "vi": "Huấn luyện viên Pilates, Gym và giãn cơ (Stretching) tại The Fit.",
+        "en": "Pilates, Gym and stretching coach at The Fit.",
+        "zh": "The Fit 普拉提、力量健身与拉伸教练。"
+      },
+      "photoUrl": null,
+      "sortOrder": 2,
+      "needsConfirmation": true,
+      "specialties": [
+        {
+          "vi": "Pilates",
+          "en": "Pilates",
+          "zh": "普拉提"
+        },
+        {
+          "vi": "Gym",
+          "en": "Gym",
+          "zh": "力量健身"
+        },
+        {
+          "vi": "Stretching (Giãn cơ)",
+          "en": "Stretching",
+          "zh": "拉伸"
+        }
+      ],
       "certifications": [],
       "yearsExperience": null,
       "languages": [
@@ -146,19 +218,75 @@
       ]
     },
     {
-      "name": "Nguyên Tú",
+      "name": "Ngọc Thảo",
       "role": {
         "vi": "Huấn luyện viên",
         "en": "Coach",
         "zh": "教练"
       },
       "bio": {
-        "vi": "Giới thiệu đang được cập nhật.",
-        "en": "Profile coming soon.",
-        "zh": "简介即将更新。"
+        "vi": "Huấn luyện viên Gym tại The Fit.",
+        "en": "Gym coach at The Fit.",
+        "zh": "The Fit 健身教练。"
       },
       "photoUrl": null,
-      "sortOrder": 2,
+      "sortOrder": 3,
+      "needsConfirmation": true,
+      "specialties": [
+        {
+          "vi": "Gym",
+          "en": "Gym",
+          "zh": "力量健身"
+        }
+      ],
+      "certifications": [],
+      "yearsExperience": null,
+      "languages": [
+        "vi"
+      ]
+    },
+    {
+      "name": "Mai Trung Hiếu",
+      "role": {
+        "vi": "Huấn luyện viên",
+        "en": "Coach",
+        "zh": "教练"
+      },
+      "bio": {
+        "vi": "Huấn luyện viên Gym tại The Fit.",
+        "en": "Gym coach at The Fit.",
+        "zh": "The Fit 健身教练。"
+      },
+      "photoUrl": null,
+      "sortOrder": 4,
+      "needsConfirmation": true,
+      "specialties": [
+        {
+          "vi": "Gym",
+          "en": "Gym",
+          "zh": "力量健身"
+        }
+      ],
+      "certifications": [],
+      "yearsExperience": null,
+      "languages": [
+        "vi"
+      ]
+    },
+    {
+      "name": "Thái Quỳnh",
+      "role": {
+        "vi": "Huấn luyện viên",
+        "en": "Coach",
+        "zh": "教练"
+      },
+      "bio": {
+        "vi": "Huấn luyện viên tại The Fit.",
+        "en": "Coach at The Fit.",
+        "zh": "The Fit 教练。"
+      },
+      "photoUrl": null,
+      "sortOrder": 5,
       "needsConfirmation": true,
       "specialties": [],
       "certifications": [],
@@ -171,88 +299,18 @@
   "services": [
     {
       "name": {
-        "vi": "Tập gym tự do",
-        "en": "Open gym",
-        "zh": "自由健身"
+        "vi": "Gym 1-1",
+        "en": "Gym 1:1",
+        "zh": "一对一健身私教"
       },
       "description": {
-        "vi": "Tự tập trên sàn gym với máy móc đầy đủ, không gian yên tĩnh.",
-        "en": "Train on your own on a fully equipped, quiet gym floor.",
-        "zh": "在器械齐全、安静的健身区自主训练。"
-      },
-      "icon": "ph:barbell-duotone",
-      "sortOrder": 1,
-      "needsConfirmation": true,
-      "plans": [
-        {
-          "name": {
-            "vi": "1 tháng",
-            "en": "1 month",
-            "zh": "1个月"
-          },
-          "sessions": null,
-          "validityDays": 30,
-          "priceVnd": null,
-          "sortOrder": 1,
-          "needsConfirmation": true
-        },
-        {
-          "name": {
-            "vi": "3 tháng",
-            "en": "3 months",
-            "zh": "3个月"
-          },
-          "sessions": null,
-          "validityDays": 90,
-          "priceVnd": null,
-          "sortOrder": 2,
-          "needsConfirmation": true,
-          "isHighlighted": true
-        }
-      ],
-      "audience": {
-        "vi": "Người đã quen tập, muốn một phòng gym yên tĩnh, ít người.",
-        "en": "People who already train and want a quiet, uncrowded gym.",
-        "zh": "已有训练基础、想要安静少人环境的会员。"
-      },
-      "includes": [
-        {
-          "vi": "Sử dụng toàn bộ máy và tạ",
-          "en": "Use of all machines and free weights",
-          "zh": "使用全部器械与自由重量"
-        },
-        {
-          "vi": "Khu thay đồ và nghỉ ngơi",
-          "en": "Changing and lounge area",
-          "zh": "更衣与休息区"
-        }
-      ],
-      "firstSession": {
-        "vi": "Nhân viên giới thiệu khu tập và cách dùng máy.",
-        "en": "Staff show you around and explain the machines.",
-        "zh": "工作人员带您熟悉场地与器械。"
-      },
-      "format": {
-        "vi": "Tự tập",
-        "en": "On your own",
-        "zh": "自主训练"
-      },
-      "withCoach": false,
-      "intensity": 2
-    },
-    {
-      "name": {
-        "vi": "PT 1:1",
-        "en": "1:1 personal training",
-        "zh": "一对一私教"
-      },
-      "description": {
-        "vi": "Huấn luyện viên theo sát từng buổi, giáo án riêng theo mục tiêu.",
-        "en": "A coach with you every session, with a plan built for your goal.",
-        "zh": "教练全程陪同，按目标定制训练计划。"
+        "vi": "Huấn luyện viên kèm riêng từng buổi trên dòng máy Impulse & Joinder, giáo án cá nhân hóa theo mục tiêu.",
+        "en": "One-to-one coaching on Impulse & Joinder equipment with a program tailored to your goal.",
+        "zh": "一对一教练全程指导，使用 Impulse 与 Joinder 进口器械，按目标定制计划。"
       },
       "icon": "ph:person-simple-run-duotone",
-      "sortOrder": 2,
+      "sortOrder": 1,
+      "isVisible": true,
       "needsConfirmation": true,
       "plans": [
         {
@@ -282,9 +340,9 @@
         }
       ],
       "audience": {
-        "vi": "Người mới bắt đầu, hoặc cần kết quả rõ ràng trong thời gian ngắn.",
-        "en": "Beginners, or anyone who wants clear results in a set time.",
-        "zh": "新手，或希望在一定时间内看到明显效果的人。"
+        "vi": "Người mới bắt đầu, người bận rộn hoặc muốn kết quả rõ ràng và an toàn trong không gian riêng tư.",
+        "en": "Beginners, busy schedules, or anyone wanting clear, safe results in a private studio.",
+        "zh": "新手、忙碌的上班族，或希望在私密环境中安全高效达成目标的人。"
       },
       "includes": [
         {
@@ -304,9 +362,9 @@
         }
       ],
       "firstSession": {
-        "vi": "Trao đổi mục tiêu, kiểm tra tư thế và sức bền, rồi tập nhẹ cùng HLV.",
-        "en": "Talk through your goal, check posture and fitness, then a light session with your coach.",
-        "zh": "沟通目标，评估体态与体能，然后与教练轻松训练。"
+        "vi": "Trao đổi mục tiêu, kiểm tra tư thế và sức bền, rồi tập trải nghiệm cùng HLV.",
+        "en": "Talk through your goal, check posture and fitness, then a trial session with your coach.",
+        "zh": "沟通目标，评估体态与体能，并与教练完成体验训练。"
       },
       "format": {
         "vi": "1 kèm 1",
@@ -314,21 +372,96 @@
         "zh": "一对一"
       },
       "withCoach": true,
-      "intensity": 3
+      "intensity": 3,
+      "forForeignVisitors": false
     },
     {
       "name": {
-        "vi": "Pilates nhóm nhỏ",
-        "en": "Small-group Pilates",
-        "zh": "小班普拉提"
+        "vi": "Gym 1-2",
+        "en": "Gym 1:2 (Duo)",
+        "zh": "一对二双人私教"
       },
       "description": {
-        "vi": "Lớp tối đa 4 người trên máy reformer và thảm.",
-        "en": "Classes of at most 4 people on reformers and mats.",
-        "zh": "核心床与垫上课程，每班最多4人。"
+        "vi": "Một huấn luyện viên hướng dẫn 2 người cùng tập — phù hợp cho cặp đôi, vợ chồng hoặc bạn bè tập cùng nhau.",
+        "en": "One coach for two training partners — ideal for couples or friends.",
+        "zh": "一位教练指导两位会员共同训练——适合伴侣、夫妻或好友结伴。"
       },
-      "icon": "ph:person-simple-tai-chi-duotone",
+      "icon": "ph:users-duotone",
+      "sortOrder": 2,
+      "isVisible": true,
+      "needsConfirmation": true,
+      "plans": [
+        {
+          "name": {
+            "vi": "12 buổi",
+            "en": "12 sessions",
+            "zh": "12节"
+          },
+          "sessions": 12,
+          "validityDays": 60,
+          "priceVnd": null,
+          "sortOrder": 1,
+          "needsConfirmation": true
+        },
+        {
+          "name": {
+            "vi": "24 buổi",
+            "en": "24 sessions",
+            "zh": "24节"
+          },
+          "sessions": 24,
+          "validityDays": 120,
+          "priceVnd": null,
+          "sortOrder": 2,
+          "needsConfirmation": true,
+          "isHighlighted": true
+        }
+      ],
+      "audience": {
+        "vi": "Cặp đôi, vợ chồng hoặc hai người bạn muốn tập có động lực và tối ưu chi phí hơn gói 1-1.",
+        "en": "Couples or two friends who want shared motivation and better value than solo PT.",
+        "zh": "希望互相督促、同时比一对一更具性价比的伴侣或好友。"
+      },
+      "includes": [
+        {
+          "vi": "1 HLV kèm 2 hội viên",
+          "en": "1 coach for 2 members",
+          "zh": "1位教练指导2位会员"
+        },
+        {
+          "vi": "Điều chỉnh bài tập theo thể trạng từng người",
+          "en": "Weights and cues tailored to each partner",
+          "zh": "按各自体能调整强度"
+        }
+      ],
+      "firstSession": {
+        "vi": "Đánh giá thể lực cả hai người để thiết kế nhịp tập phối hợp phù hợp.",
+        "en": "Assess both partners and set a shared training rhythm.",
+        "zh": "评估双方体能，制定协调的训练节奏。"
+      },
+      "format": {
+        "vi": "1 kèm 2",
+        "en": "Two-to-one",
+        "zh": "一对二"
+      },
+      "withCoach": true,
+      "intensity": 3,
+      "forForeignVisitors": false
+    },
+    {
+      "name": {
+        "vi": "Gym Kid nhóm",
+        "en": "Kids group gym",
+        "zh": "少儿团体体能"
+      },
+      "description": {
+        "vi": "Lớp nhóm nhỏ giúp trẻ phát triển thể chất, rèn tư thế chuẩn và tăng sự nhanh nhẹn một cách an toàn.",
+        "en": "Safe small-group strength, posture and agility training for kids.",
+        "zh": "安全的小班少儿体能、体态与敏捷训练课程。"
+      },
+      "icon": "ph:baby-duotone",
       "sortOrder": 3,
+      "isVisible": true,
       "needsConfirmation": true,
       "plans": [
         {
@@ -353,13 +486,160 @@
           "validityDays": 60,
           "priceVnd": null,
           "sortOrder": 2,
-          "needsConfirmation": true
+          "needsConfirmation": true,
+          "isHighlighted": true
         }
       ],
       "audience": {
-        "vi": "Người muốn cải thiện tư thế, sức mạnh vùng core, hoặc hay đau lưng do ngồi nhiều.",
-        "en": "People who want better posture and core strength, or have back pain from sitting.",
-        "zh": "想改善体态与核心力量，或久坐导致腰背不适的人。"
+        "vi": "Trẻ em cần rèn thể lực, cải thiện tư thế ngồi học và phát triển vận động tự nhiên.",
+        "en": "Children building coordination, healthy posture and an active habit.",
+        "zh": "需要增强体质、改善坐姿与培养运动习惯的青少年儿童。"
+      },
+      "includes": [
+        {
+          "vi": "Bài tập vận động an toàn theo lứa tuổi",
+          "en": "Age-appropriate movement & coordination",
+          "zh": "适合年龄段的安全体能训练"
+        },
+        {
+          "vi": "HLV theo sát từng động tác",
+          "en": "Close coach supervision",
+          "zh": "教练全程看护指导"
+        }
+      ],
+      "firstSession": {
+        "vi": "Làm quen không gian, kiểm tra thăng bằng và vận động cơ bản cùng HLV.",
+        "en": "Gentle intro to movement, balance and coordination with the coach.",
+        "zh": "在教练带领下熟悉场地并测试基础平衡与协调能力。"
+      },
+      "format": {
+        "vi": "Nhóm nhỏ",
+        "en": "Small group",
+        "zh": "小班"
+      },
+      "withCoach": true,
+      "intensity": 2,
+      "forForeignVisitors": false
+    },
+    {
+      "name": {
+        "vi": "Pilates 1-1",
+        "en": "Pilates 1:1",
+        "zh": "一对一普拉提"
+      },
+      "description": {
+        "vi": "Tập riêng 1 kèm 1 trên máy Reformer và Cadillac gỗ, tập trung vào cơ lõi (core), cột sống và cải thiện tư thế.",
+        "en": "Private 1:1 sessions on wooden Reformers & Cadillac for core, spine alignment and posture.",
+        "zh": "木质核心床与凯迪拉克床一对一私教，专注核心、脊柱与体态改善。"
+      },
+      "icon": "ph:person-simple-tai-chi-duotone",
+      "sortOrder": 4,
+      "isVisible": true,
+      "needsConfirmation": true,
+      "plans": [
+        {
+          "name": {
+            "vi": "12 buổi",
+            "en": "12 sessions",
+            "zh": "12节"
+          },
+          "sessions": 12,
+          "validityDays": 60,
+          "priceVnd": null,
+          "sortOrder": 1,
+          "needsConfirmation": true
+        },
+        {
+          "name": {
+            "vi": "24 buổi",
+            "en": "24 sessions",
+            "zh": "24节"
+          },
+          "sessions": 24,
+          "validityDays": 120,
+          "priceVnd": null,
+          "sortOrder": 2,
+          "needsConfirmation": true,
+          "isHighlighted": true
+        }
+      ],
+      "audience": {
+        "vi": "Người cần cải thiện đau mỏi cổ vai gáy, đau lưng, phục hồi sau sinh hoặc thích sự riêng tư tuyệt đối.",
+        "en": "Great for neck/back stiffness, post-natal recovery, or anyone wanting full 1:1 focus.",
+        "zh": "适合肩颈腰背不适、产后恢复或希望完全私密专注指导的会员。"
+      },
+      "includes": [
+        {
+          "vi": "1 kèm 1 trên máy Reformer & Cadillac",
+          "en": "Private Reformer & Cadillac sessions",
+          "zh": "核心床与凯迪拉克床一对一指导"
+        },
+        {
+          "vi": "Điều chỉnh từng nhịp thở và tư thế cột sống",
+          "en": "Breathwork and posture alignment",
+          "zh": "呼吸节奏与脊柱体态精细调整"
+        }
+      ],
+      "firstSession": {
+        "vi": "Kiểm tra tư thế cột sống và làm quen kháng lực lò xo trên máy Reformer.",
+        "en": "Posture check and an introduction to spring resistance on the Reformer.",
+        "zh": "体态评估并熟悉核心床弹簧阻力。"
+      },
+      "format": {
+        "vi": "1 kèm 1 · Reformer",
+        "en": "1:1 · Reformer",
+        "zh": "一对一 · 核心床"
+      },
+      "withCoach": true,
+      "intensity": 2,
+      "forForeignVisitors": false
+    },
+    {
+      "name": {
+        "vi": "Mat Pilates",
+        "en": "Mat Pilates",
+        "zh": "垫上普拉提"
+      },
+      "description": {
+        "vi": "Lớp nhóm nhỏ trên thảm (tối đa 4 người), tập trung vào cơ lõi (core), kiểm soát hơi thở và độ dẻo dai.",
+        "en": "Small-group mat Pilates (max 4 people) focusing on core control, breathing and mobility.",
+        "zh": "小班垫上普拉提，每班最多4人——专注核心控制、呼吸与柔韧性。"
+      },
+      "icon": "ph:flower-lotus-duotone",
+      "sortOrder": 5,
+      "isVisible": true,
+      "needsConfirmation": true,
+      "plans": [
+        {
+          "name": {
+            "vi": "8 buổi",
+            "en": "8 sessions",
+            "zh": "8节"
+          },
+          "sessions": 8,
+          "validityDays": 45,
+          "priceVnd": null,
+          "sortOrder": 1,
+          "needsConfirmation": true
+        },
+        {
+          "name": {
+            "vi": "12 buổi",
+            "en": "12 sessions",
+            "zh": "12节"
+          },
+          "sessions": 12,
+          "validityDays": 60,
+          "priceVnd": null,
+          "sortOrder": 2,
+          "needsConfirmation": true,
+          "isHighlighted": true
+        }
+      ],
+      "audience": {
+        "vi": "Người thích không khí lớp nhỏ ấm cúng, muốn cơ thể dẻo dai và giảm căng thẳng sau giờ làm.",
+        "en": "People who enjoy an intimate small group to build mobility and unwind after work.",
+        "zh": "喜欢温馨小班氛围、希望提升柔韧性并缓解工作压力的人。"
       },
       "includes": [
         {
@@ -368,15 +648,15 @@
           "zh": "每班最多4人"
         },
         {
-          "vi": "Máy reformer và thảm",
-          "en": "Reformer and mat work",
-          "zh": "核心床与垫上训练"
+          "vi": "Thảm và dụng cụ hỗ trợ đầy đủ",
+          "en": "Mats and props provided",
+          "zh": "提供专业瑜伽垫及辅具"
         }
       ],
       "firstSession": {
-        "vi": "HLV hướng dẫn cách dùng máy reformer và các động tác nền tảng.",
-        "en": "Your coach shows you the reformer and the basic movements.",
-        "zh": "教练讲解核心床使用方法与基础动作。"
+        "vi": "HLV hướng dẫn nhịp thở Pilates và các động tác nền tảng trên thảm.",
+        "en": "Your coach guides breathing and foundational mat movements.",
+        "zh": "教练引导普拉提呼吸方式与基础垫上动作。"
       },
       "format": {
         "vi": "Nhóm tối đa 4 người",
@@ -384,72 +664,69 @@
         "zh": "最多4人小班"
       },
       "withCoach": true,
-      "intensity": 2
+      "intensity": 2,
+      "forForeignVisitors": false
     },
     {
       "name": {
-        "vi": "Giãn cơ trị liệu",
-        "en": "Assisted stretching",
-        "zh": "辅助拉伸理疗"
+        "vi": "Vé tập ngày (gym tự do)",
+        "en": "Day pass (open gym)",
+        "zh": "单日健身票"
       },
       "description": {
-        "vi": "Giãn cơ có hỗ trợ giúp phục hồi và cải thiện độ linh hoạt.",
-        "en": "Assisted stretching for recovery and better mobility.",
-        "zh": "辅助拉伸，帮助恢复并提升柔韧性。"
+        "vi": "Tự tập trên sàn gym theo ngày, không cần đăng ký gói. Chủ yếu dành cho khách du lịch và người nước ngoài.",
+        "en": "Train on your own for the day, no membership needed. Mostly used by travellers and expats in Hạ Long.",
+        "zh": "按天自主训练，无需办卡。主要面向来下龙的游客与外籍人士。"
       },
-      "icon": "ph:flower-lotus-duotone",
-      "sortOrder": 4,
+      "icon": "ph:barbell-duotone",
+      "sortOrder": 6,
+      "isVisible": false,
       "needsConfirmation": true,
       "plans": [
         {
           "name": {
-            "vi": "1 buổi",
-            "en": "1 session",
-            "zh": "1节"
+            "vi": "Vé ngày (Drop-in)",
+            "en": "Day pass",
+            "zh": "单日票"
           },
           "sessions": 1,
-          "validityDays": null,
-          "priceVnd": null,
+          "validityDays": 1,
+          "priceVnd": 90000,
           "sortOrder": 1,
-          "needsConfirmation": true
-        },
-        {
-          "name": {
-            "vi": "5 buổi",
-            "en": "5 sessions",
-            "zh": "5节"
-          },
-          "sessions": 5,
-          "validityDays": 60,
-          "priceVnd": null,
-          "sortOrder": 2,
-          "needsConfirmation": true
+          "needsConfirmation": true,
+          "isHighlighted": true,
+          "note": {
+            "vi": "Phổ biến với khách du lịch và người nước ngoài",
+            "en": "Popular with travellers & expats in Hạ Long",
+            "zh": "深受来访下龙的游客与外籍人士欢迎"
+          }
         }
       ],
       "audience": {
-        "vi": "Người hay mỏi cơ, cứng khớp, hoặc cần phục hồi sau tập.",
-        "en": "People with tight muscles or stiff joints, or recovering after training.",
-        "zh": "肌肉紧张、关节僵硬或需要训练后恢复的人。"
+        "vi": "Khách nước ngoài hoặc khách lưu trú ngắn ngày tại Bãi Cháy.",
+        "en": "Travellers and expats visiting Bãi Cháy.",
+        "zh": "来访拜寨的游客及外籍人士。"
       },
       "includes": [
         {
-          "vi": "Giãn cơ có hỗ trợ của HLV",
-          "en": "Coach-assisted stretching",
-          "zh": "教练辅助拉伸"
+          "vi": "Sử dụng máy Impulse, Joinder và khu tạ",
+          "en": "Access to Impulse, Joinder machines and free weights",
+          "zh": "使用 Impulse、Joinder 器械及自由重量区"
         }
       ],
       "firstSession": {
-        "vi": "HLV hỏi về vùng cơ hay mỏi và điều chỉnh độ giãn phù hợp.",
-        "en": "Your coach asks where you feel tight and adjusts the stretch to you.",
-        "zh": "教练了解您的紧绷部位并调整拉伸强度。"
+        "vi": "Nhân viên hướng dẫn vị trí máy và khu thay đồ.",
+        "en": "Staff show you around the gym floor.",
+        "zh": "工作人员带您熟悉场地与器械。"
       },
       "format": {
-        "vi": "1 kèm 1",
-        "en": "One-to-one",
-        "zh": "一对一"
+        "vi": "Tự tập, theo ngày",
+        "en": "On your own, per day",
+        "zh": "按天自主训练"
       },
-      "withCoach": true,
-      "intensity": 1
+      "withCoach": false,
+      "intensity": 2,
+      "forForeignVisitors": true
     }
   ],
   "classTypes": [
@@ -517,21 +794,21 @@
   "classSlots": [
     {
       "classType": "mat",
-      "coach": "Nguyên Tú",
+      "coach": "Thảo Nguyên",
       "day": "Monday",
       "startTime": "07:00:00",
       "needsConfirmation": true
     },
     {
       "classType": "reformer",
-      "coach": "Nguyên Tú",
+      "coach": "Thảo Nguyên",
       "day": "Wednesday",
       "startTime": "18:00:00",
       "needsConfirmation": true
     },
     {
       "classType": "mat",
-      "coach": "Nguyên Tú",
+      "coach": "Thảo Nguyên",
       "day": "Thursday",
       "startTime": "07:00:00",
       "needsConfirmation": true
@@ -545,7 +822,7 @@
     },
     {
       "classType": "reformer",
-      "coach": "Nguyên Tú",
+      "coach": "Thảo Nguyên",
       "day": "Saturday",
       "startTime": "09:00:00",
       "needsConfirmation": true
@@ -748,15 +1025,15 @@
         "zh": "力量训练配合定期跟踪，效果最明显。"
       },
       "services": [
-        "PT 1:1",
-        "Tập gym tự do"
+        "Gym 1-1",
+        "Gym 1-2"
       ],
       "sortOrder": 1,
       "needsConfirmation": true
     },
     {
       "name": {
-        "vi": "Tăng cơ, khoẻ hơn",
+        "vi": "Tăng cơ, khỏe hơn",
         "en": "Build muscle and strength",
         "zh": "增肌与力量"
       },
@@ -767,8 +1044,8 @@
         "zh": "循序渐进加重的计划让进步稳定又安全。"
       },
       "services": [
-        "PT 1:1",
-        "Tập gym tự do"
+        "Gym 1-1",
+        "Gym 1-2"
       ],
       "sortOrder": 2,
       "needsConfirmation": true
@@ -786,27 +1063,26 @@
         "zh": "普拉提专注核心与体态，对关节温和。"
       },
       "services": [
-        "Pilates nhóm nhỏ",
-        "Giãn cơ trị liệu"
+        "Pilates 1-1",
+        "Mat Pilates"
       ],
       "sortOrder": 3,
       "needsConfirmation": true
     },
     {
       "name": {
-        "vi": "Mềm dẻo, phục hồi",
-        "en": "Mobility and recovery",
-        "zh": "柔韧与恢复"
+        "vi": "Phát triển thể chất cho bé",
+        "en": "Kids fitness & posture",
+        "zh": "少儿体能与体态"
       },
-      "icon": "ph:flower-lotus-duotone",
+      "icon": "ph:baby-duotone",
       "advice": {
-        "vi": "Giãn cơ có hỗ trợ giúp cơ thể thả lỏng và vận động dễ hơn.",
-        "en": "Assisted stretching helps your body loosen up and move more easily.",
-        "zh": "辅助拉伸帮助身体放松，活动更自如。"
+        "vi": "Lớp Gym Kid nhóm giúp trẻ vận động vui khỏe, đúng tư thế cùng HLV theo sát.",
+        "en": "Kids small-group training builds coordination, strength and healthy posture safely.",
+        "zh": "少儿团体体能课由教练全程看护，科学提升协调性与体态。"
       },
       "services": [
-        "Giãn cơ trị liệu",
-        "Pilates nhóm nhỏ"
+        "Gym Kid nhóm"
       ],
       "sortOrder": 4,
       "needsConfirmation": true
@@ -824,8 +1100,8 @@
         "zh": "从一开始就有教练指导，动作正确、减少受伤。"
       },
       "services": [
-        "PT 1:1",
-        "Pilates nhóm nhỏ"
+        "Gym 1-1",
+        "Pilates 1-1"
       ],
       "sortOrder": 5,
       "needsConfirmation": true
@@ -886,6 +1162,176 @@
         "zh": "运动服、干净的运动鞋和水杯。普拉提课建议穿防滑袜。"
       },
       "sortOrder": 4,
+      "needsConfirmation": true
+    }
+  ],
+  "socialPosts": [
+    {
+      "platform": "Facebook",
+      "category": "Info",
+      "title": {
+        "vi": "Còn 2 tháng nữa là Tết — bắt đầu tập có kịp giảm mỡ không?",
+        "en": "2 months until Tết — is there still time to lose fat?",
+        "zh": "距离春节还有2个月——现在开始减脂还来得及吗？"
+      },
+      "summary": {
+        "vi": "2 tháng hoàn toàn đủ để tạo thay đổi rõ rệt nếu bắt đầu ngay, tập đúng phương pháp và không cần nhịn ăn cực đoan.",
+        "en": "Two months is plenty to see real fat-loss progress when you train consistently without crash dieting.",
+        "zh": "只要现在科学训练、不过度节食，两个月完全足以看到明显的减脂效果。"
+      },
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0QFKDoDno2yHte7ao6TyYNSDHNfT9bQ6N8tp4CQe7sNHvDeszQPyk2tHKy1CtCodcl&id=61593592921033",
+      "thumbnailUrl": "/media/social-01.jpg",
+      "publishedOn": "2026-11-25",
+      "isPinned": true,
+      "isEvent": false,
+      "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "platform": "Facebook",
+      "category": "Transformation",
+      "title": {
+        "vi": "Kết quả sau 6 tuần tập Pilates cùng Coach Ngọc Thảo",
+        "en": "6-week Pilates progress with Coach Ngọc Thảo",
+        "zh": "跟随 Ngọc Thảo 教练训练6周的普拉提成果"
+      },
+      "summary": {
+        "vi": "Vòng eo gọn hơn, bụng săn chắc hơn và vóc dáng cân đối rõ rệt sau 6 tuần tập luyện đều đặn.",
+        "en": "A slimmer waist, firmer core and more balanced posture after six weeks of steady training.",
+        "zh": "坚持训练6周后，腰围更紧致、核心更有力、体态更加匀称。"
+      },
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0eVveoyjr2DZ8erPipdEgwQAmYqFh7NjUaHoyqyXopRnfGe5Gf62VDDaPbvjd88h1l&id=61593592921033",
+      "thumbnailUrl": "/media/social-02.jpg",
+      "publishedOn": "2026-11-27",
+      "isPinned": false,
+      "isEvent": false,
+      "sortOrder": 2,
+      "needsConfirmation": true
+    },
+    {
+      "platform": "TikTok",
+      "category": "Transformation",
+      "title": {
+        "vi": "Sự thay đổi của học viên U40 sau 30 buổi tập tại The Fit",
+        "en": "U40 member transformation after 30 sessions at The Fit",
+        "zh": "40岁+会员在 The Fit 完成30节课后的体型蜕变"
+      },
+      "summary": {
+        "vi": "Video ghi lại hành trình lột xác vóc dáng qua 30 buổi kết hợp Gym & Pilates.",
+        "en": "A 30-session transformation combining private gym coaching and Pilates.",
+        "zh": "记录结合私教健身与普拉提的30节课程蜕变历程。"
+      },
+      "url": "https://www.tiktok.com/@thefit2024/video/7644928479640751367",
+      "thumbnailUrl": "/media/social-03.jpg",
+      "publishedOn": "2026-05-28",
+      "isPinned": true,
+      "isEvent": false,
+      "sortOrder": 3,
+      "needsConfirmation": true
+    },
+    {
+      "platform": "Facebook",
+      "category": "ShortVideo",
+      "title": {
+        "vi": "60 phút Pilates mỗi ngày — kéo giãn, siết cơ và cân bằng nhịp sống",
+        "en": "60 minutes of Pilates — stretch, tone and reset",
+        "zh": "每天60分钟普拉提——拉伸、紧致与找回节奏"
+      },
+      "summary": {
+        "vi": "Reel ngắn ghi lại một buổi tập Pilates nhẹ nhàng nhưng tập trung sâu vào core tại phòng tập.",
+        "en": "A short reel from a focused Pilates session at our Bãi Cháy studio.",
+        "zh": "短视频带您感受拜寨工作室专注核心的普拉提课堂。"
+      },
+      "url": "https://www.facebook.com/reel/2054926881807403/",
+      "thumbnailUrl": "/media/social-04.jpg",
+      "publishedOn": "2026-09-23",
+      "isPinned": false,
+      "isEvent": false,
+      "sortOrder": 4,
+      "needsConfirmation": true
+    },
+    {
+      "platform": "Facebook",
+      "category": "Transformation",
+      "title": {
+        "vi": "Hành trình 3 tháng: giảm 6kg mỡ, tăng 2kg cơ và hết đau mỏi vai gáy",
+        "en": "3-month journey: -6kg fat, +2kg muscle, less neck & shoulder pain",
+        "zh": "3个月历程：减脂6公斤、增肌2公斤，改善肩颈酸痛"
+      },
+      "summary": {
+        "vi": "Học viên giảm từ 74kg xuống 70kg cùng HLV The Fit, đồng thời cải thiện rõ rệt tình trạng gù lưng.",
+        "en": "From 74kg to 70kg with better posture and stronger shoulders alongside our coaches.",
+        "zh": "在教练陪伴下体重从74公斤降至70公斤，圆肩驼背明显改善。"
+      },
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02F6zKzcFwbjFHdYJaXtQnRMscszGgcUAxxT97qXuf4euxL4LfbpRefMujtY7AYwVUl&id=61593592921033",
+      "thumbnailUrl": "/media/social-05.jpg",
+      "publishedOn": "2026-09-19",
+      "isPinned": false,
+      "isEvent": false,
+      "sortOrder": 5,
+      "needsConfirmation": true
+    },
+    {
+      "platform": "Facebook",
+      "category": "Studio",
+      "title": {
+        "vi": "Thiết bị mới: máy tập mông – đùi chuyên sâu Impulse Super Squat",
+        "en": "New equipment: Impulse Super Squat for glutes & legs",
+        "zh": "新器械上线：Impulse Super Squat 臀腿专项训练机"
+      },
+      "summary": {
+        "vi": "Máy mới về phòng tập với quỹ đạo chuyển động thông minh giúp cô lập cơ tốt và giảm áp lực cột sống.",
+        "en": "Now on the gym floor: guided path for targeted leg and glute work with less spine load.",
+        "zh": "全新器械进驻健身区，智能轨迹精准刺激臀腿并减少脊柱压力。"
+      },
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02Amb4DJVrLJU2U3okMySncL7wj1DX3ZokAzNH8wHsxjxvhSajRkAKTozYbSpzZLpDl&id=61593592921033",
+      "thumbnailUrl": "/media/social-06.jpg",
+      "publishedOn": "2026-09-19",
+      "isPinned": false,
+      "isEvent": false,
+      "sortOrder": 6,
+      "needsConfirmation": true
+    },
+    {
+      "platform": "TikTok",
+      "category": "ShortVideo",
+      "title": {
+        "vi": "Một không gian Pilates đủ yên tĩnh để tập trung vào chính mình",
+        "en": "A calm Pilates space to focus on yourself",
+        "zh": "一个足够安静、让你专注于自己的普拉提空间"
+      },
+      "summary": {
+        "vi": "Góc nhìn thực tế phòng thảm Pilates ấm áp và riêng tư tại Green Bay Premium.",
+        "en": "Inside our warm, quiet mat Pilates studio at Green Bay Premium.",
+        "zh": "实拍位于 Green Bay Premium 的温暖私密普拉提垫上教室。"
+      },
+      "url": "https://www.tiktok.com/@thefit2024/video/7677777979371457800",
+      "thumbnailUrl": "/media/social-07.jpg",
+      "publishedOn": "2026-08-25",
+      "isPinned": false,
+      "isEvent": false,
+      "sortOrder": 7,
+      "needsConfirmation": true
+    },
+    {
+      "platform": "TikTok",
+      "category": "Info",
+      "title": {
+        "vi": "Thói quen đi bộ nhẹ nhàng giúp thư giãn và tiêu hao năng lượng",
+        "en": "Steady walking habits for recovery and daily energy balance",
+        "zh": "规律散步习惯：放松身心与平衡每日热量"
+      },
+      "summary": {
+        "vi": "Mẹo vận động đơn giản sau những bữa ăn nhiều năng lượng để cơ thể nhẹ nhàng hơn mỗi ngày.",
+        "en": "A simple post-meal walking tip to stay active without burning out.",
+        "zh": "大餐后轻松散步的实用小贴士，让身体每天更轻盈。"
+      },
+      "url": "https://www.tiktok.com/@thefit2024/video/7693860435036097798",
+      "thumbnailUrl": "/media/social-08.jpg",
+      "publishedOn": "2026-10-07",
+      "isPinned": false,
+      "isEvent": false,
+      "sortOrder": 8,
       "needsConfirmation": true
     }
   ]

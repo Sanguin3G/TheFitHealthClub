@@ -44,10 +44,11 @@ http://localhost:3100/admin. Không có đăng ký: tài khoản chủ được 
 - Production: đặt `Admin__Email`, `Admin__Password` (và `Media__Root=/data/media` trên volume) cho service API.
 - Sai mật khẩu 5 lần sẽ khoá 15 phút; có thể bật xác thực 2 bước ở mục *Tài khoản*.
 - Mục *Thông báo* ghi lại đăng nhập, tin rác bị chặn, truy cập dồn dập và lỗi máy chủ (kèm mã lỗi, cũng có trong log API). Lỗi nghiêm trọng được gửi email cho người phát triển.
+- Mục *Báo cáo & Xuất file* xem thống kê tuần/tháng, tải file Excel (`.xlsx`) / CSV và hẹn giờ gửi báo cáo định kỳ tới các email đã cấu hình khi có SMTP.
 
 ## Biểu mẫu của khách và email
 
-Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (miễn phí), một ô bẫy ẩn và giới hạn theo IP (5 lần / 10 phút). Trên máy dùng khoá thử của Cloudflare và Mailpit (http://localhost:8026).
+Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (miễn phí), một ô bẫy ẩn và giới hạn theo IP (5 lần / 10 phút). Trên máy dùng khoá thử của Cloudflare và Mailpit (http://localhost:8026). Trang *Chính sách bảo mật* (`/chinh-sach-bao-mat`) giải thích dữ liệu thu thập theo Nghị định 13/2023/NĐ-CP, và bài đăng mạng xã hội ở `/tin-tuc` chỉ tải trình phát bên thứ ba khi khách bấm xem.
 
 | Cấu hình production | Service | Giá trị |
 | --- | --- | --- |

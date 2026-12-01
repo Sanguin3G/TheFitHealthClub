@@ -44,10 +44,11 @@ http://localhost:3100/admin. There is no sign-up: the owner account is created o
 - Production: set `Admin__Email`, `Admin__Password` (and `Media__Root=/data/media` on a volume) on the API service.
 - Sign-in locks for 15 minutes after 5 wrong passwords; 2-step verification can be turned on under *Tài khoản*.
 - *Thông báo* lists sign-ins, blocked spam, rate limits and server errors (each with a reference code that is also in the API log). Serious ones are emailed to the developer.
+- *Báo cáo & Xuất file* previews weekly/monthly stats, exports Excel (`.xlsx`) / CSV files, and schedules automated email summaries to configured owner/manager addresses when SMTP is set.
 
 ## Visitor forms and email
 
-Contact, review and problem-report forms use [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (free), a hidden honeypot field and a per-IP limit (5 per 10 minutes). Locally they use Cloudflare's test keys and Mailpit (http://localhost:8026).
+Contact, review and problem-report forms use [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (free), a hidden honeypot field and a per-IP limit (5 per 10 minutes). Locally they use Cloudflare's test keys and Mailpit (http://localhost:8026). The privacy policy (`/chinh-sach-bao-mat` / `/privacy`) covers data collected under Decree 13/2023/ND-CP, and social posts on `/tin-tuc` / `/updates` only load third-party embeds when clicked.
 
 | Production setting | Service | Value |
 | --- | --- | --- |

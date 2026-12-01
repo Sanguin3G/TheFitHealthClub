@@ -70,7 +70,18 @@ public sealed class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Contact_form_needs_verification_and_lands_in_the_inbox()
     {
         var visitor = factory.CreateClient();
-        var form = new { name = "Lan", phone = "0912 345 678", topic = "PT 1:1 · 12 buổi", preferredContact = "zalo", website = "", token = "pass" };
+        var form = new
+        {
+            name = "Lan",
+            phone = "0912 345 678",
+            address = "Bãi Cháy, Hạ Long",
+            discipline = "pilates-1-1",
+            topic = "Pilates 1-1 · 12 buổi",
+            preferredContact = "zalo",
+            preferredTime = "evening",
+            website = "",
+            token = "pass",
+        };
 
         var bot = await visitor.PostAsJsonAsync("/api/public/contact", form with { website = "spam" });
         var unverified = await visitor.PostAsJsonAsync("/api/public/contact", form with { token = "fail" });
@@ -82,5 +93,94 @@ public sealed class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var inbox = await (await SignedInClient()).GetFromJsonAsync<JsonArray>("/api/admin/contact-requests");
         Assert.Single(inbox!);
         Assert.Equal("zalo", inbox![0]!["preferredContact"]!.GetValue<string>());
+        Assert.Equal("evening", inbox![0]!["preferredTime"]!.GetValue<string>());
+        Assert.Equal("pilates-1-1", inbox![0]!["discipline"]!.GetValue<string>());
+    }
+}
+
+/// <summary>Own factory so login attempts stay under the 5/minute per-IP login rate limit.</summary>
+public sealed class AdminFeaturesTests(ApiFactory factory) : IClassFixture<ApiFactory>
+{
+    private async Task<HttpClient> SignedInClient()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, BaseAddress = new Uri("https://localhost") });
+        client.DefaultRequestHeaders.Add("X-Requested-With", "thefit-admin");
+        var login = await client.PostAsJsonAsync("/api/admin/auth/login",
+            new { email = ApiFactory.AdminEmail, password = ApiFactory.AdminPassword, remember = false });
+        login.EnsureSuccessStatusCode();
+        return client;
+    }
+
+    [Fact]
+    public async Task Social_posts_crud_updates_public_site_and_clears_confirmation()
+    {
+        var client = await SignedInClient();
+        var created = await (await client.PostAsJsonAsync("/api/admin/social-posts", new
+        {
+            platform = "TikTok",
+            category = "ShortVideo",
+            title = new { vi = "Bài tập core 5 phút", en = "5-min core", zh = "5分钟核心" },
+            url = "https://www.tiktok.com/@thefit2024/video/7677777979371457800",
+            isPinned = false,
+            isEvent = true,
+            eventDate = "2026-12-20",
+            isVisible = true,
+            needsConfirmation = true,
+        })).Content.ReadFromJsonAsync<JsonObject>();
+
+        var id = created!["id"]!.GetValue<int>();
+        created["needsConfirmation"] = false;
+        (await client.PutAsJsonAsync($"/api/admin/social-posts/{id}", created)).EnsureSuccessStatusCode();
+
+        var site = await client.GetFromJsonAsync<SiteDto>("/api/public/site", Json.Options);
+        Assert.Contains(site!.SocialPosts, p => p.Id == id && p.IsEvent && p.Title.Vi == "Bài tập core 5 phút");
+
+        (await client.DeleteAsync($"/api/admin/social-posts/{id}")).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Reports_settings_preview_and_exports_work()
+    {
+        var client = await SignedInClient();
+
+        var invalid = await client.PutAsJsonAsync("/api/admin/reports/settings", new
+        {
+            recipients = new[] { "not-an-email" },
+            weeklyEnabled = true,
+            weeklyDay = "Monday",
+            monthlyEnabled = false,
+            monthlyDay = 1,
+            sendHour = 8,
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+
+        var save = await client.PutAsJsonAsync("/api/admin/reports/settings", new
+        {
+            recipients = new[] { "cuong@example.com", "nguyen@example.com" },
+            weeklyEnabled = true,
+            weeklyDay = "Monday",
+            monthlyEnabled = true,
+            monthlyDay = 1,
+            sendHour = 8,
+            includeEnquiries = true,
+            includeReviews = true,
+            includeSchedule = true,
+            includeAlertsAndReports = true,
+            includeContentChecklist = true,
+            attachSpreadsheet = true,
+        });
+        save.EnsureSuccessStatusCode();
+
+        var preview = await client.GetFromJsonAsync<JsonObject>("/api/admin/reports/preview?period=weekly");
+        Assert.NotNull(preview!["periodLabel"]);
+
+        var xlsx = await client.GetAsync("/api/admin/exports/contact-requests?format=xlsx");
+        Assert.Equal(HttpStatusCode.OK, xlsx.StatusCode);
+        Assert.Equal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsx.Content.Headers.ContentType?.MediaType);
+        Assert.True((await xlsx.Content.ReadAsByteArrayAsync()).Length > 200);
+
+        var csv = await client.GetAsync("/api/admin/exports/contact-requests?format=csv");
+        Assert.Equal(HttpStatusCode.OK, csv.StatusCode);
+        Assert.Equal("text/csv", csv.Content.Headers.ContentType?.MediaType);
     }
 }

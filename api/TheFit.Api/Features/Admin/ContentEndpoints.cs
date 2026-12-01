@@ -30,10 +30,12 @@ public static partial class ContentEndpoints
         admin.MapCrud<SpecialHours>("special-hours", db => db.SpecialHours.OrderBy(x => x.Date), ApplySpecialHours, _ => null, s => $"{s.Date:dd/MM/yyyy}");
         admin.MapCrud<Review>("reviews", db => db.Reviews.OrderBy(x => x.SortOrder), ApplyReview, r => Require(r.Text, "text") ?? Require(r.AuthorName, "authorName"), r => r.AuthorName);
         admin.MapCrud<MediaItem>("media", db => db.Media.OrderBy(x => x.Category).ThenBy(x => x.SortOrder), ApplyMedia, m => Require(m.Url, "url"), m => string.IsNullOrWhiteSpace(m.Alt.Vi) ? "Ảnh" : m.Alt.Vi);
+        admin.MapCrud<SocialPost>("social-posts", db => db.SocialPosts.OrderByDescending(x => x.IsPinned).ThenBy(x => x.SortOrder).ThenByDescending(x => x.PublishedOn), ApplySocialPost, ValidateSocialPost, p => p.Title.Vi);
 
         admin.MapGet("/changes", async (AppDbContext db) => await db.ChangeLog.AsNoTracking().OrderByDescending(x => x.At).Take(15).ToListAsync());
         admin.MapRequestEndpoints();
         admin.MapAlertEndpoints();
+        admin.MapReportAndExportEndpoints();
     }
 
     // ───────────────────────────── Generic list endpoints ─────────────────────────────
@@ -115,7 +117,7 @@ public static partial class ContentEndpoints
         ApplyCommon(f, t);
         t.Name = f.Name; t.Description = f.Description; t.Icon = f.Icon;
         t.Audience = f.Audience; t.Includes = f.Includes; t.FirstSession = f.FirstSession;
-        t.Format = f.Format; t.WithCoach = f.WithCoach; t.Intensity = f.Intensity;
+        t.Format = f.Format; t.WithCoach = f.WithCoach; t.Intensity = f.Intensity; t.ForForeignVisitors = f.ForForeignVisitors;
     }
 
     private static Dictionary<string, string[]>? ValidateService(Service s) =>
@@ -189,6 +191,29 @@ public static partial class ContentEndpoints
         t.Url = f.Url; t.Width = f.Width; t.Height = f.Height; t.Alt = f.Alt; t.Category = f.Category; t.Credit = f.Credit;
     }
 
+    private static Dictionary<string, string[]>? ValidateSocialPost(SocialPost p) =>
+        Require(p.Title.Vi, "title")
+        ?? Require(p.Url, "url")
+        ?? (Uri.TryCreate(p.Url.Trim(), UriKind.Absolute, out var u) && u.Scheme is "http" or "https"
+            ? null
+            : Error("url", "Link bài viết phải bắt đầu bằng https:// hoặc http://."));
+
+    private static void ApplySocialPost(SocialPost f, SocialPost t)
+    {
+        ApplyCommon(f, t);
+        t.Platform = f.Platform;
+        t.Category = f.Category;
+        t.Title = f.Title;
+        t.Summary = string.IsNullOrWhiteSpace(f.Summary?.Vi) ? null : f.Summary;
+        t.Url = f.Url.Trim();
+        t.ThumbnailUrl = string.IsNullOrWhiteSpace(f.ThumbnailUrl) ? null : f.ThumbnailUrl.Trim();
+        t.PublishedOn = f.PublishedOn;
+        t.IsPinned = f.IsPinned;
+        t.IsEvent = f.IsEvent;
+        t.EventDate = f.IsEvent ? f.EventDate : null;
+        t.EventEndDate = f.IsEvent ? f.EventEndDate : null;
+    }
+
     // ───────────────────────────── Settings, uploads, summary ─────────────────────────────
 
     private static async Task<IResult> UpdateSettings(SiteSettings f, AppDbContext db)
@@ -210,6 +235,10 @@ public static partial class ContentEndpoints
         t.LogoUrl = f.LogoUrl; t.HeroImageUrl = f.HeroImageUrl; t.ShareImageUrl = f.ShareImageUrl;
         t.GoogleRating = f.GoogleRating; t.GoogleReviewCount = f.GoogleReviewCount; t.GoogleRatingUpdatedOn = f.GoogleRatingUpdatedOn;
         t.PricingNote = string.IsNullOrWhiteSpace(f.PricingNote?.Vi) ? null : f.PricingNote;
+        t.FoundedYear = f.FoundedYear;
+        t.AboutStory = string.IsNullOrWhiteSpace(f.AboutStory?.Vi) ? null : f.AboutStory;
+        t.AboutPhilosophy = string.IsNullOrWhiteSpace(f.AboutPhilosophy?.Vi) ? null : f.AboutPhilosophy;
+        t.FacilitiesNote = string.IsNullOrWhiteSpace(f.FacilitiesNote?.Vi) ? null : f.FacilitiesNote;
         t.OwnerReviewerNames = f.OwnerReviewerNames; t.NeedsConfirmation = f.NeedsConfirmation;
 
         ChangeLog.Add(db, "settings", "updated", "Thông tin chung");
@@ -252,6 +281,7 @@ public static partial class ContentEndpoints
                 media = await db.Media.CountAsync(x => x.NeedsConfirmation),
                 goals = await db.Goals.CountAsync(x => x.NeedsConfirmation),
                 faqs = await db.Faqs.CountAsync(x => x.NeedsConfirmation),
+                socialPosts = await db.SocialPosts.CountAsync(x => x.NeedsConfirmation),
             },
             newRequests = await db.ContactRequests.CountAsync(x => x.Status == RequestStatus.New),
             newReports = await db.ProblemReports.CountAsync(x => x.Status == ReportStatus.New),
@@ -271,6 +301,7 @@ public static partial class ContentEndpoints
                 media = await db.Media.CountAsync(),
                 goals = await db.Goals.CountAsync(),
                 faqs = await db.Faqs.CountAsync(),
+                socialPosts = await db.SocialPosts.CountAsync(),
             },
         });
     }

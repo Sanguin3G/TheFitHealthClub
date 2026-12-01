@@ -494,12 +494,20 @@ namespace TheFit.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("AdminNote")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Discipline")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<string>("Language")
                         .IsRequired()
@@ -524,6 +532,10 @@ namespace TheFit.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<string>("PreferredTime")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -768,6 +780,70 @@ namespace TheFit.Api.Data.Migrations
                     b.ToTable("ProblemReports");
                 });
 
+            modelBuilder.Entity("TheFit.Api.Domain.ReportSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("AttachSpreadsheet")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IncludeAlertsAndReports")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IncludeContentChecklist")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IncludeEnquiries")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IncludeReviews")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IncludeSchedule")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IncludeVisits")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateOnly?>("LastMonthlySentOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("LastWeeklySentOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("MonthlyDay")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("MonthlyEnabled")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<List<string>>("Recipients")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<int>("SendHour")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WeeklyDay")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<bool>("WeeklyEnabled")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ReportSettings");
+                });
+
             modelBuilder.Entity("TheFit.Api.Domain.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -860,6 +936,9 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("ForForeignVisitors")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Icon")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -910,6 +989,9 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("FoundedYear")
+                        .HasColumnType("integer");
+
                     b.Property<string>("GoogleMapsUrl")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -959,6 +1041,102 @@ namespace TheFit.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SiteSettings");
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.SiteStat", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date", "Kind", "Key")
+                        .IsUnique();
+
+                    b.ToTable("SiteStats");
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.SocialPost", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly?>("EventDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("EventEndDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsEvent")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPinned")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NeedsConfirmation")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<DateOnly?>("PublishedOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsVisible", "IsPinned", "PublishedOn");
+
+                    b.ToTable("SocialPosts");
                 });
 
             modelBuilder.Entity("TheFit.Api.Domain.SpecialHours", b =>
@@ -1701,6 +1879,52 @@ namespace TheFit.Api.Data.Migrations
                                 .HasForeignKey("SiteSettingsId");
                         });
 
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "AboutPhilosophy", b1 =>
+                        {
+                            b1.Property<int>("SiteSettingsId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("SiteSettingsId");
+
+                            b1.ToTable("SiteSettings");
+
+                            b1
+                                .ToJson("AboutPhilosophy")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteSettingsId");
+                        });
+
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "AboutStory", b1 =>
+                        {
+                            b1.Property<int>("SiteSettingsId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("SiteSettingsId");
+
+                            b1.ToTable("SiteSettings");
+
+                            b1
+                                .ToJson("AboutStory")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteSettingsId");
+                        });
+
                     b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Address", b1 =>
                         {
                             b1.Property<int>("SiteSettingsId");
@@ -1770,6 +1994,29 @@ namespace TheFit.Api.Data.Migrations
                                 .HasForeignKey("SiteSettingsId");
                         });
 
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "FacilitiesNote", b1 =>
+                        {
+                            b1.Property<int>("SiteSettingsId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("SiteSettingsId");
+
+                            b1.ToTable("SiteSettings");
+
+                            b1
+                                .ToJson("FacilitiesNote")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteSettingsId");
+                        });
+
                     b.OwnsOne("TheFit.Api.Domain.LocalizedText", "PricingNote", b1 =>
                         {
                             b1.Property<int>("SiteSettingsId");
@@ -1816,6 +2063,10 @@ namespace TheFit.Api.Data.Migrations
                                 .HasForeignKey("SiteSettingsId");
                         });
 
+                    b.Navigation("AboutPhilosophy");
+
+                    b.Navigation("AboutStory");
+
                     b.Navigation("Address")
                         .IsRequired();
 
@@ -1826,11 +2077,67 @@ namespace TheFit.Api.Data.Migrations
 
                     b.Navigation("CtaText");
 
+                    b.Navigation("FacilitiesNote");
+
                     b.Navigation("OpeningHours");
 
                     b.Navigation("PricingNote");
 
                     b.Navigation("Tagline")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TheFit.Api.Domain.SocialPost", b =>
+                {
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Summary", b1 =>
+                        {
+                            b1.Property<int>("SocialPostId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("SocialPostId");
+
+                            b1.ToTable("SocialPosts");
+
+                            b1
+                                .ToJson("Summary")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SocialPostId");
+                        });
+
+                    b.OwnsOne("TheFit.Api.Domain.LocalizedText", "Title", b1 =>
+                        {
+                            b1.Property<int>("SocialPostId");
+
+                            b1.Property<string>("En");
+
+                            b1.Property<string>("Vi")
+                                .IsRequired();
+
+                            b1.Property<string>("Zh");
+
+                            b1.HasKey("SocialPostId");
+
+                            b1.ToTable("SocialPosts");
+
+                            b1
+                                .ToJson("Title")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SocialPostId");
+                        });
+
+                    b.Navigation("Summary");
+
+                    b.Navigation("Title")
                         .IsRequired();
                 });
 

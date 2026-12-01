@@ -22,6 +22,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<ChangeLogEntry> ChangeLog => Set<ChangeLogEntry>();
     public DbSet<ProblemReport> ProblemReports => Set<ProblemReport>();
     public DbSet<AdminAlert> Alerts => Set<AdminAlert>();
+    public DbSet<SocialPost> SocialPosts => Set<SocialPost>();
+    public DbSet<ReportSettings> ReportSettings => Set<ReportSettings>();
+    public DbSet<SiteStat> SiteStats => Set<SiteStat>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -41,6 +44,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.OwnsOne(x => x.PricingNote, o => o.ToJson());
             e.OwnsOne(x => x.Address, o => o.ToJson());
             e.OwnsOne(x => x.Announcement, o => o.ToJson());
+            e.OwnsOne(x => x.AboutStory, o => o.ToJson());
+            e.OwnsOne(x => x.AboutPhilosophy, o => o.ToJson());
+            e.OwnsOne(x => x.FacilitiesNote, o => o.ToJson());
             e.OwnsMany(x => x.Contacts, o =>
             {
                 o.ToJson();
@@ -95,8 +101,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
         {
             e.Property(x => x.Name).HasMaxLength(100);
             e.Property(x => x.Phone).HasMaxLength(30);
+            e.Property(x => x.Address).HasMaxLength(300);
+            e.Property(x => x.Discipline).HasMaxLength(40);
             e.Property(x => x.Message).HasMaxLength(1000);
             e.Property(x => x.PreferredContact).HasMaxLength(10);
+            e.Property(x => x.PreferredTime).HasMaxLength(20);
             e.Property(x => x.Topic).HasMaxLength(200);
             e.Property(x => x.Language).HasMaxLength(5);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
@@ -182,6 +191,30 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Category).HasConversion<string>().HasMaxLength(32);
             e.Property(x => x.Credit).HasMaxLength(200);
             e.OwnsOne(x => x.Alt, o => o.ToJson());
+        });
+
+        b.Entity<SocialPost>(e =>
+        {
+            e.Property(x => x.Platform).HasConversion<string>().HasMaxLength(24);
+            e.Property(x => x.Category).HasConversion<string>().HasMaxLength(24);
+            e.Property(x => x.Url).HasMaxLength(1000);
+            e.Property(x => x.ThumbnailUrl).HasMaxLength(300);
+            e.OwnsOne(x => x.Title, o => o.ToJson());
+            e.OwnsOne(x => x.Summary, o => o.ToJson());
+            e.HasIndex(x => new { x.IsVisible, x.IsPinned, x.PublishedOn });
+        });
+
+        b.Entity<SiteStat>(e =>
+        {
+            e.Property(x => x.Kind).HasMaxLength(10);
+            e.Property(x => x.Key).HasMaxLength(120);
+            e.HasIndex(x => new { x.Date, x.Kind, x.Key }).IsUnique();
+        });
+
+        b.Entity<ReportSettings>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.WeeklyDay).HasConversion<string>().HasMaxLength(16);
         });
     }
 
