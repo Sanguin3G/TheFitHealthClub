@@ -21,13 +21,41 @@
     "heroImageUrl": "/media/gym-floor.webp",
     "shareImageUrl": "/media/share-cover.webp",
     "openingHours": [
-      { "day": "Monday", "opens": "07:00:00", "closes": "21:00:00" },
-      { "day": "Tuesday", "opens": "07:00:00", "closes": "21:00:00" },
-      { "day": "Wednesday", "opens": "07:00:00", "closes": "21:00:00" },
-      { "day": "Thursday", "opens": "07:00:00", "closes": "21:00:00" },
-      { "day": "Friday", "opens": "07:00:00", "closes": "21:00:00" },
-      { "day": "Saturday", "opens": "08:00:00", "closes": "20:00:00" },
-      { "day": "Sunday", "opens": null, "closes": null }
+      {
+        "day": "Monday",
+        "opens": "07:00:00",
+        "closes": "21:00:00"
+      },
+      {
+        "day": "Tuesday",
+        "opens": "07:00:00",
+        "closes": "21:00:00"
+      },
+      {
+        "day": "Wednesday",
+        "opens": "07:00:00",
+        "closes": "21:00:00"
+      },
+      {
+        "day": "Thursday",
+        "opens": "07:00:00",
+        "closes": "21:00:00"
+      },
+      {
+        "day": "Friday",
+        "opens": "07:00:00",
+        "closes": "21:00:00"
+      },
+      {
+        "day": "Saturday",
+        "opens": "08:00:00",
+        "closes": "20:00:00"
+      },
+      {
+        "day": "Sunday",
+        "opens": null,
+        "closes": null
+      }
     ],
     "socials": {
       "facebookUrl": "https://www.facebook.com/profile.php?id=61593592921033",
@@ -37,50 +65,88 @@
       "weChatId": null
     },
     "announcementEnabled": false,
-    "announcement": { "vi": "" },
-    "googleRating": 5.0,
+    "announcement": {
+      "vi": ""
+    },
+    "googleRating": 5,
     "googleReviewCount": 38,
     "needsConfirmation": true
   },
   "coaches": [
     {
-      "name": "HLV The Fit",
-      "role": { "vi": "Huấn luyện viên cá nhân", "en": "Personal trainer", "zh": "私人教练" },
+      "name": "Đỗ Xuân Cương",
+      "role": {
+        "vi": "Đồng sáng lập · Huấn luyện viên",
+        "en": "Co-founder · Coach",
+        "zh": "联合创始人 · 教练"
+      },
       "bio": {
-        "vi": "Thông tin huấn luyện viên đang được cập nhật.",
-        "en": "Coach profile coming soon.",
-        "zh": "教练资料即将更新。"
+        "vi": "Giới thiệu đang được cập nhật.",
+        "en": "Profile coming soon.",
+        "zh": "简介即将更新。"
       },
       "photoUrl": null,
       "sortOrder": 1,
+      "needsConfirmation": true
+    },
+    {
+      "name": "Nguyên Tú",
+      "role": {
+        "vi": "Đồng sáng lập · Huấn luyện viên",
+        "en": "Co-founder · Coach",
+        "zh": "联合创始人 · 教练"
+      },
+      "bio": {
+        "vi": "Giới thiệu đang được cập nhật.",
+        "en": "Profile coming soon.",
+        "zh": "简介即将更新。"
+      },
+      "photoUrl": null,
+      "sortOrder": 2,
       "needsConfirmation": true
     }
   ],
   "prices": [
     {
       "category": "Gym",
-      "name": { "vi": "Tập tự do · 1 tháng", "en": "Open gym · 1 month", "zh": "自由训练 · 1个月" },
+      "name": {
+        "vi": "Tập tự do · 1 tháng",
+        "en": "Open gym · 1 month",
+        "zh": "自由训练 · 1个月"
+      },
       "priceVnd": null,
       "sortOrder": 1,
       "needsConfirmation": true
     },
     {
       "category": "PersonalTraining",
-      "name": { "vi": "PT 1:1 · 12 buổi", "en": "1:1 personal training · 12 sessions", "zh": "一对一私教 · 12节" },
+      "name": {
+        "vi": "PT 1:1 · 12 buổi",
+        "en": "1:1 personal training · 12 sessions",
+        "zh": "一对一私教 · 12节"
+      },
       "priceVnd": null,
       "sortOrder": 1,
       "needsConfirmation": true
     },
     {
       "category": "Pilates",
-      "name": { "vi": "Pilates nhóm (tối đa 4) · 8 buổi", "en": "Small-group Pilates (max 4) · 8 sessions", "zh": "小班普拉提（最多4人）· 8节" },
+      "name": {
+        "vi": "Pilates nhóm (tối đa 4) · 8 buổi",
+        "en": "Small-group Pilates (max 4) · 8 sessions",
+        "zh": "小班普拉提（最多4人）· 8节"
+      },
       "priceVnd": null,
       "sortOrder": 1,
       "needsConfirmation": true
     },
     {
       "category": "Stretching",
-      "name": { "vi": "Giãn cơ trị liệu · 1 buổi", "en": "Assisted stretching · 1 session", "zh": "辅助拉伸理疗 · 1节" },
+      "name": {
+        "vi": "Giãn cơ trị liệu · 1 buổi",
+        "en": "Assisted stretching · 1 session",
+        "zh": "辅助拉伸理疗 · 1节"
+      },
       "priceVnd": null,
       "sortOrder": 1,
       "needsConfirmation": true
@@ -88,59 +154,221 @@
   ],
   "schedule": [
     {
-      "day": "Monday", "startTime": "07:00:00", "durationMinutes": 60, "capacity": 4,
-      "name": { "vi": "Mat Pilates", "en": "Mat Pilates", "zh": "垫上普拉提" },
-      "sortOrder": 1, "needsConfirmation": true
+      "day": "Monday",
+      "startTime": "07:00:00",
+      "durationMinutes": 60,
+      "capacity": 4,
+      "name": {
+        "vi": "Mat Pilates",
+        "en": "Mat Pilates",
+        "zh": "垫上普拉提"
+      },
+      "sortOrder": 1,
+      "needsConfirmation": true
     },
     {
-      "day": "Wednesday", "startTime": "18:00:00", "durationMinutes": 60, "capacity": 4,
-      "name": { "vi": "Pilates cơ bản", "en": "Pilates basics", "zh": "普拉提基础" },
-      "sortOrder": 1, "needsConfirmation": true
+      "day": "Wednesday",
+      "startTime": "18:00:00",
+      "durationMinutes": 60,
+      "capacity": 4,
+      "name": {
+        "vi": "Pilates cơ bản",
+        "en": "Pilates basics",
+        "zh": "普拉提基础"
+      },
+      "sortOrder": 1,
+      "needsConfirmation": true
     },
     {
-      "day": "Friday", "startTime": "19:30:00", "durationMinutes": 45, "capacity": 4,
-      "name": { "vi": "Giãn cơ sâu", "en": "Deep stretch", "zh": "深度拉伸" },
-      "sortOrder": 1, "needsConfirmation": true
+      "day": "Friday",
+      "startTime": "19:30:00",
+      "durationMinutes": 45,
+      "capacity": 4,
+      "name": {
+        "vi": "Giãn cơ sâu",
+        "en": "Deep stretch",
+        "zh": "深度拉伸"
+      },
+      "sortOrder": 1,
+      "needsConfirmation": true
     }
   ],
   "media": [
     {
-      "url": "/media/gym-floor.webp", "category": "Gym", "width": 1920, "height": 1440, "sortOrder": 1,
-      "alt": { "vi": "Sàn tập gym với đèn hắt vàng", "en": "Gym floor with warm cove lighting", "zh": "暖色灯带下的健身区" },
-      "credit": "Google Maps · The Fit Gym & Pilates Private", "needsConfirmation": true
+      "url": "/media/gym-floor.webp",
+      "category": "Gym",
+      "width": 1920,
+      "height": 1440,
+      "sortOrder": 1,
+      "alt": {
+        "vi": "Sàn tập gym với đèn hắt vàng",
+        "en": "Gym floor with warm cove lighting",
+        "zh": "暖色灯带下的健身区"
+      },
+      "credit": "Google Maps · The Fit Gym & Pilates Private",
+      "needsConfirmation": true
     },
     {
-      "url": "/media/gym-machines.webp", "category": "Gym", "width": 1200, "height": 1920, "sortOrder": 2,
-      "alt": { "vi": "Máy tập tạ đĩa và gương lớn", "en": "Plate-loaded machines and mirrors", "zh": "挂片式器械与镜墙" },
-      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+      "url": "/media/gym-machines.webp",
+      "category": "Gym",
+      "width": 1200,
+      "height": 1920,
+      "sortOrder": 2,
+      "alt": {
+        "vi": "Máy tập tạ đĩa và gương lớn",
+        "en": "Plate-loaded machines and mirrors",
+        "zh": "挂片式器械与镜墙"
+      },
+      "credit": "Facebook · The Fit Gym & Pilates",
+      "needsConfirmation": true
     },
     {
-      "url": "/media/gym-dark-floor.webp", "category": "Gym", "width": 1920, "height": 1440, "sortOrder": 3,
-      "alt": { "vi": "Khu tạ và máy tập", "en": "Weights and machine area", "zh": "力量训练区" },
-      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+      "url": "/media/gym-functional-rack.webp",
+      "category": "Gym",
+      "width": 1920,
+      "height": 1280,
+      "sortOrder": 3,
+      "alt": {
+        "vi": "Khung tập đa năng và dây thừng",
+        "en": "Functional rack and battle ropes",
+        "zh": "综合训练架与战绳"
+      },
+      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "needsConfirmation": true
     },
     {
-      "url": "/media/pilates-reformers.webp", "category": "Pilates", "width": 1920, "height": 1080, "sortOrder": 1,
-      "alt": { "vi": "Phòng Pilates với máy reformer gỗ", "en": "Pilates room with wooden reformers", "zh": "配备木质核心床的普拉提室" },
-      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+      "url": "/media/gym-dark-floor.webp",
+      "category": "Gym",
+      "width": 1920,
+      "height": 1440,
+      "sortOrder": 4,
+      "alt": {
+        "vi": "Khu tạ và máy tập",
+        "en": "Weights and machine area",
+        "zh": "力量训练区"
+      },
+      "credit": "Facebook · The Fit Gym & Pilates",
+      "needsConfirmation": true
     },
     {
-      "url": "/media/pilates-mat-studio.webp", "category": "Pilates", "width": 1716, "height": 1920, "sortOrder": 2,
-      "alt": { "vi": "Phòng tập thảm và giãn cơ", "en": "Mat and stretching studio", "zh": "垫上训练与拉伸室" },
-      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+      "url": "/media/gym-equipment-wall.webp",
+      "category": "Gym",
+      "width": 1280,
+      "height": 1920,
+      "sortOrder": 5,
+      "alt": {
+        "vi": "Kệ tạ ấm, bóng và găng boxing",
+        "en": "Kettlebells, medicine balls and boxing gloves",
+        "zh": "壶铃、药球与拳击手套"
+      },
+      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "needsConfirmation": true
     },
     {
-      "url": "/media/gym-lounge.webp", "category": "Space", "width": 1920, "height": 1080, "sortOrder": 1,
-      "alt": { "vi": "Khu ghế nghỉ và máy chạy bộ", "en": "Lounge and cardio area", "zh": "休息区与有氧区" },
-      "credit": "Facebook · The Fit Gym & Pilates", "needsConfirmation": true
+      "url": "/media/pilates-room-bright.webp",
+      "category": "Pilates",
+      "width": 1920,
+      "height": 1440,
+      "sortOrder": 1,
+      "alt": {
+        "vi": "Phòng Pilates sáng với máy reformer",
+        "en": "Bright Pilates room with reformers",
+        "zh": "明亮的普拉提核心床室"
+      },
+      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "needsConfirmation": true
+    },
+    {
+      "url": "/media/pilates-mat-studio.webp",
+      "category": "Pilates",
+      "width": 1716,
+      "height": 1920,
+      "sortOrder": 2,
+      "alt": {
+        "vi": "Phòng tập thảm và giãn cơ",
+        "en": "Mat and stretching studio",
+        "zh": "垫上训练与拉伸室"
+      },
+      "credit": "Facebook · The Fit Gym & Pilates",
+      "needsConfirmation": true
+    },
+    {
+      "url": "/media/pilates-reformers.webp",
+      "category": "Pilates",
+      "width": 1920,
+      "height": 1080,
+      "sortOrder": 3,
+      "alt": {
+        "vi": "Máy reformer và cadillac gỗ",
+        "en": "Wooden reformers and cadillac",
+        "zh": "木质核心床与凯迪拉克床"
+      },
+      "credit": "Facebook · The Fit Gym & Pilates",
+      "needsConfirmation": true
+    },
+    {
+      "url": "/media/pilates-wall-bars.webp",
+      "category": "Pilates",
+      "width": 1920,
+      "height": 1440,
+      "sortOrder": 4,
+      "alt": {
+        "vi": "Thang gióng và góc nghỉ",
+        "en": "Wall bars and seating corner",
+        "zh": "肋木与休息角"
+      },
+      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "needsConfirmation": true
+    },
+    {
+      "url": "/media/pilates-plants.webp",
+      "category": "Pilates",
+      "width": 1920,
+      "height": 1440,
+      "sortOrder": 5,
+      "alt": {
+        "vi": "Phòng Pilates nhìn qua cây xanh",
+        "en": "Pilates room through the plants",
+        "zh": "绿植后的普拉提室"
+      },
+      "credit": "Google Maps · Nguyên Tú (co-owner)",
+      "needsConfirmation": true
+    },
+    {
+      "url": "/media/reception.webp",
+      "category": "Space",
+      "width": 1440,
+      "height": 1920,
+      "sortOrder": 1,
+      "alt": {
+        "vi": "Quầy lễ tân và khu chờ",
+        "en": "Reception and waiting area",
+        "zh": "前台与等候区"
+      },
+      "credit": "Google Maps · Đỗ Xuân Cương (co-owner)",
+      "needsConfirmation": true
+    },
+    {
+      "url": "/media/gym-lounge.webp",
+      "category": "Space",
+      "width": 1920,
+      "height": 1080,
+      "sortOrder": 2,
+      "alt": {
+        "vi": "Khu ghế nghỉ và máy chạy bộ",
+        "en": "Lounge and cardio area",
+        "zh": "休息区与有氧区"
+      },
+      "credit": "Facebook · The Fit Gym & Pilates",
+      "needsConfirmation": true
     }
   ],
   "reviews": [
     {
-      "authorName": "Cương Đỗ Xuân",
+      "authorName": "Maree Walch",
       "source": "Google",
       "rating": 5,
-      "text": "A spotless gym with top-notch equipment.",
+      "text": "The gym is so nice, really good equipment.",
       "language": "en",
       "sourceUrl": "https://maps.google.com/?cid=17417658999600818406",
       "sortOrder": 1,
