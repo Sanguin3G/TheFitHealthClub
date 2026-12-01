@@ -1,5 +1,11 @@
 namespace TheFit.Api.Domain;
 
+/// <summary>Anything the admin edits by id.</summary>
+public interface IHasId
+{
+    int Id { get; set; }
+}
+
 public interface ITimestamped
 {
     DateTimeOffset CreatedAt { get; set; }
@@ -7,7 +13,7 @@ public interface ITimestamped
 }
 
 /// <summary>Owner-editable list item. NeedsConfirmation marks content seeded from online sources.</summary>
-public abstract class ContentItem : ITimestamped
+public abstract class ContentItem : ITimestamped, IHasId
 {
     public int Id { get; set; }
     public int SortOrder { get; set; }
@@ -28,9 +34,8 @@ public sealed class SiteSettings : ITimestamped
     public LocalizedText Tagline { get; set; } = new();
     /// <summary>Main call-to-action label. Empty = the site's default wording.</summary>
     public LocalizedText? CtaText { get; set; }
-    public string Phone { get; set; } = "";
-    public string ZaloPhone { get; set; } = "";
-    public string? Email { get; set; }
+    /// <summary>Every phone, Zalo, email and social link, each with a label (e.g. "HLV Cương"). One per kind can be primary.</summary>
+    public List<ContactChannel> Contacts { get; set; } = [];
     public LocalizedText Address { get; set; } = new();
     public double Latitude { get; set; }
     public double Longitude { get; set; }
@@ -38,7 +43,6 @@ public sealed class SiteSettings : ITimestamped
     /// <summary>Optional custom embed URL; otherwise one is built from the coordinates.</summary>
     public string? MapEmbedUrl { get; set; }
     public List<OpeningHours> OpeningHours { get; set; } = [];
-    public SocialLinks Socials { get; set; } = new();
     public bool AnnouncementEnabled { get; set; }
     public LocalizedText Announcement { get; set; } = new();
     public DateOnly? AnnouncementFrom { get; set; }
@@ -64,17 +68,20 @@ public sealed class OpeningHours
     public TimeOnly? Closes { get; set; }
 }
 
-public sealed class SocialLinks
+public enum ContactKind { Phone, Zalo, Email, Messenger, WeChat, WhatsApp, Facebook, TikTok, Instagram, Website }
+
+/// <summary>One way to reach the gym. Value is a phone number, an email, an ID or a URL depending on the kind.</summary>
+public sealed class ContactChannel
 {
-    public string? FacebookUrl { get; set; }
-    public string? MessengerUrl { get; set; }
-    public string? TikTokUrl { get; set; }
-    public string? InstagramUrl { get; set; }
-    public string? WeChatId { get; set; }
+    public ContactKind Kind { get; set; }
+    public string Value { get; set; } = "";
+    public LocalizedText? Label { get; set; }
+    /// <summary>Used by the main buttons (call, Zalo) and search engines; the first of a kind if none is marked.</summary>
+    public bool IsPrimary { get; set; }
 }
 
 /// <summary>A date with different hours (holiday, event) or a full closure. Closures cancel classes that day.</summary>
-public sealed class SpecialHours : ITimestamped
+public sealed class SpecialHours : ITimestamped, IHasId
 {
     public int Id { get; set; }
     public DateOnly Date { get; set; }
@@ -159,7 +166,7 @@ public sealed class ClassSlot : ContentItem
 public enum ExceptionKind { Cancelled, Changed }
 
 /// <summary>A one-off change to one occurrence of a slot: cancel it, or move/reassign it that day.</summary>
-public sealed class ClassException : ITimestamped
+public sealed class ClassException : ITimestamped, IHasId
 {
     public int Id { get; set; }
     public int ClassSlotId { get; set; }

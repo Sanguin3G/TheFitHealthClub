@@ -12,7 +12,7 @@ public static class PublicEndpoints
 
     public static void MapPublicEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/public").CacheOutput(p => p.Expire(TimeSpan.FromSeconds(60)).SetVaryByQuery("from", "days"));
+        var group = app.MapGroup("/api/public").CacheOutput(p => p.Expire(TimeSpan.FromSeconds(60)).SetVaryByQuery("from", "days").Tag("public"));
         group.MapGet("/site", GetSite);
         group.MapGet("/schedule", GetSchedule);
     }
@@ -64,9 +64,14 @@ public static class PublicEndpoints
             && (site.AnnouncementUntil is null || site.AnnouncementUntil >= today);
 
         return Results.Ok(new SiteDto(
-            site.BrandName, site.Tagline, site.CtaText, site.Phone, site.ZaloPhone, site.Email, site.Address,
+            site.BrandName, site.Tagline, site.CtaText,
+            Primary(site.Contacts, ContactKind.Phone) ?? "", Primary(site.Contacts, ContactKind.Zalo) ?? Primary(site.Contacts, ContactKind.Phone) ?? "",
+            Primary(site.Contacts, ContactKind.Email), site.Address,
             site.Latitude, site.Longitude, site.GoogleMapsUrl, site.MapEmbedUrl ?? DefaultMapEmbed(site),
-            site.OpeningHours, specialHours, site.Socials,
+            site.OpeningHours, specialHours,
+            new SocialLinksDto(Primary(site.Contacts, ContactKind.Facebook), Primary(site.Contacts, ContactKind.Messenger),
+                Primary(site.Contacts, ContactKind.TikTok), Primary(site.Contacts, ContactKind.Instagram), Primary(site.Contacts, ContactKind.WeChat)),
+            site.Contacts,
             announcementLive ? site.Announcement : null,
             site.GoogleRating, site.GoogleReviewCount,
             site.LogoUrl, site.HeroImageUrl, site.ShareImageUrl,
@@ -101,6 +106,10 @@ public static class PublicEndpoints
             price.PerSession, p.IsHighlighted, p.Note);
     }
 
+    /// <summary>The value marked primary for a kind, else the first of that kind.</summary>
+    private static string? Primary(List<ContactChannel> contacts, ContactKind kind) =>
+        (contacts.FirstOrDefault(c => c.Kind == kind && c.IsPrimary) ?? contacts.FirstOrDefault(c => c.Kind == kind))?.Value;
+
     private static string DefaultMapEmbed(SiteSettings s) =>
         $"https://www.google.com/maps?q={s.Latitude.ToString(CultureInfo.InvariantCulture)},{s.Longitude.ToString(CultureInfo.InvariantCulture)}&z=17&output=embed";
 }
@@ -108,11 +117,14 @@ public static class PublicEndpoints
 public sealed record SiteDto(
     string BrandName, LocalizedText Tagline, LocalizedText? CtaText, string Phone, string ZaloPhone, string? Email,
     LocalizedText Address, double Latitude, double Longitude, string GoogleMapsUrl, string MapEmbedUrl,
-    List<OpeningHours> OpeningHours, List<SpecialHoursDto> SpecialHours, SocialLinks Socials, LocalizedText? Announcement,
+    List<OpeningHours> OpeningHours, List<SpecialHoursDto> SpecialHours, SocialLinksDto Socials, List<ContactChannel> Contacts,
+    LocalizedText? Announcement,
     double? GoogleRating, int? GoogleReviewCount,
     string? LogoUrl, string? HeroImageUrl, string? ShareImageUrl,
     List<CoachDto> Coaches, List<ServiceDto> Services, List<ClassTypeDto> ClassTypes,
     List<ReviewDto> Reviews, List<MediaDto> Gallery);
+
+public sealed record SocialLinksDto(string? FacebookUrl, string? MessengerUrl, string? TikTokUrl, string? InstagramUrl, string? WeChatId);
 
 public sealed record SpecialHoursDto(DateOnly Date, bool IsClosed, TimeOnly? Opens, TimeOnly? Closes, LocalizedText? Note);
 

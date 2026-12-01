@@ -1,9 +1,12 @@
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using TheFit.Api.Data;
+using TheFit.Api.Domain;
+using TheFit.Api.Features.Admin;
 using TheFit.Api.Features.Public;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +20,37 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOutputCache(o => o.AddBasePolicy(p => p.Expire(TimeSpan.FromSeconds(60))));
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// ── Admin accounts: cookie sign-in, strong passwords, lockout after 5 failures ──
+builder.Services
+    .AddIdentityCore<AppUser>(o =>
+    {
+        o.User.RequireUniqueEmail = true;
+        o.Password.RequiredLength = 10;
+        o.Password.RequireNonAlphanumeric = false;
+        o.Lockout.MaxFailedAccessAttempts = 5;
+        o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddSignInManager()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Cookie.Name = "thefit_admin";
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SameSite = SameSiteMode.Strict;
+    // The browser talks HTTPS to Nuxt; Nuxt talks plain HTTP to the API on the private network.
+    o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    o.ExpireTimeSpan = TimeSpan.FromHours(12);
+    o.SlidingExpiration = true;
+    // An API answers with status codes, not redirects to a login page.
+    o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
+    o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
+});
+builder.Services.AddAuthorization();
 
 // The API is only reachable from the Nuxt server over Railway's private network,
 // so the client IP that Nuxt forwards in X-Forwarded-For can be trusted.
@@ -34,6 +68,10 @@ builder.Services.AddRateLimiter(o =>
         RateLimitPartition.GetFixedWindowLimiter(
             ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
+    // Sign-in attempts: 5 per minute per IP, on top of the per-account lockout.
+    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
 });
 
 var app = builder.Build();
@@ -52,10 +90,13 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "public, max-age=604800",
 });
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseOutputCache();
 
 app.MapHealthChecks("/health");
 app.MapPublicEndpoints();
+app.MapAdminEndpoints();
 
 // Single small instance: applying migrations and seeding on startup keeps deploys one step.
 await using (var scope = app.Services.CreateAsyncScope())
@@ -64,6 +105,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     await db.Database.MigrateAsync();
     var seedPath = Path.Combine(app.Environment.ContentRootPath, app.Configuration["Seed:Path"] ?? "seed/content.json");
     await DbSeeder.SeedAsync(db, seedPath, mediaRoot, app.Logger);
+    await AdminEndpoints.SeedOwnerAsync(scope.ServiceProvider, app.Configuration, app.Logger);
 }
 
 app.Run();

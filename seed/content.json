@@ -6,9 +6,59 @@
       "en": "A private Gym & Pilates studio in Bãi Cháy. See the change, no promises needed.",
       "zh": "拜寨的私人健身与普拉提工作室。看见改变，无需承诺。"
     },
-    "phone": "0862088996",
-    "zaloPhone": "0862088996",
-    "email": null,
+    "ctaText": null,
+    "contacts": [
+      {
+        "kind": "Phone",
+        "value": "0862088996",
+        "label": {
+          "vi": "Hotline phòng tập",
+          "en": "Gym hotline",
+          "zh": "健身房热线"
+        },
+        "isPrimary": true
+      },
+      {
+        "kind": "Zalo",
+        "value": "0862088996",
+        "label": {
+          "vi": "Zalo phòng tập",
+          "en": "Gym Zalo",
+          "zh": "健身房 Zalo"
+        },
+        "isPrimary": true
+      },
+      {
+        "kind": "Facebook",
+        "value": "https://www.facebook.com/profile.php?id=61593592921033",
+        "label": {
+          "vi": "Trang Facebook",
+          "en": "Facebook page",
+          "zh": "Facebook 主页"
+        },
+        "isPrimary": true
+      },
+      {
+        "kind": "Messenger",
+        "value": "https://m.me/61593592921033",
+        "label": {
+          "vi": "Nhắn tin Messenger",
+          "en": "Message on Messenger",
+          "zh": "Messenger 留言"
+        },
+        "isPrimary": true
+      },
+      {
+        "kind": "TikTok",
+        "value": "https://www.tiktok.com/@thefit2024",
+        "label": {
+          "vi": "TikTok",
+          "en": "TikTok",
+          "zh": "TikTok"
+        },
+        "isPrimary": true
+      }
+    ],
     "address": {
       "vi": "Shop House K8, Green Bay Premium, đường Hoàng Quốc Việt, Bãi Cháy, Hạ Long, Quảng Ninh",
       "en": "Shop House K8, Green Bay Premium, Hoang Quoc Viet St, Bai Chay, Ha Long, Quang Ninh",
@@ -57,13 +107,6 @@
         "closes": null
       }
     ],
-    "socials": {
-      "facebookUrl": "https://www.facebook.com/profile.php?id=61593592921033",
-      "messengerUrl": "https://m.me/61593592921033",
-      "tikTokUrl": "https://www.tiktok.com/@thefit2024",
-      "instagramUrl": null,
-      "weChatId": null
-    },
     "announcementEnabled": false,
     "announcement": {
       "vi": ""
@@ -76,7 +119,6 @@
       "Đỗ Xuân Cương",
       "Nguyên Tú"
     ],
-    "ctaText": null,
     "announcementFrom": null,
     "announcementUntil": null
   },

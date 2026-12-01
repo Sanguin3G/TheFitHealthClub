@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TheFit.Api.Domain;
 
 namespace TheFit.Api.Data;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser>(options)
 {
     public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
     public DbSet<SpecialHours> SpecialHours => Set<SpecialHours>();
@@ -18,13 +19,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        base.OnModelCreating(b); // Identity tables
+
         b.Entity<SiteSettings>(e =>
         {
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.BrandName).HasMaxLength(120);
-            e.Property(x => x.Phone).HasMaxLength(20);
-            e.Property(x => x.ZaloPhone).HasMaxLength(20);
-            e.Property(x => x.Email).HasMaxLength(200);
             e.Property(x => x.GoogleMapsUrl).HasMaxLength(500);
             e.Property(x => x.MapEmbedUrl).HasMaxLength(1000);
             e.Property(x => x.LogoUrl).HasMaxLength(300);
@@ -34,7 +34,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             e.OwnsOne(x => x.CtaText, o => o.ToJson());
             e.OwnsOne(x => x.Address, o => o.ToJson());
             e.OwnsOne(x => x.Announcement, o => o.ToJson());
-            e.OwnsOne(x => x.Socials, o => o.ToJson());
+            e.OwnsMany(x => x.Contacts, o =>
+            {
+                o.ToJson();
+                o.Property(c => c.Kind).HasConversion<string>();
+                o.OwnsOne(c => c.Label);
+            });
             e.OwnsMany(x => x.OpeningHours, o => o.ToJson());
         });
 
