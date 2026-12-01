@@ -8,19 +8,25 @@
     "pricing": "Pricing",
     "schedule": "Schedule",
     "coaches": "Coaches",
+    "updates": "Updates",
     "reviews": "Reviews",
     "contact": "Contact"
   },
   "hero": {
-    "cta": "Contact us for a trial",
+    "cta": "Book a free trial session",
     "secondary": "See pricing",
     "rating": "{rating} · {count} reviews on Google"
   },
   "home": {
     "more": "See details",
-    "spaceSummary": "Gym floor, Pilates rooms and lounge · {n} photos",
-    "pricingSummary": "Gym, 1:1 training, small-group Pilates and stretching.",
-    "scheduleSummary": "Small-group Pilates, at most 4 people per class."
+    "aboutEyebrow": "About The Fit",
+    "aboutTitle": "Private studio in Bãi Cháy · Est. {year}",
+    "aboutPhilosophyLabel": "Philosophy",
+    "aboutFacilitiesLabel": "Equipment",
+    "spaceSummary": "Impulse & Joinder equipment, Pilates rooms and lounge · {n} photos",
+    "pricingSummary": "Gym 1:1, Gym 1:2, Kids group, Pilates 1:1 and Mat Pilates.",
+    "scheduleSummary": "Small-group Pilates, at most 4 people per class.",
+    "updatesSummary": "Training tips, member results and recent studio clips."
   },
   "pages": {
     "space": {
@@ -38,6 +44,10 @@
     "coaches": {
       "title": "Coaches",
       "lead": "The people who guide you through every session."
+    },
+    "updates": {
+      "title": "Updates & social posts",
+      "lead": "Training notes, member results and short videos from The Fit on Facebook and TikTok."
     },
     "reviews": {
       "title": "Reviews",
@@ -70,7 +80,19 @@
     "cancelled": "Cancelled",
     "changed": "Rescheduled",
     "noClasses": "No classes",
-    "emptyWeek": "No classes this week yet."
+    "emptyWeek": "No classes this week yet.",
+    "viewGrid": "Time grid",
+    "viewWeek": "Week",
+    "viewList": "List",
+    "allClasses": "All week",
+    "openHours": "Open",
+    "sundayClosed": "Studio closed on Sunday",
+    "ptByAppt": "1:1 PT by appointment",
+    "privateNote": "Gym 1:1 & Pilates 1:1 sessions are scheduled flexibly around your preferred hours.",
+    "bookTrial": "Book a free trial",
+    "classDetail": "Class details",
+    "reserveClass": "Ask / reserve a spot",
+    "legendHint": "Filter by class:"
   },
   "reviews": {
     "on": "on {source}",
@@ -166,6 +188,10 @@
     "popular": "Popular",
     "until": "until {date}",
     "from": "from {price}",
+    "perDay": "{price} / day",
+    "perMonth": "{price} / mo",
+    "fromPerMonth": "from {price} / mo",
+    "fromPerSession": "from {price} / session",
     "plans": "{n} plans",
     "goalTitle": "What do you want to achieve?",
     "goalHint": "Pick a goal to see the services that fit.",
@@ -222,13 +248,28 @@
     "error": "The photo could not be loaded."
   },
   "ask": {
-    "title": "Ask us",
-    "lead": "Leave your number and the studio will get back to you the same day.",
-    "name": "Your name",
+    "title": "Book a free trial session",
+    "lead": "Leave your details and a coach will arrange a trial session for you.",
+    "name": "Full name",
+    "address": "Address (optional)",
     "phone": "Phone number",
+    "discipline": "Discipline",
+    "disciplines": {
+      "gym": "Gym (1:1)",
+      "pilates": "Pilates (1:1)",
+      "group": "Group class / Other"
+    },
+    "freeTrialTopic": "Free trial session",
     "via": "Contact me by",
     "viaPhone": "Phone call",
     "viaZalo": "Zalo",
+    "time": "Preferred time to reach you",
+    "times": {
+      "any": "Any time",
+      "morning": "Morning (8:00–12:00)",
+      "afternoon": "Afternoon (12:00–17:00)",
+      "evening": "Evening (17:00–21:00)"
+    },
     "topic": "Interested in",
     "topicAny": "Not sure yet, need advice",
     "message": "Message (optional)",
@@ -297,5 +338,103 @@
     "remove": "Remove this photo",
     "reviewHint": "Photos appear with your review. Location data in photos is removed automatically.",
     "reportHint": "A screenshot of the problem helps us fix it faster. Only the studio can see it."
+  },
+  "updates": {
+    "all": "All",
+    "events": "Events",
+    "upcomingEvents": "Upcoming events",
+    "categories": {
+      "Info": "Tips & guides",
+      "Transformation": "Before & after",
+      "ShortVideo": "Short videos",
+      "Studio": "Studio news"
+    },
+    "pinned": "Pinned",
+    "watchHere": "Watch here",
+    "hideEmbed": "Collapse",
+    "openOn": "Open on {platform}",
+    "followUs": "Follow our official channels",
+    "empty": "No posts in this category yet.",
+    "embedPrivacyNote": "The player loads from {platform} only after you click Watch."
+  },
+  "privacy": {
+    "link": "Privacy policy",
+    "eyebrow": "Privacy",
+    "title": "Privacy & personal data policy",
+    "lead": "We only collect what is needed to reply to your enquiry at the time you prefer, transparently and with no cold calls.",
+    "summaryTitle": "At a glance",
+    "summary": {
+      "noSpam": {
+        "title": "No cold calling",
+        "body": "We only contact you after you submit a request, using your chosen channel (Zalo or phone) and preferred hours."
+      },
+      "masked": {
+        "title": "Masked in admin & alerts",
+        "body": "Visitor phone numbers and emails stay masked in alert emails and admin lists until explicitly revealed."
+      },
+      "exif": {
+        "title": "Photo location stripped",
+        "body": "GPS/EXIF metadata is removed automatically from any uploaded photo before storage."
+      },
+      "fastDelete": {
+        "title": "Deleted on request",
+        "body": "You can ask to see, correct or delete your data at any time; the studio handles it as soon as possible, within the legal time limit."
+      }
+    },
+    "collectedTitle": "What we collect & how it is used",
+    "collectedIntro": "In line with Vietnam's Personal Data Protection Law No. 91/2025/QH15 (in force from 1 Jan 2026) and Decree No. 356/2025/ND-CP, here is everything the site collects:",
+    "colForm": "Feature / form",
+    "colData": "Data collected",
+    "colPurpose": "Purpose & visibility",
+    "rows": {
+      "contactForm": "Free trial / Enquiry form",
+      "contactData": "Name, phone, address (optional), what you want to try (Gym 1:1 / Pilates 1:1), preferred channel & time, plan of interest, message",
+      "contactPurpose": "To reply and arrange your trial session as requested. Never shown publicly or sold.",
+      "reviewForm": "Write a review",
+      "reviewData": "Name (or initials), star rating, review text, optional photos, optional email/phone",
+      "reviewPurpose": "Name, text and photos appear only after studio approval. Photo location metadata (EXIF) is stripped automatically; email/phone are visible only to the studio owner.",
+      "reportForm": "Report a problem",
+      "reportData": "Description, optional screenshots, current page URL, browser user-agent, optional contact",
+      "reportPurpose": "Diagnosing and fixing website issues. Screenshots are private to the admin.",
+      "spamTitle": "Spam & embed protection",
+      "spamData": "Cloudflare Turnstile & a 5-requests-per-10-minutes per-IP limit",
+      "spamPurpose": "Blocks automated spam. Facebook/TikTok players only load after you explicitly click \"Watch here\".",
+      "statsTitle": "Page view counts",
+      "statsData": "Only daily totals of views per page and taps on Zalo / call / directions. No cookies, no IP address, nothing about you.",
+      "statsPurpose": "Lets the studio see whether the website helps (weekly / monthly report)."
+    },
+    "securityTitle": "Storage, masking & retention",
+    "securityBody": "Visitors’ phone numbers and emails are always partly hidden in notification emails and in the admin (shown in full only when a manager presses \"Show\"). Data is stored on a rented Railway server in Singapore; spam checks are done by Cloudflare Turnstile. It is kept only as long as needed for enquiries and running the site, and deleted sooner whenever you ask.",
+    "rightsTitle": "Your rights under Law 91/2025/QH15",
+    "rightsIntro": "Under Article 4 of Law No. 91/2025/QH15 and Decree 356/2025/ND-CP, you have full control over your personal data:",
+    "rights": {
+      "know": {
+        "title": "Right to be informed",
+        "body": "Clear notice of what data is collected and why before you submit."
+      },
+      "consent": {
+        "title": "Consent & withdraw consent",
+        "body": "You choose what to submit and may withdraw consent at any time."
+      },
+      "edit": {
+        "title": "Access & correction",
+        "body": "Request a copy or correction of the personal details you submitted."
+      },
+      "delete": {
+        "title": "Erasure",
+        "body": "Ask for your data to be deleted; the studio handles it as soon as possible, within the legal time limit."
+      },
+      "restrict": {
+        "title": "Restrict & object",
+        "body": "Ask us to stop contacting you or to limit how your data is used, at any time."
+      },
+      "complain": {
+        "title": "Complaints",
+        "body": "Raise concerns directly with The Fit or competent authorities under Vietnamese law."
+      }
+    },
+    "controllerTitle": "Data controller",
+    "controllerLabel": "Studio",
+    "updated": "Updated: 12/2026"
   }
 }

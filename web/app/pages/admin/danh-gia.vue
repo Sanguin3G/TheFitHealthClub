@@ -81,6 +81,8 @@ async function save() {
         </p>
       </div>
       <div class="page__actions">
+        <a href="/api/admin/exports/reviews?format=xlsx" class="dl-btn"><Icon name="ph:file-xls-duotone" /> Xuất Excel</a>
+        <a href="/api/admin/exports/reviews?format=csv" class="dl-btn"><Icon name="ph:file-csv-duotone" /> CSV</a>
         <PButton label="Thêm đánh giá" @click="open()"><template #icon><Icon name="ph:plus" /></template></PButton>
       </div>
     </header>
@@ -190,4 +192,6 @@ async function save() {
 .photos img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block; }
 .photos__item { position: relative; }
 .photos__item button { position: absolute; top: 0.2rem; right: 0.2rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 0.65rem; color: #fff; background: rgb(0 0 0 / 0.6); cursor: pointer; }
+.dl-btn { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); text-decoration: none; }
+.dl-btn:hover { border-color: var(--accent); }
 </style>

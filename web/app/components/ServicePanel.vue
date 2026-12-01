@@ -82,7 +82,10 @@ async function zalo() {
             <span v-if="p.promoUntil" class="promo">{{ t('pricing.until', { date: fmt.date(p.promoUntil) }) }}</span>
           </td>
           <td :data-label="t('pricing.perSessionCol')" class="num muted">
-            {{ p.perSessionVnd ? fmt.price(p.perSessionVnd) : '—' }}
+            <template v-if="p.perSessionVnd">{{ fmt.price(p.perSessionVnd) }}</template>
+            <template v-else-if="p.perMonthVnd">{{ t('pricing.perMonth', { price: fmt.price(p.perMonthVnd) }) }}</template>
+            <template v-else-if="p.priceVnd != null && p.validityDays === 1">{{ t('pricing.perDay', { price: fmt.price(p.priceVnd) }) }}</template>
+            <template v-else>—</template>
             <span v-if="savings(p)" class="save">{{ t('pricing.save', { n: savings(p) }) }}</span>
           </td>
         </tr>

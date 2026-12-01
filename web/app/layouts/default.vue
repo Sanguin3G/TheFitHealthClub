@@ -44,6 +44,7 @@ useSeoMeta({
     </main>
     <SiteFooter />
     <ContactDock />
+    <AskDialog />
     <ReportDialog />
   </div>
 </template>

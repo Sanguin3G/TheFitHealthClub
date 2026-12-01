@@ -43,7 +43,7 @@ const openService = (s?: AdminService) => {
     ? services.draft(s)
     : {
         id: 0, name: emptyText(), description: emptyText(), icon: 'ph:barbell-duotone', sortOrder: services.items.value.length + 1, isVisible: true, needsConfirmation: false,
-        audience: null, includes: [], firstSession: null, format: null, withCoach: false, intensity: null,
+        audience: null, includes: [], firstSession: null, format: null, withCoach: false, intensity: null, forForeignVisitors: false,
       }
   const draft = service.value!
   draft.audience ??= emptyText()
@@ -183,6 +183,10 @@ const perSession = computed(() => {
           <ConfirmChip v-if="s.needsConfirmation" @confirm="services.confirm(s)" />
         </h2>
         <div class="row-actions">
+          <label class="flag-row vis-toggle" title="Bật/tắt hiển thị dịch vụ này trên trang web">
+            <PToggleSwitch :model-value="s.isVisible" @update:model-value="(v: boolean) => services.save({ ...s, isVisible: v })" />
+            <span>{{ s.isVisible ? 'Đang hiện' : 'Đang ẩn' }}</span>
+          </label>
           <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="services.move(services.items.value, s, -1)"><Icon name="ph:arrow-up" /></PButton>
           <PButton severity="secondary" text :disabled="i === services.items.value.length - 1" aria-label="Xuống" @click="services.move(services.items.value, s, 1)"><Icon name="ph:arrow-down" /></PButton>
           <PButton label="Sửa dịch vụ" severity="secondary" text @click="openService(s)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
@@ -343,6 +347,7 @@ const perSession = computed(() => {
           <AdminField label="Cường độ (bảng so sánh)"><PSelect v-model="service.intensity" :options="intensities" option-label="label" option-value="value" fluid /></AdminField>
         </div>
         <label class="flag-row"><PCheckbox v-model="service.withCoach" binary /> Có huấn luyện viên kèm mỗi buổi</label>
+        <label class="flag-row"><PCheckbox v-model="service.forForeignVisitors" binary /> Mở đầu tiên cho khách xem trang bằng tiếng Anh / Trung (vd. vé tập ngày cho khách nước ngoài)</label>
         <AdminField label="Biểu tượng">
           <PSelect v-model="service.icon" :options="icons" option-label="label" option-value="value" fluid>
             <template #value="{ value }"><span class="icon-opt"><Icon :name="value" /> {{ icons.find(x => x.value === value)?.label }}</span></template>
@@ -387,6 +392,7 @@ const perSession = computed(() => {
 </template>
 
 <style scoped>
+.vis-toggle { margin-right: 0.5rem; font-size: 0.85rem; color: var(--muted); }
 .plans th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .plans td:first-child { display: table-cell; }
 .icon-opt { display: inline-flex; align-items: center; gap: 0.5rem; }

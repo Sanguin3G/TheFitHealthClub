@@ -23,6 +23,9 @@ const toTime = (v: string) => (v ? `${v}:00` : null)
 onMounted(async () => {
   const data = await api.get<AdminSettings>('settings')
   data.ctaText ??= emptyText()
+  data.aboutStory ??= emptyText()
+  data.aboutPhilosophy ??= emptyText()
+  data.facilitiesNote ??= emptyText()
   s.value = data
 })
 
@@ -54,8 +57,22 @@ async function save() {
   if (!s.value) return
   saving.value = true
   try {
-    const body = { ...s.value, ctaText: s.value.ctaText?.vi?.trim() ? s.value.ctaText : null }
-    s.value = { ...(await api.put<AdminSettings>('settings', body)), ctaText: s.value.ctaText }
+    const clean = (t: typeof s.value.ctaText) => (t?.vi?.trim() ? t : null)
+    const body = {
+      ...s.value,
+      ctaText: clean(s.value.ctaText),
+      aboutStory: clean(s.value.aboutStory),
+      aboutPhilosophy: clean(s.value.aboutPhilosophy),
+      facilitiesNote: clean(s.value.facilitiesNote),
+    }
+    const saved = await api.put<AdminSettings>('settings', body)
+    s.value = {
+      ...saved,
+      ctaText: saved.ctaText ?? emptyText(),
+      aboutStory: saved.aboutStory ?? emptyText(),
+      aboutPhilosophy: saved.aboutPhilosophy ?? emptyText(),
+      facilitiesNote: saved.facilitiesNote ?? emptyText(),
+    }
     toast.add({ severity: 'success', summary: 'Đã lưu thông tin chung', life: 2500 })
   }
   finally { saving.value = false }
@@ -84,9 +101,18 @@ async function save() {
       <h2><Icon name="ph:sparkle-duotone" /> Tên & khẩu hiệu</h2>
       <div class="form-grid form-grid--2">
         <AdminField label="Tên phòng tập" required><PInputText v-model="s.brandName" fluid /></AdminField>
-        <div />
+        <AdminField label="Năm thành lập"><PInputNumber v-model="s.foundedYear" :use-grouping="false" :min="2000" :max="2100" fluid /></AdminField>
         <LocalizedField v-model="s.tagline" label="Khẩu hiệu trên ảnh bìa" required multiline :rows="2" hint="Câu đầu tiên là tiêu đề lớn; phần sau hiện ở dòng chữ nghiêng màu đồng." />
-        <LocalizedField v-model="s.ctaText" label="Chữ trên nút chính" hint="Để trống để dùng mặc định: &quot;Liên hệ để tập thử&quot;." />
+        <LocalizedField v-model="s.ctaText" label="Chữ trên nút chính" hint="Để trống để dùng mặc định: &quot;Đăng ký tập trải nghiệm miễn phí&quot;." />
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2><Icon name="ph:book-open-duotone" /> Giới thiệu & cơ sở vật chất</h2>
+      <div class="form-grid">
+        <LocalizedField v-model="s.aboutStory!" label="Câu chuyện về The Fit" multiline :rows="3" />
+        <LocalizedField v-model="s.aboutPhilosophy!" label="Triết lý hướng dẫn" multiline :rows="2" />
+        <LocalizedField v-model="s.facilitiesNote!" label="Cơ sở vật chất & máy móc" multiline :rows="2" hint="Ví dụ: máy nhập khẩu Impulse, Joinder." />
       </div>
     </section>
 

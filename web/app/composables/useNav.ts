@@ -4,6 +4,7 @@ export const NAV_PAGES = [
   { name: 'pricing', icon: 'ph:tag-duotone' },
   { name: 'schedule', icon: 'ph:calendar-dots-duotone' },
   { name: 'coaches', icon: 'ph:user-circle-duotone' },
+  { name: 'updates', icon: 'ph:share-network-duotone' },
   { name: 'reviews', icon: 'ph:star-duotone' },
   { name: 'contact', icon: 'ph:map-pin-duotone' },
 ] as const

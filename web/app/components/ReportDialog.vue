@@ -3,6 +3,7 @@ import type { FormFailure } from '~/composables/usePublicForm'
 
 // "Báo lỗi": a visitor tells the developer something on the site doesn't work. The page and any error code are added automatically.
 const { t } = useI18n()
+const localePath = useLocalePath()
 const { data: site } = useSite()
 const links = useContactLinks(site)
 const report = useReport()
@@ -67,7 +68,10 @@ const bad = computed(() => failure.value?.kind === 'fields' && failure.value.fie
           {{ busy ? t('ask.sending') : t('ask.send') }}
         </button>
       </div>
-      <p class="muted sd-form__note">{{ t('report.privacy') }}</p>
+      <p class="muted sd-form__note">
+        {{ t('report.privacy') }}
+        <NuxtLink :to="localePath({ name: 'privacy' })" @click="report.close()">{{ t('privacy.link') }}</NuxtLink>
+      </p>
     </form>
   </SiteDialog>
 </template>

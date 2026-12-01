@@ -5,6 +5,7 @@ import type { FormFailure } from '~/composables/usePublicForm'
 // Email / phone are optional and only for the studio to check it's a real member: never shown on the site.
 const open = defineModel<boolean>({ required: true })
 const { t, locale } = useI18n()
+const localePath = useLocalePath()
 const { data: site } = useSite()
 const links = useContactLinks(site)
 
@@ -103,6 +104,10 @@ const shortPreview = computed(() => {
           {{ busy ? t('ask.sending') : t('ask.send') }}
         </button>
       </div>
+      <p class="muted sd-form__note">
+        {{ t('reviews.moderated') }}
+        <NuxtLink :to="localePath({ name: 'privacy' })" @click="open = false">{{ t('privacy.link') }}</NuxtLink>
+      </p>
     </form>
   </SiteDialog>
 </template>

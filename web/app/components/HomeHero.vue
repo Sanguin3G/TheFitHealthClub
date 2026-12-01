@@ -5,6 +5,7 @@ const props = defineProps<{ site: Site }>()
 const { t } = useI18n()
 const localized = useLocalized()
 const localePath = useLocalePath()
+const ask = useAsk()
 
 // First sentence is the headline; the rest becomes the serif accent line.
 const tagline = computed(() => {
@@ -32,7 +33,9 @@ const ratingText = computed(() =>
         <span class="hero__stars" aria-hidden="true">★★★★★</span> {{ ratingText }}
       </NuxtLink>
       <div class="hero__actions">
-        <NuxtLink :to="localePath({ name: 'contact' })" class="btn"><Icon name="ph:chat-circle-dots-duotone" size="1.25em" /> {{ localized(site.ctaText) || t('hero.cta') }}</NuxtLink>
+        <button type="button" class="btn" @click="ask.open(t('ask.freeTrialTopic'))">
+          <Icon name="ph:chat-circle-dots-duotone" size="1.25em" /> {{ localized(site.ctaText) || t('hero.cta') }}
+        </button>
         <NuxtLink :to="localePath({ name: 'pricing' })" class="hero__link">{{ t('hero.secondary') }} <Icon name="ph:arrow-right" /></NuxtLink>
       </div>
     </div>
@@ -52,6 +55,7 @@ const ratingText = computed(() =>
 .hero__rating:hover { text-decoration: underline; }
 .hero__stars { color: var(--accent); letter-spacing: 0.1em; }
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.hero__actions .btn { font: inherit; cursor: pointer; }
 .hero__link { display: inline-flex; align-items: center; gap: 0.35rem; }
 
 /* Over the real gym floor: photo darkened toward the text, cove glow on top, fading into the page. */

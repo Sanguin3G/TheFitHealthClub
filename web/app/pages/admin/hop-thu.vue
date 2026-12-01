@@ -27,6 +27,17 @@ const requestStatuses: { value: RequestStatus, label: string, icon: string }[] =
   { value: 'Joined', label: 'Đã đăng ký tập', icon: 'ph:handshake-duotone' },
   { value: 'Closed', label: 'Đóng', icon: 'ph:archive-duotone' },
 ]
+const timeLabels: Record<string, string> = {
+  any: 'Lúc nào cũng được',
+  morning: 'Sáng (8:00–12:00)',
+  afternoon: 'Chiều (12:00–17:00)',
+  evening: 'Tối (17:00–21:00)',
+}
+const disciplineLabels: Record<string, string> = {
+  'gym-1-1': 'Gym 1:1',
+  'pilates-1-1': 'Pilates 1:1',
+}
+const activeExportDataset = computed(() => (tab.value === 'reports' ? 'problem-reports' : 'contact-requests'))
 const reportStatuses: { value: ReportStatus, label: string }[] = [
   { value: 'New', label: 'Mới' }, { value: 'Fixed', label: 'Đã sửa' }, { value: 'Ignored', label: 'Bỏ qua' },
 ]
@@ -79,7 +90,11 @@ watchEffect(() => {
         <h1>Hộp thư</h1>
         <p class="muted">Khách hỏi tư vấn từ trang Bảng giá, và báo lỗi từ khách xem trang web.</p>
       </div>
-      <label class="flag-row"><PToggleSwitch v-model="showClosed" /> Hiện cả mục đã xong</label>
+      <div class="page__actions">
+        <a :href="`/api/admin/exports/${activeExportDataset}?format=xlsx`" class="dl-btn"><Icon name="ph:file-xls-duotone" /> Xuất Excel</a>
+        <a :href="`/api/admin/exports/${activeExportDataset}?format=csv`" class="dl-btn"><Icon name="ph:file-csv-duotone" /> CSV</a>
+        <label class="flag-row"><PToggleSwitch v-model="showClosed" /> Hiện cả mục đã xong</label>
+      </div>
     </header>
 
     <div class="tabbar" role="tablist">
@@ -97,10 +112,13 @@ watchEffect(() => {
       <article v-for="r in openRequests" :key="r.id" class="item" :class="{ 'item--new': r.status === 'New' }">
         <div class="item__head">
           <strong>{{ r.name }}</strong>
+          <span v-if="r.discipline && disciplineLabels[r.discipline]" class="chip chip--warn">{{ disciplineLabels[r.discipline] }}</span>
           <span class="chip">{{ r.preferredContact === 'zalo' ? 'Muốn nhắn Zalo' : 'Muốn được gọi' }}</span>
+          <span v-if="r.preferredTime && timeLabels[r.preferredTime]" class="chip"><Icon name="ph:clock-duotone" /> {{ timeLabels[r.preferredTime] }}</span>
           <span v-if="r.language !== 'vi'" class="chip">{{ r.language === 'en' ? 'English' : '中文' }}</span>
           <span class="muted item__time" :title="when(r.createdAt)">{{ ago(r.createdAt) }}</span>
         </div>
+        <p v-if="r.address" class="item__topic muted"><Icon name="ph:map-pin-duotone" /> {{ r.address }}</p>
         <p v-if="r.topic" class="item__topic"><Icon name="ph:tag-duotone" /> {{ r.topic }}</p>
         <p v-if="r.message" class="item__msg">"{{ r.message }}"</p>
         <div class="item__row">
@@ -163,4 +181,6 @@ watchEffect(() => {
 .shots { display: flex; gap: 0.5rem; }
 .shots img { width: 6rem; height: 4.5rem; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
 .opt { display: inline-flex; align-items: center; gap: 0.4rem; }
+.dl-btn { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); text-decoration: none; }
+.dl-btn:hover { border-color: var(--accent); }
 </style>

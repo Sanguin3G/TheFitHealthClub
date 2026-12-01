@@ -38,6 +38,33 @@ if (site.value) {
   <div v-if="site">
     <HomeHero :site="site" />
 
+    <section v-if="site.aboutStory || site.aboutPhilosophy" class="section about">
+      <div class="wrap about__grid">
+        <div>
+          <p class="section__label">
+            <Icon name="ph:sparkle-duotone" />
+            {{ t('home.aboutEyebrow') }}
+          </p>
+          <h2 class="section__title">
+            {{ site.foundedYear ? t('home.aboutTitle', { year: site.foundedYear }) : site.brandName }}
+          </h2>
+          <p v-if="site.aboutStory" class="about__story">{{ localized(site.aboutStory) }}</p>
+        </div>
+
+        <div class="board about__facts">
+          <div v-if="site.aboutPhilosophy" class="about__row">
+            <span class="group__title"><Icon name="ph:heart-duotone" /> {{ t('home.aboutPhilosophyLabel') }}</span>
+            <p>{{ localized(site.aboutPhilosophy) }}</p>
+          </div>
+          <div v-if="site.facilitiesNote" class="about__row">
+            <span class="group__title"><Icon name="ph:barbell-duotone" /> {{ t('home.aboutFacilitiesLabel') }}</span>
+            <p>{{ localized(site.facilitiesNote) }}</p>
+            <NuxtLink :to="localePath({ name: 'space' })" class="about__more">{{ t('home.more') }} <Icon name="ph:arrow-right" /></NuxtLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <HomeTeaser page="space" :summary="t('home.spaceSummary', { n: site.gallery.length })">
       <NuxtLink :to="localePath({ name: 'space' })" class="strip">
         <img v-for="m in leads" :key="m.id" :src="m.url" :alt="localized(m.alt)" loading="lazy" decoding="async">
@@ -56,6 +83,17 @@ if (site.value) {
       <CoachList :coaches="site.coaches" compact />
     </HomeTeaser>
 
+    <HomeTeaser v-if="site.socialPosts.length" page="updates" :summary="t('home.updatesSummary')">
+      <div class="board">
+        <div v-for="p in site.socialPosts.slice(0, 3)" :key="p.id" class="leader">
+          <span class="muted">{{ p.platform }}</span>
+          <a :href="p.url" target="_blank" rel="noopener">{{ localized(p.title) }}</a>
+          <span class="leader__fill" aria-hidden="true" />
+          <span class="muted">{{ t(`updates.categories.${p.category}`) }}</span>
+        </div>
+      </div>
+    </HomeTeaser>
+
     <HomeTeaser
       v-if="site.reviews.length"
       page="reviews"
@@ -71,6 +109,14 @@ if (site.value) {
 </template>
 
 <style scoped>
+.about__grid { display: grid; gap: 1.5rem 2.5rem; align-items: start; }
+.about__story { max-width: 58ch; font-size: 1.05rem; }
+.about__facts { display: grid; gap: 1rem; padding-bottom: 1.15rem; }
+.about__row { display: grid; gap: 0.3rem; padding-bottom: 0.85rem; border-bottom: 1px solid var(--line); }
+.about__row:last-child { padding-bottom: 0; border-bottom: 0; }
+.about__more { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; margin-top: 0.25rem; justify-self: start; }
+@media (min-width: 900px) { .about__grid { grid-template-columns: 1.15fr 1fr; } }
+
 .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .strip img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; box-shadow: var(--shadow); transition: transform 0.25s ease; }
 .strip:hover img { transform: translateY(-2px); }

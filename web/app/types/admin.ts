@@ -1,5 +1,5 @@
 // Shapes the admin API returns and accepts (the API's entity JSON, camelCase).
-import type { ContactChannel, Day, LocalizedText, MediaCategory, OpeningHours, ReviewSource } from './site'
+import type { ContactChannel, Day, LocalizedText, MediaCategory, OpeningHours, ReviewSource, SocialCategory, SocialPlatform } from './site'
 
 interface Editable { id: number, sortOrder: number, isVisible: boolean, needsConfirmation: boolean }
 
@@ -26,6 +26,10 @@ export interface AdminSettings {
   googleReviewCount: number | null
   googleRatingUpdatedOn: string | null
   pricingNote: LocalizedText | null
+  foundedYear: number | null
+  aboutStory: LocalizedText | null
+  aboutPhilosophy: LocalizedText | null
+  facilitiesNote: LocalizedText | null
   ownerReviewerNames: string[]
   needsConfirmation: boolean
 }
@@ -38,7 +42,7 @@ export interface AdminCoach extends Editable {
 export interface AdminService extends Editable {
   name: LocalizedText, description: LocalizedText, icon: string
   audience: LocalizedText | null, includes: LocalizedText[], firstSession: LocalizedText | null
-  format: LocalizedText | null, withCoach: boolean, intensity: number | null
+  format: LocalizedText | null, withCoach: boolean, intensity: number | null, forForeignVisitors: boolean
 }
 
 export interface AdminGoal extends Editable { name: LocalizedText, icon: string, advice: LocalizedText | null, serviceIds: number[] }
@@ -76,8 +80,11 @@ export interface AdminReview extends Editable {
 }
 
 export type RequestStatus = 'New' | 'Contacted' | 'Joined' | 'Closed'
+export type PreferredTime = 'any' | 'morning' | 'afternoon' | 'evening'
+export type TrialDiscipline = 'gym-1-1' | 'pilates-1-1'
 export interface AdminRequest {
-  id: number, name: string, phone: string, message: string | null, preferredContact: 'phone' | 'zalo'
+  id: number, name: string, phone: string, address: string | null, discipline: TrialDiscipline | null
+  message: string | null, preferredContact: 'phone' | 'zalo', preferredTime: PreferredTime | null
   topic: string | null, language: string, status: RequestStatus, adminNote: string | null, createdAt: string
 }
 
@@ -102,5 +109,72 @@ export interface AdminMedia extends Editable {
 
 export interface StoredImage { url: string, width: number, height: number }
 
+export interface AdminSocialPost extends Editable {
+  platform: SocialPlatform
+  category: SocialCategory
+  title: LocalizedText
+  summary: LocalizedText | null
+  url: string
+  thumbnailUrl: string | null
+  publishedOn: string | null
+  isPinned: boolean
+  isEvent: boolean
+  eventDate: string | null
+  eventEndDate: string | null
+}
+
+export interface AdminReportSettings {
+  id: number
+  recipients: string[]
+  weeklyEnabled: boolean
+  weeklyDay: Day
+  monthlyEnabled: boolean
+  monthlyDay: number
+  sendHour: number
+  includeVisits: boolean
+  includeEnquiries: boolean
+  includeReviews: boolean
+  includeSchedule: boolean
+  includeAlertsAndReports: boolean
+  includeContentChecklist: boolean
+  attachSpreadsheet: boolean
+  lastWeeklySentOn: string | null
+  lastMonthlySentOn: string | null
+}
+
+export interface AdminReportPreview {
+  period: string
+  periodLabel: string
+  from: string
+  to: string
+  pageViews: number
+  previousPageViews: number
+  contactClicks: number
+  topPages: { name: string, count: number }[]
+  clicksByChannel: { name: string, count: number }[]
+  totalEnquiries: number
+  previousEnquiries: number
+  newEnquiries: number
+  contactedEnquiries: number
+  joinedEnquiries: number
+  closedEnquiries: number
+  enquiriesByLanguage: Record<string, number>
+  topTopics: { name: string, count: number }[]
+  totalReviewsInPeriod: number
+  averageReviewRating: number | null
+  pendingReviews: number
+  googleRating: number | null
+  googleReviewCount: number | null
+  activeWeeklySlots: number
+  upcomingChanges: number
+  upcomingClosures: number
+  spamBlockedInPeriod: number
+  openProblemReports: number
+  unreadCriticalAlerts: number
+  contentCompletionPercent: number
+  unconfirmedItems: number
+  totalContentItems: number
+  mailConfigured: boolean
+}
 
 export const emptyText = (): LocalizedText => ({ vi: '', en: '', zh: '' })

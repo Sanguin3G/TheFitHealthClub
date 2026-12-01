@@ -26,13 +26,17 @@ const groups = [
       { to: '/admin/anh', label: 'Ảnh', icon: 'ph:images-duotone' },
       { to: '/admin/huan-luyen-vien', label: 'Huấn luyện viên', icon: 'ph:user-circle-duotone' },
       { to: '/admin/bang-gia', label: 'Dịch vụ & bảng giá', icon: 'ph:tag-duotone' },
+      { to: '/admin/tin-tuc', label: 'Bài đăng & mạng XH', icon: 'ph:share-network-duotone' },
       { to: '/admin/danh-gia', label: 'Đánh giá', icon: 'ph:star-duotone', badge: 'reviews' },
     ],
   },
   { label: 'Lịch', items: [{ to: '/admin/lich-tap', label: 'Lịch tập', icon: 'ph:calendar-dots-duotone' }] },
   {
     label: 'Khách hàng',
-    items: [{ to: '/admin/hop-thu', label: 'Hộp thư', icon: 'ph:tray-duotone', badge: 'inbox' }],
+    items: [
+      { to: '/admin/hop-thu', label: 'Hộp thư', icon: 'ph:tray-duotone', badge: 'inbox' },
+      { to: '/admin/bao-cao', label: 'Báo cáo & Xuất file', icon: 'ph:chart-line-up-duotone' },
+    ],
   },
   { label: 'Hệ thống', items: [{ to: '/admin/tai-khoan', label: 'Tài khoản', icon: 'ph:shield-check-duotone' }] },
 ]

@@ -10,8 +10,13 @@ const fmt = useFormat()
 
 const fits = (s: Service) => props.goal?.serviceIds.includes(s.id) ?? false
 const fromPrice = (s: Service) => {
-  const prices = s.plans.map(p => p.priceVnd).filter((v): v is number => v != null)
-  return prices.length ? fmt.price(Math.min(...prices)) : t('prices.contact')
+  const priced = s.plans.filter(p => p.priceVnd != null)
+  if (!priced.length) return t('prices.contact')
+  const dayPass = priced.find(p => p.validityDays === 1 && p.sessions === 1)
+  const monthly = priced.map(p => p.perMonthVnd).filter((v): v is number => v != null)
+  if (dayPass && !monthly.length) return t('pricing.perDay', { price: fmt.price(dayPass.priceVnd) })
+  if (monthly.length) return t('pricing.perMonth', { price: fmt.price(Math.min(...monthly)) })
+  return fmt.price(Math.min(...priced.map(p => p.priceVnd!)))
 }
 </script>
 

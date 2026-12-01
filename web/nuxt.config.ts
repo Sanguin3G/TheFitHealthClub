@@ -98,7 +98,7 @@ export default defineNuxtConfig({
     headers: {
       contentSecurityPolicy: {
         'img-src': ["'self'", 'data:', 'https:'],
-        'frame-src': ["'self'", 'https://maps.google.com', 'https://www.google.com', 'https://challenges.cloudflare.com'],
+        'frame-src': ["'self'", 'https://maps.google.com', 'https://www.google.com', 'https://challenges.cloudflare.com', 'https://www.facebook.com', 'https://www.tiktok.com', 'https://www.instagram.com', 'https://www.youtube-nocookie.com'],
         'script-src': ["'self'", 'https:', "'unsafe-inline'", "'strict-dynamic'", "'nonce-{{nonce}}'", 'https://challenges.cloudflare.com'],
         'connect-src': ["'self'", 'https://challenges.cloudflare.com'],
         'upgrade-insecure-requests': process.env.NODE_ENV === 'production',

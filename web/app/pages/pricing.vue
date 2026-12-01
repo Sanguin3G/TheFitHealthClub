@@ -35,7 +35,6 @@ useSchemaOrg(computed(() => site.value?.faqs.length
         </section>
       </div>
     </section>
-    <AskDialog />
   </div>
 </template>
 

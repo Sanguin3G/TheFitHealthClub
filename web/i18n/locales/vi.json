@@ -7,20 +7,26 @@
     "space": "Không gian",
     "pricing": "Bảng giá",
     "schedule": "Lịch tập",
-    "coaches": "Huấn luyện viên",
+    "coaches": "Đội ngũ",
+    "updates": "Tin tức",
     "reviews": "Đánh giá",
     "contact": "Liên hệ"
   },
   "hero": {
-    "cta": "Liên hệ để tập thử",
+    "cta": "Đăng ký tập trải nghiệm miễn phí",
     "secondary": "Xem bảng giá",
     "rating": "{rating} · {count} đánh giá trên Google"
   },
   "home": {
     "more": "Xem chi tiết",
-    "spaceSummary": "Khu gym, phòng Pilates và khu nghỉ · {n} ảnh",
-    "pricingSummary": "Gym, PT 1:1, Pilates nhóm nhỏ và giãn cơ.",
-    "scheduleSummary": "Pilates nhóm nhỏ, tối đa 4 người mỗi lớp."
+    "aboutEyebrow": "Về The Fit",
+    "aboutTitle": "Phòng tập private tại Bãi Cháy · Thành lập {year}",
+    "aboutPhilosophyLabel": "Triết lý",
+    "aboutFacilitiesLabel": "Cơ sở vật chất",
+    "spaceSummary": "Máy nhập khẩu Impulse, Joinder, phòng Pilates và khu nghỉ · {n} ảnh",
+    "pricingSummary": "Gym 1-1, Gym 1-2, Gym Kid nhóm, Pilates 1-1 và Mat Pilates.",
+    "scheduleSummary": "Lớp nhóm nhỏ, tối đa 4 người mỗi lớp.",
+    "updatesSummary": "Mẹo tập luyện, kết quả học viên và video mới từ phòng tập."
   },
   "pages": {
     "space": {
@@ -38,6 +44,10 @@
     "coaches": {
       "title": "Huấn luyện viên",
       "lead": "Những người theo sát bạn trong từng buổi tập."
+    },
+    "updates": {
+      "title": "Bài đăng & tin phòng tập",
+      "lead": "Kiến thức tập luyện, kết quả hội viên và video ngắn từ Facebook, TikTok của The Fit."
     },
     "reviews": {
       "title": "Đánh giá",
@@ -70,7 +80,19 @@
     "cancelled": "Hủy lớp",
     "changed": "Đổi lịch",
     "noClasses": "Không có lớp",
-    "emptyWeek": "Tuần này chưa có lớp nào."
+    "emptyWeek": "Tuần này chưa có lớp nào.",
+    "viewGrid": "Lưới giờ",
+    "viewWeek": "Lịch tuần",
+    "viewList": "Danh sách",
+    "allClasses": "Cả tuần",
+    "openHours": "Mở cửa",
+    "sundayClosed": "Phòng tập nghỉ Chủ nhật",
+    "ptByAppt": "PT 1-1 theo hẹn",
+    "privateNote": "Lịch tập Gym 1-1 & Pilates 1-1 sắp xếp linh hoạt theo khung giờ riêng của bạn.",
+    "bookTrial": "Đăng ký tập thử",
+    "classDetail": "Chi tiết lớp học",
+    "reserveClass": "Hỏi / giữ chỗ lớp này",
+    "legendHint": "Bấm loại lớp để lọc:"
   },
   "reviews": {
     "on": "trên {source}",
@@ -166,6 +188,10 @@
     "popular": "Phổ biến",
     "until": "đến {date}",
     "from": "từ {price}",
+    "perDay": "{price} / ngày",
+    "perMonth": "{price} / tháng",
+    "fromPerMonth": "từ {price} / tháng",
+    "fromPerSession": "từ {price} / buổi",
     "plans": "{n} gói",
     "goalTitle": "Bạn muốn đạt điều gì?",
     "goalHint": "Chọn một mục tiêu để xem dịch vụ phù hợp.",
@@ -222,13 +248,28 @@
     "error": "Không tải được ảnh."
   },
   "ask": {
-    "title": "Hỏi tư vấn",
-    "lead": "Để lại số điện thoại, phòng tập sẽ liên hệ lại trong ngày.",
-    "name": "Tên của bạn",
+    "title": "Đăng ký tập trải nghiệm miễn phí",
+    "lead": "Để lại thông tin, HLV sẽ liên hệ sắp xếp buổi tập trải nghiệm phù hợp với bạn.",
+    "name": "Họ và tên",
+    "address": "Địa chỉ (không bắt buộc)",
     "phone": "Số điện thoại",
+    "discipline": "Bộ môn muốn trải nghiệm",
+    "disciplines": {
+      "gym": "Gym (1:1)",
+      "pilates": "Pilates (1:1)",
+      "group": "Lớp nhóm / Khác"
+    },
+    "freeTrialTopic": "Tập trải nghiệm miễn phí",
     "via": "Liên hệ lại qua",
     "viaPhone": "Gọi điện",
     "viaZalo": "Zalo",
+    "time": "Khung giờ tiện nghe máy / nhắn tin",
+    "times": {
+      "any": "Lúc nào cũng được",
+      "morning": "Sáng (8:00–12:00)",
+      "afternoon": "Chiều (12:00–17:00)",
+      "evening": "Tối (17:00–21:00)"
+    },
     "topic": "Quan tâm đến",
     "topicAny": "Chưa chọn, cần tư vấn",
     "message": "Lời nhắn (không bắt buộc)",
@@ -295,7 +336,105 @@
     "screenshots": "Ảnh chụp màn hình (không bắt buộc, tối đa 3)",
     "add": "Thêm ảnh",
     "remove": "Bỏ ảnh này",
-    "reviewHint": "Ảnh sẽ hiện cùng đánh giá. Thông tin vị trí trong ảnh được xoá tự động.",
+    "reviewHint": "Ảnh sẽ hiện cùng đánh giá. Thông tin vị trí trong ảnh được xóa tự động.",
     "reportHint": "Chụp màn hình chỗ bị lỗi giúp sửa nhanh hơn. Ảnh chỉ người quản lý xem được."
+  },
+  "updates": {
+    "all": "Tất cả",
+    "events": "Sự kiện",
+    "upcomingEvents": "Sự kiện sắp tới",
+    "categories": {
+      "Info": "Kiến thức & mẹo tập",
+      "Transformation": "Trước & sau",
+      "ShortVideo": "Video ngắn",
+      "Studio": "Tin phòng tập"
+    },
+    "pinned": "Ghim nổi bật",
+    "watchHere": "Xem tại đây",
+    "hideEmbed": "Thu gọn",
+    "openOn": "Mở trên {platform}",
+    "followUs": "Theo dõi thêm trên kênh chính thức",
+    "empty": "Chưa có bài đăng nào trong mục này.",
+    "embedPrivacyNote": "Trình phát chỉ tải từ {platform} sau khi bạn bấm Xem."
+  },
+  "privacy": {
+    "link": "Chính sách bảo mật",
+    "eyebrow": "Quyền riêng tư",
+    "title": "Chính sách bảo mật & dữ liệu cá nhân",
+    "lead": "Chúng tôi chỉ thu thập thông tin cần thiết để liên hệ tư vấn theo đúng khung giờ bạn chọn, minh bạch và không gọi làm phiền.",
+    "summaryTitle": "Tóm tắt nhanh",
+    "summary": {
+      "noSpam": {
+        "title": "Không gọi làm phiền",
+        "body": "Chỉ liên hệ khi bạn gửi yêu cầu, ưu tiên đúng kênh (Zalo hoặc điện thoại) và khung giờ đã chọn."
+      },
+      "masked": {
+        "title": "Che thông tin nhạy cảm",
+        "body": "Số điện thoại và email luôn được che bớt trong email thông báo và trong trang quản trị."
+      },
+      "exif": {
+        "title": "Xóa dữ liệu vị trí ảnh",
+        "body": "Thông tin GPS/EXIF trong ảnh tải lên được xóa tự động ngay khi máy chủ tiếp nhận."
+      },
+      "fastDelete": {
+        "title": "Xoá khi bạn yêu cầu",
+        "body": "Bạn có thể yêu cầu xem, sửa hoặc xoá dữ liệu bất cứ lúc nào; phòng tập xử lý sớm nhất có thể, trong thời hạn luật định."
+      }
+    },
+    "collectedTitle": "Thông tin thu thập & mục đích sử dụng",
+    "collectedIntro": "Thực hiện theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực từ 01/01/2026) và Nghị định số 356/2025/NĐ-CP, dưới đây là toàn bộ dữ liệu trang web tiếp nhận:",
+    "colForm": "Biểu mẫu / tính năng",
+    "colData": "Dữ liệu",
+    "colPurpose": "Mục đích & hiển thị",
+    "rows": {
+      "contactForm": "Đăng ký tập thử / Hỏi tư vấn",
+      "contactData": "Họ tên, số điện thoại, địa chỉ (không bắt buộc), bộ môn muốn tập thử (Gym 1:1 / Pilates 1:1), kênh & khung giờ tiện liên hệ, gói quan tâm, lời nhắn",
+      "contactPurpose": "Liên hệ tư vấn và sắp xếp buổi tập theo yêu cầu. Không bao giờ hiển thị công khai hay bán cho bên thứ ba.",
+      "reviewForm": "Viết đánh giá",
+      "reviewData": "Tên (có thể chọn viết tắt), số sao, nội dung, ảnh đính kèm (tùy chọn), email/SĐT xác nhận (tùy chọn)",
+      "reviewPurpose": "Tên, nội dung và ảnh chỉ hiện sau khi phòng tập duyệt. Dữ liệu vị trí (EXIF) trong ảnh bị xóa tự động; email/SĐT chỉ chủ phòng tập xem được.",
+      "reportForm": "Báo lỗi trang web",
+      "reportData": "Mô tả lỗi, ảnh chụp màn hình (tùy chọn), trang đang mở, trình duyệt, liên hệ (tùy chọn)",
+      "reportPurpose": "Tìm và sửa lỗi kỹ thuật. Ảnh chụp màn hình chỉ người quản lý xem được.",
+      "spamTitle": "Chống tin rác & nhúng ngoài",
+      "spamData": "Cloudflare Turnstile & giới hạn 5 lần gửi / 10 phút theo IP",
+      "spamPurpose": "Ngăn bot gửi thư rác. Nội dung Facebook/TikTok chỉ tải khung nhúng khi bạn chủ động bấm \"Xem tại đây\".",
+      "statsTitle": "Đếm lượt xem trang",
+      "statsData": "Chỉ đếm tổng số lượt xem mỗi trang và số lần bấm Zalo / gọi / chỉ đường mỗi ngày. Không dùng cookie, không lưu IP hay bất kỳ thông tin nào về bạn.",
+      "statsPurpose": "Giúp phòng tập biết trang web có ích không (báo cáo tuần / tháng)."
+    },
+    "securityTitle": "Bảo mật & thời gian lưu trữ",
+    "securityBody": "Số điện thoại và email của khách luôn được che bớt trong email thông báo và trang quản trị (chỉ hiện khi người quản lý bấm \"Hiện\"). Dữ liệu được lưu trên máy chủ thuê của dịch vụ Railway tại Singapore; bước chống tin rác do Cloudflare Turnstile thực hiện. Dữ liệu chỉ được giữ trong thời gian cần cho việc tư vấn và vận hành trang web, và được xoá sớm hơn khi bạn yêu cầu.",
+    "rightsTitle": "Quyền của bạn theo Luật 91/2025/QH15",
+    "rightsIntro": "Theo Điều 4 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP, bạn luôn có đầy đủ các quyền sau:",
+    "rights": {
+      "know": {
+        "title": "Quyền được biết",
+        "body": "Được thông báo rõ ràng về loại dữ liệu thu thập và mục đích sử dụng trước khi gửi."
+      },
+      "consent": {
+        "title": "Đồng ý & rút lại sự đồng ý",
+        "body": "Chủ động chọn gửi thông tin và có thể rút lại sự đồng ý bất cứ lúc nào."
+      },
+      "edit": {
+        "title": "Truy cập & chỉnh sửa",
+        "body": "Yêu cầu xem lại hoặc cập nhật, đính chính thông tin cá nhân đã gửi cho phòng tập."
+      },
+      "delete": {
+        "title": "Yêu cầu xóa dữ liệu",
+        "body": "Yêu cầu xoá dữ liệu của bạn; phòng tập xử lý sớm nhất có thể, trong thời hạn luật định."
+      },
+      "restrict": {
+        "title": "Hạn chế & phản đối xử lý",
+        "body": "Yêu cầu ngừng liên hệ hoặc hạn chế xử lý dữ liệu của bạn bất cứ lúc nào."
+      },
+      "complain": {
+        "title": "Khiếu nại, tố cáo",
+        "body": "Quyền phản ánh trực tiếp với The Fit hoặc cơ quan nhà nước có thẩm quyền theo quy định pháp luật."
+      }
+    },
+    "controllerTitle": "Đơn vị kiểm soát & bảo vệ dữ liệu",
+    "controllerLabel": "Phòng tập",
+    "updated": "Cập nhật: 12/2026"
   }
 }

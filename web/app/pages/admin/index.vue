@@ -49,6 +49,7 @@ const confirmAreas: { key: string, label: string, to: string }[] = [
   { key: 'classSlots', label: 'lớp trong lịch tập', to: '/admin/lich-tap' },
   { key: 'classTypes', label: 'loại lớp', to: '/admin/lich-tap' },
   { key: 'media', label: 'ảnh', to: '/admin/anh' },
+  { key: 'socialPosts', label: 'bài đăng mạng xã hội', to: '/admin/tin-tuc' },
   { key: 'goals', label: 'mục tiêu ở trang Bảng giá', to: '/admin/bang-gia' },
   { key: 'faqs', label: 'câu hỏi thường gặp', to: '/admin/bang-gia' },
 ]
@@ -81,13 +82,15 @@ const quick = [
   { to: '/admin/anh', icon: 'ph:camera-plus-duotone', label: 'Thêm ảnh' },
   { to: '/admin/bang-gia', icon: 'ph:currency-circle-dollar-duotone', label: 'Đổi giá' },
   { to: '/admin/lich-tap', icon: 'ph:calendar-plus-duotone', label: 'Sửa lịch tập' },
+  { to: '/admin/tin-tuc', icon: 'ph:share-network-duotone', label: 'Đăng bài mạng XH' },
+  { to: '/admin/bao-cao', icon: 'ph:file-xls-duotone', label: 'Báo cáo & Excel' },
   { to: '/admin/thong-tin', icon: 'ph:megaphone-simple-duotone', label: 'Đăng thông báo' },
 ]
 
 const areaLabels: Record<string, string> = {
   'settings': 'Thông tin chung', 'coaches': 'Huấn luyện viên', 'services': 'Dịch vụ', 'plans': 'Bảng giá', 'goals': 'Mục tiêu',
   'faqs': 'Câu hỏi', 'class-types': 'Loại lớp', 'class-slots': 'Lịch tập', 'class-exceptions': 'Lịch tập', 'special-hours': 'Ngày đặc biệt',
-  'reviews': 'Đánh giá', 'media': 'Ảnh',
+  'reviews': 'Đánh giá', 'media': 'Ảnh', 'social-posts': 'Bài đăng & mạng XH', 'reports': 'Báo cáo email',
 }
 const actionLabels: Record<string, string> = { added: 'Thêm', updated: 'Sửa', deleted: 'Xoá', reordered: 'Đổi thứ tự' }
 const ago = (iso: string) => {

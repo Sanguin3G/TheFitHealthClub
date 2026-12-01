@@ -8,19 +8,25 @@
     "pricing": "价格",
     "schedule": "课程表",
     "coaches": "教练",
+    "updates": "动态",
     "reviews": "评价",
     "contact": "联系"
   },
   "hero": {
-    "cta": "联系我们预约体验",
+    "cta": "预约免费体验课",
     "secondary": "查看价格",
     "rating": "{rating} · Google 上 {count} 条评价"
   },
   "home": {
     "more": "查看详情",
-    "spaceSummary": "健身区、普拉提室与休息区 · {n} 张照片",
-    "pricingSummary": "健身、一对一私教、小班普拉提与拉伸。",
-    "scheduleSummary": "小班普拉提，每班最多 4 人。"
+    "aboutEyebrow": "关于 The Fit",
+    "aboutTitle": "拜寨私人训练工作室 · 成立于 {year} 年",
+    "aboutPhilosophyLabel": "指导理念",
+    "aboutFacilitiesLabel": "硬件器械",
+    "spaceSummary": "Impulse、Joinder 进口器械、普拉提室与休息区 · {n} 张照片",
+    "pricingSummary": "一对一健身、双人私教、少儿体能、一对一普拉提与垫上普拉提。",
+    "scheduleSummary": "小班普拉提，每班最多 4 人。",
+    "updatesSummary": "训练技巧、会员蜕变记录与工作室短视频。"
   },
   "pages": {
     "space": {
@@ -38,6 +44,10 @@
     "coaches": {
       "title": "教练",
       "lead": "每一节课都陪伴并指导您的教练。"
+    },
+    "updates": {
+      "title": "动态与训练分享",
+      "lead": "来自 The Fit 官方 Facebook 与 TikTok 的训练要点、会员变化及短视频。"
     },
     "reviews": {
       "title": "评价",
@@ -70,7 +80,19 @@
     "cancelled": "已取消",
     "changed": "已调整",
     "noClasses": "无课程",
-    "emptyWeek": "本周暂无课程。"
+    "emptyWeek": "本周暂无课程。",
+    "viewGrid": "时间表",
+    "viewWeek": "周视图",
+    "viewList": "列表",
+    "allClasses": "整周",
+    "openHours": "营业",
+    "sundayClosed": "周日休息",
+    "ptByAppt": "1对1私教需预约",
+    "privateNote": "一对一健身与一对一普拉提私教课可根据您的方便时间灵活预约。",
+    "bookTrial": "预约免费体验",
+    "classDetail": "课程详情",
+    "reserveClass": "咨询 / 预约此课程",
+    "legendHint": "按课程筛选："
   },
   "reviews": {
     "on": "来自 {source}",
@@ -166,6 +188,10 @@
     "popular": "热门",
     "until": "截至 {date}",
     "from": "{price} 起",
+    "perDay": "{price} / 天",
+    "perMonth": "{price} / 月",
+    "fromPerMonth": "{price} / 月起",
+    "fromPerSession": "{price} / 节起",
     "plans": "{n} 个方案",
     "goalTitle": "您的目标是什么？",
     "goalHint": "选择一个目标，查看适合的服务。",
@@ -222,13 +248,28 @@
     "error": "图片无法加载。"
   },
   "ask": {
-    "title": "咨询",
-    "lead": "留下电话，工作人员当天回复您。",
-    "name": "您的名字",
+    "title": "预约免费体验课",
+    "lead": "留下联系方式，教练将为您安排合适的免费体验课。",
+    "name": "您的姓名",
+    "address": "地址（可选）",
     "phone": "电话号码",
+    "discipline": "想体验的项目",
+    "disciplines": {
+      "gym": "健身 (1对1)",
+      "pilates": "普拉提 (1对1)",
+      "group": "小班 / 其他"
+    },
+    "freeTrialTopic": "免费体验课",
     "via": "联系方式",
     "viaPhone": "电话",
     "viaZalo": "Zalo",
+    "time": "方便联系您的时段",
+    "times": {
+      "any": "随时都可以",
+      "morning": "上午 (8:00–12:00)",
+      "afternoon": "下午 (12:00–17:00)",
+      "evening": "晚上 (17:00–21:00)"
+    },
     "topic": "感兴趣的项目",
     "topicAny": "还没决定，需要建议",
     "message": "留言（可选）",
@@ -297,5 +338,103 @@
     "remove": "删除此照片",
     "reviewHint": "照片将与评价一起显示。照片中的位置信息会自动删除。",
     "reportHint": "附上问题截图能帮助我们更快修复。仅健身房管理员可见。"
+  },
+  "updates": {
+    "all": "全部",
+    "events": "活动",
+    "upcomingEvents": "近期活动",
+    "categories": {
+      "Info": "训练与饮食贴士",
+      "Transformation": "训练前后对比",
+      "ShortVideo": "短视频",
+      "Studio": "工作室动态"
+    },
+    "pinned": "置顶",
+    "watchHere": "在此观看",
+    "hideEmbed": "收起",
+    "openOn": "在 {platform} 打开",
+    "followUs": "关注官方账号",
+    "empty": "该分类暂无内容。",
+    "embedPrivacyNote": "点击“在此观看”后才会从 {platform} 加载播放器。"
+  },
+  "privacy": {
+    "link": "隐私政策",
+    "eyebrow": "隐私保护",
+    "title": "隐私与个人数据保护政策",
+    "lead": "我们仅收集在您选择的时段回复咨询所需的信息，透明公开，绝不拨打骚扰推销电话。",
+    "summaryTitle": "核心承诺一览",
+    "summary": {
+      "noSpam": {
+        "title": "不打推销骚扰电话",
+        "body": "仅在您主动提交请求后，按您选定的渠道（Zalo 或电话）和便利时段联系您。"
+      },
+      "masked": {
+        "title": "后台与邮件脱敏保护",
+        "body": "访客电话和邮箱在通知邮件与管理后台中均保持隐藏，仅授权查看时显示。"
+      },
+      "exif": {
+        "title": "自动清除照片定位",
+        "body": "上传照片中的 GPS/EXIF 位置信息会在服务器保存前自动清除。"
+      },
+      "fastDelete": {
+        "title": "应要求删除",
+        "body": "您可随时要求查看、更正或删除您的数据；健身房会在法定期限内尽快处理。"
+      }
+    },
+    "collectedTitle": "收集的信息及用途",
+    "collectedIntro": "依据越南《个人数据保护法》（第 91/2025/QH15 号，2026年1月1日起施行）及第 356/2025/ND-CP 号法令，本网站收集的数据如下：",
+    "colForm": "功能 / 表单",
+    "colData": "收集内容",
+    "colPurpose": "用途与可见范围",
+    "rows": {
+      "contactForm": "免费体验 / 在线咨询",
+      "contactData": "姓名、电话、地址（可选）、想体验的项目（一对一健身 / 一对一普拉提）、联系方式与时段、感兴趣的套餐、留言",
+      "contactPurpose": "按您的要求回复并安排体验课程，绝不公开或出售给第三方。",
+      "reviewForm": "撰写评价",
+      "reviewData": "署名（可选缩写）、星级、评价文本、可选照片、可选邮箱/电话",
+      "reviewPurpose": "姓名、文本和照片经工作室审核后才会公开。照片中的位置信息（EXIF）会自动清除；邮箱/电话仅店主可见。",
+      "reportForm": "报告网站问题",
+      "reportData": "问题描述、可选截图、当前页面地址、浏览器信息、可选联系方式",
+      "reportPurpose": "排查并修复网站问题，截图仅管理员可见。",
+      "spamTitle": "防垃圾与内嵌保护",
+      "spamData": "Cloudflare Turnstile 验证及每 IP 每 10 分钟最多 5 次提交限制",
+      "spamPurpose": "防止机器人垃圾信息。Facebook/TikTok 播放器仅在您主动点击“在此观看”时才加载。",
+      "statsTitle": "页面浏览统计",
+      "statsData": "仅统计每天各页面的浏览总数，以及点击 Zalo / 电话 / 路线的次数。不使用 Cookie，不记录 IP 或任何个人信息。",
+      "statsPurpose": "让健身房了解网站是否有帮助（周报 / 月报）。"
+    },
+    "securityTitle": "存储、脱敏与保存期限",
+    "securityBody": "访客的电话和邮箱在通知邮件和管理后台中始终部分隐藏（管理员点击“显示”后才完整显示）。数据存放在新加坡的 Railway 租用服务器上；防垃圾验证由 Cloudflare Turnstile 完成。数据仅在咨询和网站运营所需期间保存，您提出要求时会提前删除。",
+    "rightsTitle": "您在第 91/2025/QH15 号法律下的权利",
+    "rightsIntro": "依据《个人数据保护法》第4条及第 356/2025/ND-CP 号法令，您对个人数据享有以下完整权利：",
+    "rights": {
+      "know": {
+        "title": "知情权",
+        "body": "提交前清楚了解收集的数据类型及具体使用目的。"
+      },
+      "consent": {
+        "title": "同意与撤回同意",
+        "body": "自主决定是否提供信息，并可随时撤回授权同意。"
+      },
+      "edit": {
+        "title": "查阅与更正",
+        "body": "申请查看或修改、更新您已提交的个人资料。"
+      },
+      "delete": {
+        "title": "请求删除数据",
+        "body": "要求删除您的数据；健身房会在法定期限内尽快处理。"
+      },
+      "restrict": {
+        "title": "限制与拒绝处理",
+        "body": "可随时要求停止联系您或限制使用您的数据。"
+      },
+      "complain": {
+        "title": "投诉与申诉",
+        "body": "依越南法律规定向 The Fit 或主管机关提出投诉或维权。"
+      }
+    },
+    "controllerTitle": "数据控制与保护方",
+    "controllerLabel": "工作室",
+    "updated": "更新于：2026年12月"
   }
 }

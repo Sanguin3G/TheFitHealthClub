@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const localePath = useLocalePath()
 const { data: site } = useSite()
 const localized = useLocalized()
 const links = useContactLinks(site)
@@ -29,6 +30,7 @@ const report = useReport()
     </div>
     <p class="wrap muted footer__copy">
       © {{ new Date().getFullYear() }} {{ site.brandName }}
+      · <NuxtLink :to="localePath({ name: 'privacy' })" class="footer__link"><Icon name="ph:shield-check-duotone" /> {{ t('privacy.link') }}</NuxtLink>
       · <button type="button" class="footer__report" @click="report.open()"><Icon name="ph:bug-beetle-duotone" /> {{ t('report.link') }}</button>
     </p>
   </footer>
@@ -41,7 +43,9 @@ const report = useReport()
 .footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; align-content: start; }
 .footer__list a { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
 .footer__list a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
-.footer__copy { margin-top: 2rem; font-size: 0.8rem; }
+.footer__copy { margin-top: 2rem; font-size: 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.footer__link { text-decoration-color: var(--line); display: inline-flex; align-items: center; gap: 0.25rem; }
+.footer__link:hover { text-decoration-color: var(--accent); }
 .footer__report { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); display: inline-flex; align-items: center; gap: 0.25rem; }
 .footer__report:hover { text-decoration-color: var(--accent); }
 @media (min-width: 768px) {

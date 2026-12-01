@@ -7,9 +7,10 @@ export interface Explained { title: string, detail: string, code?: string }
 
 // API field keys → the label the owner sees on the form.
 const FIELDS: Record<string, string> = {
-  name: 'Tên', brandName: 'Tên phòng tập', phone: 'Số điện thoại', contacts: 'Liên hệ', file: 'Ảnh', url: 'Ảnh',
+  name: 'Tên', brandName: 'Tên phòng tập', phone: 'Số điện thoại', contacts: 'Liên hệ', file: 'Ảnh', url: 'Link',
   color: 'Màu', durationMinutes: 'Thời lượng', text: 'Nội dung', authorName: 'Tên khách', question: 'Câu hỏi',
-  answer: 'Trả lời', intensity: 'Cường độ', code: 'Mã xác minh', description: 'Mô tả',
+  answer: 'Trả lời', intensity: 'Cường độ', code: 'Mã xác minh', description: 'Mô tả', title: 'Tiêu đề',
+  recipients: 'Email nhận báo cáo', monthlyDay: 'Ngày gửi hằng tháng', sendHour: 'Giờ gửi', smtp: 'Máy chủ email',
 }
 
 /** Turns any API failure into plain Vietnamese. Never shows a bare status number. */

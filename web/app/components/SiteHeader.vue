@@ -4,15 +4,24 @@ const localePath = useLocalePath()
 const { data: site } = useSite()
 const nav = useNav()
 const drawerOpen = ref(false)
+
+const fullBrand = computed(() => site.value?.brandName?.trim() || 'The Fit Gym & Pilates')
+const brandParts = computed(() => {
+  const m = fullBrand.value.match(/^(the\s+fit)\s+(.+)$/i)
+  return m ? { main: m[1]!, sub: m[2]! } : { main: fullBrand.value, sub: '' }
+})
 </script>
 
 <template>
   <header class="header cove">
     <div class="wrap header__row">
-      <NuxtLink :to="localePath('/')" class="header__brand">
+      <NuxtLink :to="localePath('/')" class="header__brand" :aria-label="fullBrand">
         <img v-if="site?.logoUrl" :src="site.logoUrl" alt="" width="36" height="36" class="header__logo">
         <span v-else class="header__mark" aria-hidden="true">TF</span>
-        <span class="header__name">{{ site?.brandName ?? 'The Fit' }}</span>
+        <span class="header__wordmark">
+          <span class="header__name">{{ brandParts.main }}</span>
+          <span v-if="brandParts.sub" class="header__sub">{{ brandParts.sub }}</span>
+        </span>
       </NuxtLink>
 
       <nav class="header__nav" :aria-label="t('nav.main')">
@@ -48,30 +57,33 @@ const drawerOpen = ref(false)
   backdrop-filter: blur(10px);
   view-transition-name: site-header;
 }
-.header__row { display: flex; align-items: center; gap: 1.5rem; height: 3.75rem; }
+.header__row { display: flex; align-items: center; gap: 0.85rem; height: 4rem; max-width: 78rem; }
 
-.header__brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; white-space: nowrap; letter-spacing: 0.1em; font-size: 0.9rem; }
+.header__brand { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; text-decoration: none; white-space: nowrap; }
 .header__logo { width: 2.25rem; height: 2.25rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--accent), 0 0 12px -2px var(--glow); }
 .header__mark {
   display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
-  background: var(--brand); color: var(--on-brand); border: 1px solid var(--accent); font-size: 0.7rem; letter-spacing: 0;
+  background: var(--brand); color: var(--on-brand); border: 1px solid var(--accent); font-size: 0.7rem; font-weight: 700;
 }
+.header__wordmark { display: flex; flex-direction: column; line-height: 1.08; gap: 0.08rem; }
+.header__name { font-size: 0.94rem; font-weight: 700; letter-spacing: 0.05em; color: var(--text); }
+.header__sub { font-size: 0.64rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); }
 
-.header__nav { display: none; gap: 0.25rem; margin-inline: auto; }
+.header__nav { display: none; gap: 0.1rem; margin-inline: auto; min-width: 0; }
 .header__link {
-  position: relative; display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.45rem 0.65rem; border-radius: 6px;
-  color: var(--muted); text-decoration: none; font-size: 0.9rem; white-space: nowrap;
+  position: relative; display: inline-flex; align-items: center; gap: 0.32rem;
+  padding: 0.4rem 0.5rem; border-radius: 6px;
+  color: var(--muted); text-decoration: none; font-size: 0.86rem; white-space: nowrap;
   transition: color 0.15s ease, background 0.15s ease;
 }
 .header__link:hover { color: var(--text); background: var(--bg-alt); }
 .header__link.router-link-exact-active { color: var(--text); }
 .header__link.router-link-exact-active::after {
-  content: ''; position: absolute; inset: auto 0.65rem -0.2rem; height: 2px; border-radius: 2px;
+  content: ''; position: absolute; inset: auto 0.5rem -0.2rem; height: 2px; border-radius: 2px;
   background: var(--accent); box-shadow: 0 0 10px var(--glow);
 }
 
-.header__tools { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; }
+.header__tools { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
 .header__menu {
   display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.25rem;
   font: inherit; font-size: 0.85rem; color: var(--text); cursor: pointer;
@@ -80,9 +92,18 @@ const drawerOpen = ref(false)
 .header__menu:hover { background: var(--bg-alt); }
 
 @media (max-width: 479px) {
-  .header__name { display: none; } /* the logo already reads "The Fit" */
+  .header__row { gap: 0.45rem; }
+  .header__brand { gap: 0.45rem; }
+  .header__logo { width: 2rem; height: 2rem; }
+  .header__name { font-size: 0.88rem; }
+  .header__sub { font-size: 0.58rem; letter-spacing: 0.09em; }
+  .header__tools { gap: 0.1rem; }
+  .header__menu { padding: 0.35rem 0.55rem; font-size: 0.82rem; margin-left: 0.1rem; gap: 0.3rem; }
 }
-@media (min-width: 1100px) {
+@media (max-width: 349px) {
+  .header__sub { display: none; }
+}
+@media (min-width: 1120px) {
   .header__nav { display: flex; }
   .header__tools { margin-left: 0; }
   .header__menu { display: none; }

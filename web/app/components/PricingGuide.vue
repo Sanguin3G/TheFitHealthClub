@@ -5,7 +5,7 @@ import type { Goal, Service } from '~/types/site'
 // Only one panel shows at a time, so the page stays short. Tab and goal live in the URL (?dich-vu=2&muc-tieu=3).
 // Tab order = service order in the admin; the first service opens by default.
 const props = defineProps<{ services: Service[], goals: Goal[] }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localized = useLocalized()
 const route = useRoute()
 const router = useRouter()
@@ -16,7 +16,10 @@ const fits = (s: Service) => goal.value?.serviceIds.includes(s.id) ?? false
 const tab = computed(() => {
   const q = String(route.query['dich-vu'] ?? '')
   if (q === COMPARE) return COMPARE
-  return props.services.find(s => String(s.id) === q)?.id ?? props.services[0]?.id ?? COMPARE
+  const chosen = props.services.find(s => String(s.id) === q)?.id
+  if (chosen) return chosen
+  const forVisitors = locale.value !== 'vi' ? props.services.find(s => s.forForeignVisitors)?.id : undefined
+  return forVisitors ?? props.services[0]?.id ?? COMPARE
 })
 const current = computed(() => props.services.find(s => s.id === tab.value) ?? null)
 

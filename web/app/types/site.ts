@@ -29,12 +29,12 @@ export interface Coach {
 export interface Plan {
   id: number, name: LocalizedText, sessions: number | null, validityDays: number | null
   priceVnd: number | null, regularPriceVnd: number | null, promoUntil: string | null
-  perSessionVnd: number | null, isHighlighted: boolean, note: LocalizedText | null
+  perSessionVnd: number | null, perMonthVnd: number | null, isHighlighted: boolean, note: LocalizedText | null
 }
 export interface Service {
   id: number, name: LocalizedText, description: LocalizedText, icon: string
   audience: LocalizedText | null, includes: LocalizedText[], firstSession: LocalizedText | null
-  format: LocalizedText | null, withCoach: boolean, intensity: number | null
+  format: LocalizedText | null, withCoach: boolean, intensity: number | null, forForeignVisitors: boolean
   plans: Plan[]
 }
 export interface Goal { id: number, name: LocalizedText, icon: string, advice: LocalizedText | null, serviceIds: number[] }
@@ -55,6 +55,23 @@ export interface Review {
 }
 
 export interface Media { id: number, url: string, alt: LocalizedText, category: MediaCategory, width: number, height: number }
+
+export type SocialPlatform = 'Facebook' | 'TikTok' | 'Instagram' | 'YouTube' | 'Other'
+export type SocialCategory = 'Info' | 'Transformation' | 'ShortVideo' | 'Studio'
+export interface SocialPost {
+  id: number
+  platform: SocialPlatform
+  category: SocialCategory
+  title: LocalizedText
+  summary: LocalizedText | null
+  url: string
+  thumbnailUrl: string | null
+  publishedOn: string | null
+  isPinned: boolean
+  isEvent: boolean
+  eventDate: string | null
+  eventEndDate: string | null
+}
 
 export interface Site {
   brandName: string
@@ -77,6 +94,10 @@ export interface Site {
   googleReviewCount: number | null
   googleRatingUpdatedOn: string | null
   pricingNote: LocalizedText | null
+  foundedYear: number | null
+  aboutStory: LocalizedText | null
+  aboutPhilosophy: LocalizedText | null
+  facilitiesNote: LocalizedText | null
   logoUrl: string | null
   heroImageUrl: string | null
   shareImageUrl: string | null
@@ -87,4 +108,5 @@ export interface Site {
   classTypes: ClassType[]
   reviews: Review[]
   gallery: Media[]
+  socialPosts: SocialPost[]
 }

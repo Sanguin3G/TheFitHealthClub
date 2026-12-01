@@ -176,6 +176,9 @@ const options = computed<CalendarOptions>(() => ({
   select: onSelect,
   eventClick: onClick,
   datesSet: onDates,
+  // The weekly template has no real dates, so mark today's weekday the way the dated view marks today.
+  dayHeaderClassNames: (arg: { date: Date }) => (mode.value === 'template' && arg.date.getDay() === new Date().getDay() ? ['is-weekday-today'] : []),
+  dayCellClassNames: (arg: { date: Date }) => (mode.value === 'template' && arg.date.getDay() === new Date().getDay() ? ['is-weekday-today'] : []),
 }))
 
 // ── Class type dialog ──
@@ -533,11 +536,23 @@ watchEffect(() => {
 .push-right { margin-left: auto; }
 
 /* FullCalendar, dressed in the admin's colours. */
-.cal :deep(.fc) { --fc-border-color: var(--line); --fc-today-bg-color: color-mix(in srgb, var(--accent) 8%, transparent); --fc-now-indicator-color: #c0392b; --fc-page-bg-color: var(--surface); font-size: 0.85rem; }
+.cal :deep(.fc) { --fc-border-color: var(--line); --fc-today-bg-color: color-mix(in srgb, var(--accent) 14%, transparent); --fc-now-indicator-color: #c0392b; --fc-page-bg-color: var(--surface); font-size: 0.85rem; }
 .cal :deep(.fc .fc-button) { background: var(--surface); color: var(--text); border-color: var(--line); text-transform: none; box-shadow: none; }
 .cal :deep(.fc .fc-button:hover), .cal :deep(.fc .fc-button-active) { background: var(--bg-alt) !important; color: var(--text) !important; }
 .cal :deep(.fc .fc-toolbar-title) { font-size: 1.05rem; }
 .cal :deep(.fc .fc-col-header-cell-cushion) { text-transform: capitalize; text-decoration: none; color: var(--text); padding: 0.4rem 0; }
+.cal :deep(.fc th.fc-col-header-cell.fc-day-today) { border-top: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.cal :deep(.fc th.fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion) {
+  display: inline-block; margin: 0.2rem 0; padding: 0.18rem 0.65rem; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700;
+}
+.cal :deep(.fc th.fc-col-header-cell.fc-day-sun:not(.fc-day-today) .fc-col-header-cell-cushion) { color: #b53a2d; font-weight: 700; }
+.cal :deep(.fc td.fc-day-sun:not(.fc-day-today)) { background: color-mix(in srgb, #c0392b 4.5%, transparent); }
+.cal :deep(.fc th.fc-col-header-cell.fc-day-today.fc-day-sun .fc-col-header-cell-cushion) { background: #b53a2d; color: #fff; }
+.cal :deep(.fc .fc-timegrid-now-indicator-line) { border-width: 2px 0 0; }
+.cal :deep(.fc td.is-weekday-today) { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.cal :deep(.fc th.is-weekday-today) { border-top: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.cal :deep(.fc th.is-weekday-today .fc-col-header-cell-cushion)::after { content: ' · hôm nay'; font-weight: 600; color: var(--accent); }
 .cal :deep(.fc .fc-timegrid-slot-label-cushion) { color: var(--muted); }
 .cal :deep(.fc-event) { border-radius: 5px; cursor: pointer; border-left-width: 3px; }
 .cal :deep(.fc-event.ev--hidden) { opacity: 0.45; background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0.25) 4px, transparent 4px, transparent 8px); }
