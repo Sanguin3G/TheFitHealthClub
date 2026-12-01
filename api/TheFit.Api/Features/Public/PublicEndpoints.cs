@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using TheFit.Api.Data;
 using TheFit.Api.Domain;
@@ -7,35 +8,44 @@ namespace TheFit.Api.Features.Public;
 /// <summary>Read-only content for the public site. All languages are returned; the web app picks one.</summary>
 public static class PublicEndpoints
 {
+    private const int MaxScheduleDays = 31;
+
     public static void MapPublicEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/public").CacheOutput();
+        var group = app.MapGroup("/api/public").CacheOutput(p => p.Expire(TimeSpan.FromSeconds(60)).SetVaryByQuery("from", "days"));
         group.MapGet("/site", GetSite);
+        group.MapGet("/schedule", GetSchedule);
     }
 
-    private static async Task<IResult> GetSite(AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetSite(AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         var site = await db.SiteSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
         if (site is null) return Results.NotFound();
+        var today = VietnamTime.Today(clock);
 
-        var coaches = await db.Coaches.AsNoTracking()
-            .Where(x => x.IsVisible).OrderBy(x => x.SortOrder)
-            .Select(x => new CoachDto(x.Id, x.Name, x.Role, x.Bio, x.PhotoUrl))
+        var slots = await db.ClassSlots.AsNoTracking().Where(x => x.IsVisible).ToListAsync(ct);
+
+        var coaches = (await db.Coaches.AsNoTracking().Where(x => x.IsVisible).OrderBy(x => x.SortOrder).ToListAsync(ct))
+            .Select(c => new CoachDto(c.Id, c.Name, c.Role, c.Bio, c.PhotoUrl, c.Specialties, c.Certifications,
+                c.YearsExperience, c.Languages,
+                slots.Where(s => s.CoachId == c.Id).Select(s => s.ClassTypeId).Distinct().ToList()))
+            .ToList();
+
+        var services = (await db.Services.AsNoTracking().Where(x => x.IsVisible).OrderBy(x => x.SortOrder)
+                .Include(x => x.Plans.Where(p => p.IsVisible).OrderBy(p => p.SortOrder))
+                .ToListAsync(ct))
+            .Select(s => new ServiceDto(s.Id, s.Name, s.Description, s.Icon,
+                s.Plans.Select(p => ToDto(p, today)).ToList()))
+            .ToList();
+
+        var classTypes = await db.ClassTypes.AsNoTracking().Where(x => x.IsVisible).OrderBy(x => x.SortOrder)
+            .Select(x => new ClassTypeDto(x.Id, x.Name, x.Description, x.DefaultCapacity, x.DefaultDurationMinutes))
             .ToListAsync(ct);
 
-        var prices = await db.PriceItems.AsNoTracking()
-            .Where(x => x.IsVisible).OrderBy(x => x.Category).ThenBy(x => x.SortOrder)
-            .Select(x => new PriceDto(x.Id, x.Category, x.Name, x.PriceVnd, x.Note))
-            .ToListAsync(ct);
-
-        var schedule = await db.ClassSessions.AsNoTracking()
-            .Where(x => x.IsVisible).OrderBy(x => x.Day).ThenBy(x => x.StartTime)
-            .Select(x => new SessionDto(x.Id, x.Day, x.StartTime, x.DurationMinutes, x.Name, x.Capacity,
-                x.Coach == null ? null : x.Coach.Name))
-            .ToListAsync(ct);
-
+        var owners = site.OwnerReviewerNames;
         var reviews = await db.Reviews.AsNoTracking()
-            .Where(x => x.IsVisible).OrderBy(x => x.SortOrder)
+            .Where(x => x.IsVisible && !owners.Contains(x.AuthorName))
+            .OrderBy(x => x.SortOrder).ThenByDescending(x => x.ReviewedOn)
             .Select(x => new ReviewDto(x.Id, x.AuthorName, x.Source, x.Rating, x.Text, x.Language, x.SourceUrl, x.ReviewedOn))
             .ToListAsync(ct);
 
@@ -44,33 +54,85 @@ public static class PublicEndpoints
             .Select(x => new MediaDto(x.Id, x.Url, x.Alt, x.Category, x.Width, x.Height))
             .ToListAsync(ct);
 
+        var specialHours = await db.SpecialHours.AsNoTracking()
+            .Where(x => x.Date >= today && x.Date <= today.AddDays(60)).OrderBy(x => x.Date)
+            .Select(x => new SpecialHoursDto(x.Date, x.IsClosed, x.Opens, x.Closes, x.Note))
+            .ToListAsync(ct);
+
+        var announcementLive = site.AnnouncementEnabled
+            && (site.AnnouncementFrom is null || site.AnnouncementFrom <= today)
+            && (site.AnnouncementUntil is null || site.AnnouncementUntil >= today);
+
         return Results.Ok(new SiteDto(
-            site.BrandName, site.Tagline, site.Phone, site.ZaloPhone, site.Email, site.Address,
-            site.Latitude, site.Longitude, site.GoogleMapsUrl, site.OpeningHours, site.Socials,
-            site.AnnouncementEnabled ? site.Announcement : null,
+            site.BrandName, site.Tagline, site.CtaText, site.Phone, site.ZaloPhone, site.Email, site.Address,
+            site.Latitude, site.Longitude, site.GoogleMapsUrl, site.MapEmbedUrl ?? DefaultMapEmbed(site),
+            site.OpeningHours, specialHours, site.Socials,
+            announcementLive ? site.Announcement : null,
             site.GoogleRating, site.GoogleReviewCount,
             site.LogoUrl, site.HeroImageUrl, site.ShareImageUrl,
-            coaches, prices, schedule, reviews, gallery));
+            coaches, services, classTypes, reviews, gallery));
     }
+
+    /// <summary>Dated classes for a range: ?from=2026-12-07&amp;days=7 (defaults: today, 7 days, max 31).</summary>
+    private static async Task<IResult> GetSchedule(AppDbContext db, TimeProvider clock, string? from, int? days, CancellationToken ct)
+    {
+        var start = DateOnly.TryParseExact(from, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+            ? parsed
+            : VietnamTime.Today(clock);
+        var span = Math.Clamp(days ?? 7, 1, MaxScheduleDays);
+        var end = start.AddDays(span - 1);
+
+        var slots = await db.ClassSlots.AsNoTracking().Where(x => x.IsVisible).ToListAsync(ct);
+        var exceptions = await db.ClassExceptions.AsNoTracking().Where(x => x.Date >= start && x.Date <= end).ToListAsync(ct);
+        var special = await db.SpecialHours.AsNoTracking().Where(x => x.Date >= start && x.Date <= end).ToListAsync(ct);
+
+        var occurrences = Schedule.Expand(start, span, slots, exceptions, special)
+            .Select(o => new OccurrenceDto(o.SlotId, o.Date, o.Start, o.End, o.ClassTypeId, o.CoachId, o.Capacity, o.Status, o.Note))
+            .ToList();
+        var closures = special.Where(s => s.IsClosed).Select(s => new SpecialHoursDto(s.Date, true, null, null, s.Note)).ToList();
+
+        return Results.Ok(new ScheduleDto(start, span, occurrences, closures));
+    }
+
+    private static PlanDto ToDto(Plan p, DateOnly today)
+    {
+        var price = Pricing.For(p, today);
+        return new PlanDto(p.Id, p.Name, p.Sessions, p.ValidityDays, price.Price, price.RegularPrice, price.PromoUntil,
+            price.PerSession, p.IsHighlighted, p.Note);
+    }
+
+    private static string DefaultMapEmbed(SiteSettings s) =>
+        $"https://www.google.com/maps?q={s.Latitude.ToString(CultureInfo.InvariantCulture)},{s.Longitude.ToString(CultureInfo.InvariantCulture)}&z=17&output=embed";
 }
 
 public sealed record SiteDto(
-    string BrandName, LocalizedText Tagline, string Phone, string ZaloPhone, string? Email,
-    LocalizedText Address, double Latitude, double Longitude, string GoogleMapsUrl,
-    List<OpeningHours> OpeningHours, SocialLinks Socials, LocalizedText? Announcement,
+    string BrandName, LocalizedText Tagline, LocalizedText? CtaText, string Phone, string ZaloPhone, string? Email,
+    LocalizedText Address, double Latitude, double Longitude, string GoogleMapsUrl, string MapEmbedUrl,
+    List<OpeningHours> OpeningHours, List<SpecialHoursDto> SpecialHours, SocialLinks Socials, LocalizedText? Announcement,
     double? GoogleRating, int? GoogleReviewCount,
     string? LogoUrl, string? HeroImageUrl, string? ShareImageUrl,
-    List<CoachDto> Coaches, List<PriceDto> Prices, List<SessionDto> Schedule, List<ReviewDto> Reviews,
-    List<MediaDto> Gallery);
+    List<CoachDto> Coaches, List<ServiceDto> Services, List<ClassTypeDto> ClassTypes,
+    List<ReviewDto> Reviews, List<MediaDto> Gallery);
 
-public sealed record MediaDto(int Id, string Url, LocalizedText Alt, MediaCategory Category, int Width, int Height);
+public sealed record SpecialHoursDto(DateOnly Date, bool IsClosed, TimeOnly? Opens, TimeOnly? Closes, LocalizedText? Note);
 
-public sealed record CoachDto(int Id, string Name, LocalizedText Role, LocalizedText Bio, string? PhotoUrl);
+public sealed record CoachDto(int Id, string Name, LocalizedText Role, LocalizedText Bio, string? PhotoUrl,
+    List<LocalizedText> Specialties, List<LocalizedText> Certifications, int? YearsExperience, List<string> Languages,
+    List<int> ClassTypeIds);
 
-public sealed record PriceDto(int Id, PriceCategory Category, LocalizedText Name, long? PriceVnd, LocalizedText? Note);
+public sealed record ServiceDto(int Id, LocalizedText Name, LocalizedText Description, string Icon, List<PlanDto> Plans);
 
-public sealed record SessionDto(int Id, DayOfWeek Day, TimeOnly StartTime, int DurationMinutes,
-    LocalizedText Name, int Capacity, string? CoachName);
+public sealed record PlanDto(int Id, LocalizedText Name, int? Sessions, int? ValidityDays, long? PriceVnd, long? RegularPriceVnd,
+    DateOnly? PromoUntil, long? PerSessionVnd, bool IsHighlighted, LocalizedText? Note);
+
+public sealed record ClassTypeDto(int Id, LocalizedText Name, LocalizedText Description, int DefaultCapacity, int DefaultDurationMinutes);
+
+public sealed record ScheduleDto(DateOnly From, int Days, List<OccurrenceDto> Classes, List<SpecialHoursDto> Closures);
+
+public sealed record OccurrenceDto(int SlotId, DateOnly Date, TimeOnly Start, TimeOnly End, int ClassTypeId, int? CoachId,
+    int Capacity, OccurrenceStatus Status, LocalizedText? Note);
 
 public sealed record ReviewDto(int Id, string AuthorName, ReviewSource Source, int Rating, string Text,
     string Language, string? SourceUrl, DateOnly? ReviewedOn);
+
+public sealed record MediaDto(int Id, string Url, LocalizedText Alt, MediaCategory Category, int Width, int Height);

@@ -31,10 +31,29 @@ public static class DbSeeder
 
         db.SiteSettings.Add(seed.Site);
         db.Coaches.AddRange(seed.Coaches);
-        db.PriceItems.AddRange(seed.Prices);
-        db.ClassSessions.AddRange(seed.Schedule);
+        db.Services.AddRange(seed.Services);
         db.Reviews.AddRange(seed.Reviews);
-        db.Media.AddRange(seed.Media ?? []);
+        db.Media.AddRange(seed.Media);
+        db.SpecialHours.AddRange(seed.SpecialHours);
+        var classTypes = seed.ClassTypes.ToDictionary(c => c.Key, c => c.Type);
+        db.ClassTypes.AddRange(classTypes.Values);
+        await db.SaveChangesAsync(ct);
+
+        // Slots reference class types by key and coaches by name in the seed file.
+        var coachIds = seed.Coaches.ToDictionary(c => c.Name, c => c.Id);
+        foreach (var s in seed.ClassSlots)
+        {
+            db.ClassSlots.Add(new ClassSlot
+            {
+                ClassTypeId = classTypes[s.ClassType].Id,
+                CoachId = s.Coach is null ? null : coachIds[s.Coach],
+                Day = s.Day,
+                StartTime = s.StartTime,
+                DurationMinutes = s.DurationMinutes ?? classTypes[s.ClassType].DefaultDurationMinutes,
+                Capacity = s.Capacity ?? classTypes[s.ClassType].DefaultCapacity,
+                NeedsConfirmation = s.NeedsConfirmation,
+            });
+        }
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Seeded database from {Path}", path);
@@ -55,8 +74,16 @@ public static class DbSeeder
     private sealed record SeedContent(
         SiteSettings Site,
         List<Coach> Coaches,
-        List<PriceItem> Prices,
-        List<ClassSession> Schedule,
+        List<Service> Services,
+        List<SeedClassType> ClassTypes,
+        List<SeedSlot> ClassSlots,
+        List<SpecialHours> SpecialHours,
         List<Review> Reviews,
-        List<MediaItem>? Media);
+        List<MediaItem> Media);
+
+    private sealed record SeedClassType(string Key, ClassType Type);
+
+    private sealed record SeedSlot(
+        string ClassType, string? Coach, DayOfWeek Day, TimeOnly StartTime,
+        int? DurationMinutes, int? Capacity, bool NeedsConfirmation);
 }
