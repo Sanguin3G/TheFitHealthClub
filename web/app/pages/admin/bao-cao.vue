@@ -229,7 +229,9 @@ watchEffect(() => {
         Bạn vẫn có thể lưu danh sách email nhận báo cáo ngay bây giờ.
         <details class="tech">
           <summary>Chi tiết kỹ thuật (cho người phát triển)</summary>
-          Đặt biến <code>Mail__Host</code>, <code>Mail__Port</code>, <code>Mail__User</code>, <code>Mail__Password</code>, <code>Mail__From</code>, <code>Mail__To</code>, <code>Mail__DevTo</code> cho service <code>api</code> trên Railway (SMTP của Gmail hoặc Brevo).
+          Trang web gửi email qua <a href="https://resend.com" target="_blank" rel="noopener">Resend</a> (miễn phí 3.000 email/tháng), vì gói Hobby của Railway chặn SMTP.
+          Xác minh tên miền <code>thefit.com.vn</code> trong Resend (thêm bản ghi DNS ở Cloudflare), tạo API key, rồi đặt cho service <code>api</code> trên Railway:
+          <code>Mail__ResendApiKey</code>, <code>Mail__From</code> (ví dụ <code>The Fit &lt;lienhe@thefit.com.vn&gt;</code>), <code>Mail__To</code> (chủ phòng tập) và <code>Mail__DevTo</code> (người phát triển).
         </details>
       </PMessage>
 
