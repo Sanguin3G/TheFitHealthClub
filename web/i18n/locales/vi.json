@@ -26,7 +26,8 @@
     "spaceSummary": "Máy nhập khẩu Impulse, Joinder, phòng Pilates và khu nghỉ · {n} ảnh",
     "pricingSummary": "Gym 1-1, Gym 1-2, Gym Kid nhóm, Pilates 1-1 và Mat Pilates.",
     "scheduleSummary": "Lớp nhóm nhỏ, tối đa 4 người mỗi lớp.",
-    "updatesSummary": "Mẹo tập luyện, kết quả học viên và video mới từ phòng tập."
+    "updatesSummary": "Mẹo tập luyện, kết quả học viên và video mới từ phòng tập.",
+    "pageTitle": "Phòng tập Gym & Pilates riêng tư"
   },
   "pages": {
     "space": {
@@ -92,7 +93,8 @@
     "bookTrial": "Đăng ký tập thử",
     "classDetail": "Chi tiết lớp học",
     "reserveClass": "Hỏi / giữ chỗ lớp này",
-    "legendHint": "Bấm loại lớp để lọc:"
+    "legendHint": "Bấm loại lớp để lọc:",
+    "noGroupClass": "Không có lớp nhóm · PT 1-1 theo hẹn"
   },
   "reviews": {
     "on": "trên {source}",

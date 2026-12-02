@@ -23,6 +23,7 @@ const toTime = (v: string) => (v ? `${v}:00` : null)
 onMounted(async () => {
   const data = await api.get<AdminSettings>('settings')
   data.ctaText ??= emptyText()
+  data.pageTitle ??= emptyText()
   data.aboutStory ??= emptyText()
   data.aboutPhilosophy ??= emptyText()
   data.facilitiesNote ??= emptyText()
@@ -61,6 +62,7 @@ async function save() {
     const body = {
       ...s.value,
       ctaText: clean(s.value.ctaText),
+      pageTitle: clean(s.value.pageTitle),
       aboutStory: clean(s.value.aboutStory),
       aboutPhilosophy: clean(s.value.aboutPhilosophy),
       facilitiesNote: clean(s.value.facilitiesNote),
@@ -69,6 +71,7 @@ async function save() {
     s.value = {
       ...saved,
       ctaText: saved.ctaText ?? emptyText(),
+      pageTitle: saved.pageTitle ?? emptyText(),
       aboutStory: saved.aboutStory ?? emptyText(),
       aboutPhilosophy: saved.aboutPhilosophy ?? emptyText(),
       facilitiesNote: saved.facilitiesNote ?? emptyText(),
@@ -104,6 +107,7 @@ async function save() {
         <AdminField label="Năm thành lập"><PInputNumber v-model="s.foundedYear" :use-grouping="false" :min="2000" :max="2100" fluid /></AdminField>
         <LocalizedField v-model="s.tagline" label="Khẩu hiệu trên ảnh bìa" required multiline :rows="2" hint="Câu đầu tiên là tiêu đề lớn; phần sau hiện ở dòng chữ nghiêng màu đồng." />
         <LocalizedField v-model="s.ctaText" label="Chữ trên nút chính" hint="Để trống để dùng mặc định: &quot;Đăng ký tập trải nghiệm miễn phí&quot;." />
+        <LocalizedField v-model="s.pageTitle" label="Mô tả ngắn trên tab trình duyệt & Google" :hint="`Hiện sau tên phòng tập: &quot;${s.brandName || 'The Fit'} – ${s.pageTitle?.vi?.trim() || 'Phòng tập Gym & Pilates riêng tư'}&quot;. Nên dưới 40 ký tự. Để trống để dùng mặc định.`" />
       </div>
     </section>
 

@@ -90,7 +90,7 @@ public static class PublicEndpoints
             && (site.AnnouncementUntil is null || site.AnnouncementUntil >= today);
 
         return Results.Ok(new SiteDto(
-            site.BrandName, site.Tagline, site.CtaText,
+            site.BrandName, site.Tagline, site.CtaText, site.PageTitle,
             Primary(site.Contacts, ContactKind.Phone) ?? "", Primary(site.Contacts, ContactKind.Zalo) ?? Primary(site.Contacts, ContactKind.Phone) ?? "",
             Primary(site.Contacts, ContactKind.Email), site.Address,
             site.Latitude, site.Longitude, site.GoogleMapsUrl, site.MapEmbedUrl ?? DefaultMapEmbed(site),
@@ -142,7 +142,7 @@ public static class PublicEndpoints
 }
 
 public sealed record SiteDto(
-    string BrandName, LocalizedText Tagline, LocalizedText? CtaText, string Phone, string ZaloPhone, string? Email,
+    string BrandName, LocalizedText Tagline, LocalizedText? CtaText, LocalizedText? PageTitle, string Phone, string ZaloPhone, string? Email,
     LocalizedText Address, double Latitude, double Longitude, string GoogleMapsUrl, string MapEmbedUrl,
     List<OpeningHours> OpeningHours, List<SpecialHoursDto> SpecialHours, SocialLinksDto Socials, List<ContactChannel> Contacts,
     LocalizedText? Announcement,

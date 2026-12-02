@@ -13,7 +13,10 @@ useHead(() => ({
   htmlAttrs: { lang: i18nHead.value.htmlAttrs?.lang },
   link: i18nHead.value.link,
   meta: i18nHead.value.meta,
-  titleTemplate: (title?: string) => (title ? `${title} · The Fit Gym & Pilates` : 'The Fit Gym & Pilates'),
+  titleTemplate: (title?: string) => {
+    const brand = site.value?.brandName?.trim() || 'The Fit Gym & Pilates'
+    return title ? `${title} · ${brand}` : brand
+  },
 }))
 
 // Favicon follows the owner's logo, so changing the logo in admin changes it everywhere.
