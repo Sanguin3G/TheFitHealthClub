@@ -4,7 +4,7 @@ import { FB_POST_MIN, resolveSocialEmbed } from '~/utils/socialEmbed'
 
 // Editorial social item: scannable summary first; official iframe loads only after clicking "Watch here".
 const props = defineProps<{ post: SocialPost }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localized = useLocalized()
 const fmt = useFormat()
 
@@ -19,12 +19,33 @@ function toggle() {
   expanded.value = !expanded.value
 }
 
-// Facebook posts can't render below 350px wide: on narrow phones draw them at 350px and scale the whole frame down to fit.
-const fbScale = computed(() => (props.post.platform === 'Facebook' && embed.value?.aspect === 'post' && width.value < FB_POST_MIN
-  ? width.value / FB_POST_MIN
-  : 1))
+// Facebook posts go through Facebook's own script, which sizes each one to its real height (text, photos and
+// the like/comment bar). If that script can't load (blocked by an ad blocker, say) a plain frame is the fallback.
+const isFbPost = computed(() => props.post.platform === 'Facebook' && embed.value?.aspect === 'post')
+const fbState = ref<'loading' | 'ready' | 'failed'>('loading')
+const fbBox = ref<HTMLElement>()
+const fbInner = ref<HTMLElement>()
+const fbHeight = ref(0)
+// Facebook won't draw a post narrower than 350px: on narrow phones draw it at 350px and scale it down to fit.
+const fbWidth = computed(() => Math.round(Math.min(Math.max(width.value, FB_POST_MIN), 560)))
+const fbScale = computed(() => (width.value < FB_POST_MIN ? width.value / FB_POST_MIN : 1))
+useResizeObserver(fbInner, ([entry]) => { fbHeight.value = entry?.target.scrollHeight ?? 0 })
+
+watch(expanded, async (open) => {
+  if (!open || !isFbPost.value) return
+  fbState.value = 'loading'
+  await nextTick()
+  if (!fbBox.value) return
+  try {
+    await renderFacebookEmbeds(fbBox.value, locale.value)
+    fbState.value = fbInner.value?.querySelector('iframe') ? 'ready' : 'failed'
+  }
+  catch { fbState.value = 'failed' }
+})
+
+// The fallback frame for a Facebook post: it can't know the post's height, so it gets a tall box.
 const fbPostHeight = 640
-const scaledStyle = computed(() => (fbScale.value < 1
+const scaledStyle = computed(() => (isFbPost.value && fbScale.value < 1
   ? { width: `${FB_POST_MIN}px`, height: `${fbPostHeight}px`, transform: `scale(${fbScale.value})`, transformOrigin: 'top left', maxWidth: 'none' }
   : undefined))
 
@@ -82,7 +103,22 @@ const eventLabel = computed(() => {
       <p v-if="post.summary" class="muted srow__summary">{{ localized(post.summary) }}</p>
 
       <div v-if="expanded && embed" class="srow__embed" :class="`srow__embed--${embed.aspect}`">
-        <div class="srow__frame" :style="fbScale < 1 ? { height: `${Math.ceil(fbPostHeight * fbScale)}px`, overflow: 'hidden' } : undefined">
+        <div
+          v-if="isFbPost && fbState !== 'failed'"
+          ref="fbBox"
+          class="srow__fb"
+          :class="{ 'is-loading': fbState === 'loading' }"
+          :style="fbState === 'ready' && fbScale < 1 ? { height: `${Math.ceil(fbHeight * fbScale)}px` } : undefined"
+        >
+          <div
+            ref="fbInner"
+            class="srow__fbinner"
+            :style="fbScale < 1 ? { width: `${FB_POST_MIN}px`, transform: `scale(${fbScale})` } : undefined"
+          >
+            <div class="fb-post" :data-href="post.url" :data-width="fbWidth" data-show-text="true" :data-lazy="false" />
+          </div>
+        </div>
+        <div v-else class="srow__frame" :style="scaledStyle ? { height: `${Math.ceil(fbPostHeight * fbScale)}px`, overflow: 'hidden' } : undefined">
         <iframe
           ref="frame"
           :src="embed.embedUrl"
@@ -147,6 +183,12 @@ const eventLabel = computed(() => {
 .srow__embed--vertical iframe { max-width: min(21rem, 100%); aspect-ratio: 9 / 16; height: auto; max-height: 80vh; }
 .srow__embed--post iframe { max-width: 35rem; height: min(78vh, 46rem); }
 .srow__privacy { font-size: 0.78rem; }
+
+/* Facebook post drawn by Facebook's script: as tall as the post itself. */
+.srow__fb { max-width: 35rem; overflow: hidden; border-radius: 6px; }
+.srow__fb.is-loading { min-height: 16rem; background: var(--bg-alt); border: 1px solid var(--line); }
+.srow__fbinner { transform-origin: top left; }
+.srow__fbinner :deep(.fb-post), .srow__fbinner :deep(.fb-post > span), .srow__fbinner :deep(iframe) { display: block; max-width: 100%; }
 
 .srow__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.25rem; margin-top: 0.25rem; }
 .srow__actions .btn-plain { display: inline-flex; align-items: center; gap: 0.35rem; }
