@@ -17,7 +17,8 @@ namespace TheFit.Api.Tests;
 
 public sealed class WebhookSignatureTests
 {
-    private const string Secret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+    // Made up per run, so no secret-looking value sits in the repository.
+    private static readonly string Secret = InboundApiFactory.NewSecret();
     private static readonly DateTimeOffset Now = DateTimeOffset.FromUnixTimeSeconds(1_800_000_000);
 
     [Fact]
@@ -55,7 +56,8 @@ public sealed class WebhookSignatureTests
 /// <summary>The API with Resend switched on, talking to a fake Resend instead of the real one.</summary>
 public sealed class InboundApiFactory : ApiFactory
 {
-    public const string Secret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+    public static readonly string Secret = NewSecret();
+    public static string NewSecret() => "whsec_" + Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24));
     public FakeResend Resend { get; } = new();
 
     protected override void Customize(IWebHostBuilder builder)
