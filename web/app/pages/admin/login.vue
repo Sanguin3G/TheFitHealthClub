@@ -35,10 +35,26 @@ async function submit() {
   }
   catch (e) {
     error.value = api.problemText(e)
+    if (needsCode.value) code.value = recoveryCode.value = ''
   }
   finally {
     busy.value = false
   }
+}
+
+// The 6th digit sends the code, like most apps; switching between app code and recovery code starts clean.
+watch(code, (c) => { if (needsCode.value && !useRecovery.value && c.length === 6 && !busy.value) submit() })
+watch(useRecovery, () => { error.value = ''; code.value = recoveryCode.value = ''; focusCode() })
+// Put the cursor in the first code box when the step opens and after a wrong code, ready to type.
+function focusCode() {
+  nextTick(() => document.querySelector<HTMLInputElement>('.login .p-inputotp input, .login .login__recovery input, .login input.login__recovery')?.focus())
+}
+watch([needsCode, error], ([need]) => { if (need) focusCode() })
+function back() {
+  needsCode.value = false
+  useRecovery.value = false
+  error.value = ''
+  code.value = recoveryCode.value = ''
 }
 </script>
 
@@ -60,16 +76,20 @@ async function submit() {
       </template>
 
       <template v-else>
-        <p class="muted">Mở ứng dụng xác thực của bạn (Google Authenticator, Microsoft Authenticator, Aegis, Proton Pass…) và nhập mã 6 số.</p>
-        <AdminField v-if="!useRecovery" label="Mã xác thực">
+        <p class="login__step"><Icon name="ph:shield-check-duotone" /> Xác minh 2 bước</p>
+        <p class="muted">Mở ứng dụng xác thực trên điện thoại (Google Authenticator, Microsoft Authenticator…) và nhập mã 6 số đang hiện cho <strong>The Fit Admin</strong>.</p>
+        <AdminField v-if="!useRecovery" label="Mã 6 số">
           <PInputOtp v-model="code" :length="6" integer-only />
         </AdminField>
-        <AdminField v-else label="Mã khôi phục" hint="Một trong các mã bạn đã lưu khi bật xác thực 2 bước.">
-          <PInputText v-model="recoveryCode" autocomplete="one-time-code" fluid />
+        <AdminField v-else label="Mã khôi phục" hint="Một trong 8 mã bạn đã lưu khi bật Xác minh 2 bước. Mỗi mã dùng được một lần.">
+          <PInputText v-model="recoveryCode" class="login__recovery" autocomplete="one-time-code" placeholder="xxxxx-xxxxx" fluid />
         </AdminField>
-        <button type="button" class="login__switch" @click="useRecovery = !useRecovery">
-          {{ useRecovery ? 'Dùng mã từ ứng dụng' : 'Mất điện thoại? Dùng mã khôi phục' }}
-        </button>
+        <div class="login__links">
+          <button type="button" class="login__switch" @click="useRecovery = !useRecovery">
+            {{ useRecovery ? 'Dùng mã 6 số từ ứng dụng' : 'Mất điện thoại? Dùng mã khôi phục' }}
+          </button>
+          <button type="button" class="login__switch" @click="back">Quay lại</button>
+        </div>
       </template>
 
       <PMessage v-if="error" severity="error" :closable="false">{{ error }}</PMessage>
@@ -87,5 +107,7 @@ async function submit() {
 .login__brand { display: flex; align-items: center; gap: 0.4rem; color: var(--accent); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .login h1 { font-size: 1.6rem; }
 .login__check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.login__step { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.login__links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; }
 .login__switch { justify-self: start; font: inherit; font-size: 0.85rem; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent); }
 </style>

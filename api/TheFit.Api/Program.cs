@@ -54,6 +54,9 @@ builder.Services
     .AddErrorDescriber<VietnameseIdentityErrors>();
 
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+// Every signed-in browser re-checks the account once a minute (the default is 30), so a password change,
+// "Đăng xuất mọi thiết bị khác" or an emergency reset signs the other devices out almost at once.
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 builder.Services.ConfigureApplicationCookie(o =>
 {
     o.Cookie.Name = "thefit_admin";
