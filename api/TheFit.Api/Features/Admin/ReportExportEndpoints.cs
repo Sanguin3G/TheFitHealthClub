@@ -96,8 +96,8 @@ public static class ReportExportEndpoints
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        if (recipients.Count == 0 && !string.IsNullOrWhiteSpace(mailer.OwnerAddress))
-            recipients.Add(mailer.OwnerAddress);
+        if (recipients.Count == 0)
+            recipients.AddRange((await mailer.LoadSetupAsync(ct)).Owner);
 
         if (recipients.Count == 0)
             return Results.ValidationProblem(ContentEndpoints.Error("recipients", "Hãy thêm ít nhất một email nhận báo cáo rồi thử lại."));

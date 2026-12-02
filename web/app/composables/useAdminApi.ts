@@ -11,6 +11,7 @@ const FIELDS: Record<string, string> = {
   color: 'Màu', durationMinutes: 'Thời lượng', text: 'Nội dung', authorName: 'Tên khách', question: 'Câu hỏi',
   answer: 'Trả lời', intensity: 'Cường độ', code: 'Mã xác minh', description: 'Mô tả', title: 'Tiêu đề',
   recipients: 'Email nhận báo cáo', monthlyDay: 'Ngày gửi hằng tháng', sendHour: 'Giờ gửi', smtp: 'Máy chủ email',
+  senderName: 'Tên người gửi', notifyEmails: 'Email nhận khách mới', alertEmails: 'Email nhận báo lỗi', test: 'Email thử',
 }
 
 /** Turns any API failure into plain Vietnamese. Never shows a bare status number. */

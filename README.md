@@ -44,7 +44,7 @@ http://localhost:3100/admin. There is no sign-up: the owner account is created o
 - Production: set `Admin__Email`, `Admin__Password` (and `Media__Root=/data/media` on a volume) on the API service.
 - Sign-in locks for 15 minutes after 5 wrong passwords; 2-step verification can be turned on under *Tài khoản*.
 - *Thông báo* lists sign-ins, blocked spam, rate limits and server errors (each with a reference code that is also in the API log). Serious ones are emailed to the developer.
-- *Báo cáo & Xuất file* previews weekly/monthly stats, exports Excel (`.xlsx`) / CSV files, and schedules automated email summaries to configured owner/manager addresses when SMTP is set.
+- *Báo cáo & Xuất file* previews weekly/monthly stats, exports Excel (`.xlsx`) / CSV files, and schedules automated email summaries to configured owner/manager addresses when email sending is set up (below).
 
 ## Visitor forms and email
 
@@ -54,9 +54,10 @@ Contact, review and problem-report forms use [Cloudflare Turnstile](https://deve
 | --- | --- | --- |
 | `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile site key |
 | `Turnstile__SecretKey` | API | Turnstile secret (without it every form is rejected) |
-| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password`, `Mail__From` | API | Any SMTP provider |
-| `Mail__To` | API | Owner: new enquiries and reviews |
-| `Mail__DevTo` | API | Developer: problem reports and critical alerts |
+| `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (free: 3,000 emails a month, 100 a day). Used on Railway because the Hobby plan blocks SMTP. `Mail__From` must be on a domain verified in Resend, e.g. `The Fit <lienhe@thefit.com.vn>` |
+| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Any SMTP server instead of Resend (Mailpit locally, or Railway Pro) |
+| `Mail__To` | API | Default recipient of new enquiries and reviews, used until addresses are added on the admin's *Email* page |
+| `Mail__DevTo` | API | Default recipient of problem reports and critical alerts (same: the *Email* page overrides it) |
 
 Review photos are public under `/media`; problem-report screenshots are kept in `private-media` next to the media folder (same volume) and are only readable in the admin. Visitor phone numbers and emails are never public and are masked in emails and in the admin until "Hiện" is pressed.
 

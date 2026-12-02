@@ -13,7 +13,6 @@ const toast = useToast()
 const period = ref<'weekly' | 'monthly'>('weekly')
 const preview = ref<AdminReportPreview>()
 const settings = ref<AdminReportSettings>()
-const newEmail = ref('')
 const saving = ref(false)
 const sending = ref<'weekly' | 'monthly' | null>(null)
 const exportFrom = ref('')
@@ -42,24 +41,6 @@ const weekdays: { value: Day, label: string }[] = [
 ]
 const monthDays = Array.from({ length: 28 }, (_, i) => ({ value: i + 1, label: `Ngày ${i + 1}` }))
 const hours = Array.from({ length: 17 }, (_, i) => ({ value: i + 6, label: `${String(i + 6).padStart(2, '0')}:00` }))
-
-function addRecipient() {
-  if (!settings.value) return
-  const email = newEmail.value.trim()
-  if (!email) return
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    toast.add({ severity: 'warn', summary: 'Email chưa đúng dạng', detail: 'Ví dụ: ten@gmail.com', life: 4000 })
-    return
-  }
-  if (!settings.value.recipients.some(r => r.toLowerCase() === email.toLowerCase())) {
-    settings.value.recipients.push(email)
-  }
-  newEmail.value = ''
-}
-
-function removeRecipient(idx: number) {
-  settings.value?.recipients.splice(idx, 1)
-}
 
 async function saveSettings() {
   if (!settings.value) return
@@ -224,26 +205,12 @@ watchEffect(() => {
       <h2><Icon name="ph:envelope-simple-duotone" /> Báo cáo tự động qua email</h2>
 
       <PMessage v-if="preview && !preview.mailConfigured" severity="warn" :closable="false">
-        <strong>Email chưa được cài</strong>, nên trang web chưa gửi được thông báo khi có khách mới và chưa gửi báo cáo tuần / tháng.
-        Mọi yêu cầu của khách vẫn nằm trong Hộp thư, không bị mất. Việc cài chỉ cần người phát triển làm một lần (khoảng 10 phút).
-        Bạn vẫn có thể lưu danh sách email nhận báo cáo ngay bây giờ.
-        <details class="tech">
-          <summary>Chi tiết kỹ thuật (cho người phát triển)</summary>
-          Đặt biến <code>Mail__Host</code>, <code>Mail__Port</code>, <code>Mail__User</code>, <code>Mail__Password</code>, <code>Mail__From</code>, <code>Mail__To</code>, <code>Mail__DevTo</code> cho service <code>api</code> trên Railway (SMTP của Gmail hoặc Brevo).
-        </details>
+        <strong>Email chưa được cài</strong>, nên chưa gửi được báo cáo. Bạn vẫn có thể lưu danh sách email nhận báo cáo ngay bây giờ.
+        <NuxtLink to="/admin/email">Xem trang Email</NuxtLink>
       </PMessage>
 
       <AdminField label="Danh sách email nhận báo cáo" hint="Ví dụ email của anh Cương và chị Nguyên. Bấm Thêm sau mỗi địa chỉ.">
-        <div class="rec-add">
-          <PInputText v-model="newEmail" type="email" placeholder="nhap-email@gmail.com" fluid @keydown.enter.prevent="addRecipient" />
-          <PButton label="Thêm" severity="secondary" outlined type="button" @click="addRecipient"><template #icon><Icon name="ph:plus" /></template></PButton>
-        </div>
-        <div v-if="settings.recipients.length" class="chips">
-          <span v-for="(email, idx) in settings.recipients" :key="email" class="chip">
-            {{ email }}
-            <button type="button" class="chip__x" :aria-label="`Bỏ ${email}`" @click="removeRecipient(idx)"><Icon name="ph:x" /></button>
-          </span>
-        </div>
+        <AdminEmailList v-model="settings.recipients" />
       </AdminField>
 
       <div class="form-grid form-grid--2">
@@ -300,11 +267,6 @@ watchEffect(() => {
   background: var(--bg); color: var(--text); text-decoration: none;
 }
 .dl-btn:hover { border-color: var(--accent); }
-.rec-add { display: flex; gap: 0.5rem; align-items: center; max-width: 28rem; }
-.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
-.chip__x { background: none; border: 0; padding: 0; margin-left: 0.2rem; cursor: pointer; color: inherit; display: inline-flex; align-items: center; }
 .sched-box { display: grid; gap: 0.65rem; padding: 0.85rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 .hour-field { max-width: 12rem; }
-.tech { margin-top: 0.5rem; font-size: 0.82rem; }
-.tech summary { cursor: pointer; }
 </style>

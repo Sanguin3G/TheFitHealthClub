@@ -24,6 +24,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<AdminAlert> Alerts => Set<AdminAlert>();
     public DbSet<SocialPost> SocialPosts => Set<SocialPost>();
     public DbSet<ReportSettings> ReportSettings => Set<ReportSettings>();
+    public DbSet<EmailSettings> EmailSettings => Set<EmailSettings>();
     public DbSet<SiteStat> SiteStats => Set<SiteStat>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -210,6 +211,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Kind).HasMaxLength(10);
             e.Property(x => x.Key).HasMaxLength(120);
             e.HasIndex(x => new { x.Date, x.Kind, x.Key }).IsUnique();
+        });
+
+        b.Entity<EmailSettings>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.SenderName).HasMaxLength(60);
         });
 
         b.Entity<ReportSettings>(e =>

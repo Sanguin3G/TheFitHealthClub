@@ -42,7 +42,7 @@ public sealed class AlertLog(IServiceScopeFactory scopes, Mailer mailer, ILogger
                 });
                 // Serious and new: tell the developer by email too (repeats within the hour don't send again).
                 if (level == AlertLevel.Critical)
-                    mailer.SendInBackground(mailer.DeveloperAddress, $"[The Fit] {title}", $"{title}\n\n{advice}\n\n{line}");
+                    mailer.SendInBackground(MailGroup.Developer, $"[The Fit] {title}", $"{title}\n\n{advice}\n\n{line}");
             }
 
             // Keep the list short: drop read alerts after 60 days.
