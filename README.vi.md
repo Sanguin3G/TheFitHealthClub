@@ -55,6 +55,7 @@ Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turns
 | `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Site key của Turnstile |
 | `Turnstile__SecretKey` | API | Secret của Turnstile (thiếu thì mọi biểu mẫu bị từ chối) |
 | `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (miễn phí: 3.000 email/tháng, 100 email/ngày). Dùng trên Railway vì gói Hobby chặn SMTP. `Mail__From` phải thuộc tên miền đã xác minh trong Resend, ví dụ `The Fit <lienhe@thefit.com.vn>` |
+| `Mail__ResendWebhookSecret` | API | Mã ký (`whsec_…`) của webhook Resend cho sự kiện `email.received` → `https://www.thefit.com.vn/api/public/inbound-email`. Bật việc nhận email gửi tới `lienhe@`: mỗi email được kiểm tra (người gửi bị chặn, SPF/DKIM/DMARC, thư tự động, giới hạn mỗi ngày) rồi chuyển tiếp tới danh sách ở trang *Email* trong quản trị; bấm Trả lời là trả lời thẳng cho người gửi. Cần bật Receiving cho tên miền trong Resend (bản ghi MX của nó) và API key loại **Full access** |
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Máy chủ SMTP bất kỳ thay cho Resend (Mailpit trên máy, hoặc Railway Pro) |
 | `Mail__To` | API | Email mặc định nhận khách hỏi tư vấn, đánh giá mới, cho tới khi thêm email ở trang *Email* trong trang quản trị |
 | `Mail__DevTo` | API | Email mặc định nhận báo lỗi và cảnh báo nghiêm trọng (trang *Email* cũng thay được) |

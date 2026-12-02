@@ -22,6 +22,7 @@ builder.Services.AddHttpClient<ITurnstile, CloudflareTurnstile>(c => c.Timeout =
 builder.Services.AddHttpClient(Mailer.ResendClient, c => c.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.AddSingleton<Mailer>();
 builder.Services.AddSingleton<AlertLog>();
+builder.Services.AddSingleton<InboundMail>();
 if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService<ReportScheduler>();
 var mediaPaths = new MediaPaths(

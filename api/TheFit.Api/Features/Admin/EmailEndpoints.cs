@@ -17,12 +17,21 @@ public static class EmailEndpoints
         List<string> NotifyEmails,
         List<string> AlertEmails,
         string? DefaultNotify,
-        string? DefaultAlert);
+        string? DefaultAlert,
+        List<string> ForwardEmails,
+        List<string> BlockedSenders,
+        int InboundDailyLimit,
+        bool InboundReady,
+        DateTimeOffset? LastInboundAt,
+        int ForwardedThisMonth);
 
-    public sealed record EmailSettingsRequest(string? SenderName, List<string>? NotifyEmails, List<string>? AlertEmails);
+    public sealed record EmailSettingsRequest(
+        string? SenderName, List<string>? NotifyEmails, List<string>? AlertEmails,
+        List<string>? ForwardEmails = null, List<string>? BlockedSenders = null, int? InboundDailyLimit = null);
     public sealed record TestRequest(string? Group);
 
     private const int MaxPerList = 10;
+    private const int MaxBlocked = 300;
 
     public static void MapEmailEndpoints(this RouteGroupBuilder admin)
     {
@@ -42,18 +51,23 @@ public static class EmailEndpoints
         return existing;
     }
 
-    private static async Task<EmailSettingsDto> ToDtoAsync(EmailSettings s, Mailer mailer, CancellationToken ct)
+    private static async Task<EmailSettingsDto> ToDtoAsync(EmailSettings s, AppDbContext db, Mailer mailer, InboundMail inbound, TimeProvider clock, CancellationToken ct)
     {
         var setup = await mailer.LoadSetupAsync(ct);
+        var now = clock.GetUtcNow();
+        var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
+        var last = await db.InboundEmails.OrderByDescending(x => x.CreatedAt).Select(x => (DateTimeOffset?)x.CreatedAt).FirstOrDefaultAsync(ct);
+        var month = await db.InboundEmails.CountAsync(x => x.ForwardedAt >= monthStart, ct);
         return new EmailSettingsDto(
             mailer.Provider, setup.SenderAddress, s.SenderName, mailer.DefaultSenderName,
-            s.NotifyEmails, s.AlertEmails, mailer.DefaultOwner, mailer.DefaultDeveloper);
+            s.NotifyEmails, s.AlertEmails, mailer.DefaultOwner, mailer.DefaultDeveloper,
+            s.ForwardEmails, s.BlockedSenders, s.InboundDailyLimit, inbound.IsReady, last, month);
     }
 
-    private static async Task<IResult> Get(AppDbContext db, Mailer mailer, CancellationToken ct) =>
-        Results.Ok(await ToDtoAsync(await EnsureAsync(db, ct), mailer, ct));
+    private static async Task<IResult> Get(AppDbContext db, Mailer mailer, InboundMail inbound, TimeProvider clock, CancellationToken ct) =>
+        Results.Ok(await ToDtoAsync(await EnsureAsync(db, ct), db, mailer, inbound, clock, ct));
 
-    private static async Task<IResult> Update(EmailSettingsRequest req, AppDbContext db, Mailer mailer, CancellationToken ct)
+    private static async Task<IResult> Update(EmailSettingsRequest req, AppDbContext db, Mailer mailer, InboundMail inbound, TimeProvider clock, CancellationToken ct)
     {
         var name = string.IsNullOrWhiteSpace(req.SenderName) ? null : req.SenderName.Trim();
         if (name is { Length: > 60 } || (name is not null && name.IndexOfAny(['<', '>', '"', '@', '\r', '\n']) >= 0))
@@ -63,12 +77,52 @@ public static class EmailEndpoints
         if (CleanList(req.AlertEmails, "alertEmails", out var alerts) is { } alertError) return alertError;
 
         var settings = await EnsureAsync(db, ct);
+        var own = (await mailer.LoadSetupAsync(ct)).SenderAddress;
+        if (req.ForwardEmails is not null)
+        {
+            if (CleanList(req.ForwardEmails, "forwardEmails", out var forward) is { } forwardError) return forwardError;
+            if (forward.Any(e => e.Equals(own, StringComparison.OrdinalIgnoreCase)))
+                return Results.ValidationProblem(ContentEndpoints.Error("forwardEmails", $"Không chuyển tiếp về chính {own} (sẽ lặp vô hạn). Dùng email riêng, ví dụ Gmail."));
+            settings.ForwardEmails = forward;
+        }
+        if (req.BlockedSenders is not null)
+        {
+            if (CleanBlocked(req.BlockedSenders, out var blocked) is { } blockedError) return blockedError;
+            settings.BlockedSenders = blocked;
+        }
+        if (req.InboundDailyLimit is { } limit)
+        {
+            if (limit is < 1 or > 500)
+                return Results.ValidationProblem(ContentEndpoints.Error("inboundDailyLimit", "Giới hạn mỗi ngày từ 1 đến 500 email."));
+            settings.InboundDailyLimit = limit;
+        }
         settings.SenderName = name;
         settings.NotifyEmails = notify;
         settings.AlertEmails = alerts;
         ChangeLog.Add(db, "email", "updated", "Cài đặt email");
         await db.SaveChangesAsync(ct);
-        return Results.Ok(await ToDtoAsync(settings, mailer, ct));
+        return Results.Ok(await ToDtoAsync(settings, db, mailer, inbound, clock, ct));
+    }
+
+    /// <summary>Blocked senders: a full address, or "@domain" for everyone at that domain (a bare domain gets the @).</summary>
+    private static IResult? CleanBlocked(List<string> input, out List<string> clean)
+    {
+        clean = input
+            .Select(e => e.Trim().ToLowerInvariant())
+            .Where(e => e.Length > 0)
+            .Select(e => e.Contains('@') ? e : "@" + e)
+            .Distinct()
+            .ToList();
+        if (clean.Count > MaxBlocked)
+            return Results.ValidationProblem(ContentEndpoints.Error("blockedSenders", $"Tối đa {MaxBlocked} mục trong danh sách chặn."));
+        foreach (var e in clean)
+        {
+            var ok = e.StartsWith('@')
+                ? e.Length > 3 && e.IndexOf('@', 1) < 0 && e[1..].Contains('.') && !e.Contains(' ')
+                : MailAddress.TryCreate(e, out var parsed) && parsed.Address == e && e.Contains('.', StringComparison.Ordinal);
+            if (!ok) return Results.ValidationProblem(ContentEndpoints.Error("blockedSenders", $"Chưa đúng dạng: {e}. Ghi email (ten@spam.com) hoặc cả tên miền (@spam.com)."));
+        }
+        return null;
     }
 
     private static IResult? CleanList(List<string>? input, string field, out List<string> clean)

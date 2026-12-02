@@ -25,6 +25,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<SocialPost> SocialPosts => Set<SocialPost>();
     public DbSet<ReportSettings> ReportSettings => Set<ReportSettings>();
     public DbSet<EmailSettings> EmailSettings => Set<EmailSettings>();
+    public DbSet<InboundEmail> InboundEmails => Set<InboundEmail>();
     public DbSet<SiteStat> SiteStats => Set<SiteStat>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -217,6 +218,22 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
         {
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.SenderName).HasMaxLength(60);
+            e.Property(x => x.InboundDailyLimit).HasDefaultValue(50);
+        });
+
+        b.Entity<InboundEmail>(e =>
+        {
+            e.Property(x => x.ResendId).HasMaxLength(100);
+            e.HasIndex(x => x.ResendId).IsUnique();
+            e.Property(x => x.FromAddress).HasMaxLength(320);
+            e.Property(x => x.FromName).HasMaxLength(200);
+            e.Property(x => x.ToAddress).HasMaxLength(320);
+            e.Property(x => x.Subject).HasMaxLength(500);
+            e.Property(x => x.Preview).HasMaxLength(2000);
+            e.Property(x => x.Checks).HasMaxLength(100);
+            e.Property(x => x.Reason).HasMaxLength(300);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.HasIndex(x => new { x.Status, x.CreatedAt });
         });
 
         b.Entity<ReportSettings>(e =>
