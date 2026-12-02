@@ -33,6 +33,19 @@ public sealed record MailSetup(string? SenderName, string SenderAddress, IReadOn
     public IReadOnlyList<string> For(MailGroup group) => group == MailGroup.Owner ? Owner : Developer;
 }
 
+/// <summary>A file sent with an email. ContentId set: shown inside the HTML (cid:…) instead of as a separate file.</summary>
+public sealed record MailAttachment(string FileName, string ContentType, byte[] Data, string? ContentId = null);
+
+/// <summary>One email to send. FromName replaces the sender name (the address stays Mail:From); ReplyTo is where "Reply" goes.</summary>
+public sealed record OutgoingMail(
+    IReadOnlyList<string> To,
+    string Subject,
+    string Text,
+    string? Html = null,
+    IReadOnlyList<MailAttachment>? Attachments = null,
+    string? ReplyTo = null,
+    string? FromName = null);
+
 /// <summary>
 /// Notification emails, sent one of two ways:
 /// <list type="bullet">
@@ -85,7 +98,7 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
         {
             var setup = await LoadSetupAsync();
             var to = setup.For(group);
-            if (to.Count > 0) await DeliverAsync(setup, to, subject, body, null, null, CancellationToken.None);
+            if (to.Count > 0) await DeliverAsync(setup, new OutgoingMail(to, subject, body), CancellationToken.None);
         }
         catch (Exception e)
         {
@@ -109,27 +122,40 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
         if (list.Count == 0)
             return (false, "Chưa có địa chỉ email nhận.");
 
+        return await SendAsync(new OutgoingMail(list, subject, plainText, htmlBody,
+            attachment is { } a ? [new MailAttachment(a.FileName, a.ContentType, a.Data)] : null), ct);
+    }
+
+    /// <summary>Sends one email and waits for the answer; never throws (the reason comes back in plain Vietnamese).</summary>
+    public async Task<(bool Sent, string? Error)> SendAsync(OutgoingMail mail, CancellationToken ct = default)
+    {
+        if (!IsConfigured) return (false, "Máy chủ chưa cài gửi email (Mail__ResendApiKey hoặc Mail__Host).");
+        if (mail.To.Count == 0) return (false, "Chưa có địa chỉ email nhận.");
         try
         {
-            await DeliverAsync(await LoadSetupAsync(ct), list, subject, plainText, htmlBody, attachment, ct);
+            await DeliverAsync(await LoadSetupAsync(ct), mail, ct);
             return (true, null);
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            logger.LogWarning(e, "Could not send email \"{Subject}\"", subject);
+            logger.LogWarning(e, "Could not send email \"{Subject}\"", mail.Subject);
             return (false, $"Không gửi được email: {e.Message}");
         }
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
-    private Task DeliverAsync(MailSetup setup, IReadOnlyList<string> to, string subject, string text, string? html,
-        (string FileName, string ContentType, byte[] Data)? attachment, CancellationToken ct) =>
-        UsesResend ? ViaResendAsync(setup, to, subject, text, html, attachment, ct) : ViaSmtpAsync(setup, to, subject, text, html, attachment, ct);
+    private Task DeliverAsync(MailSetup setup, OutgoingMail mail, CancellationToken ct)
+    {
+        var from = mail.FromName is { } name ? setup with { SenderName = name } : setup;
+        return UsesResend ? ViaResendAsync(from, mail, ct) : ViaSmtpAsync(from, mail, ct);
+    }
+
+    private static readonly JsonSerializerOptions ResendJson =
+        new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
 
     /// <summary>https://resend.com/docs/api-reference/emails/send-email</summary>
-    private async Task ViaResendAsync(MailSetup setup, IReadOnlyList<string> to, string subject, string text, string? html,
-        (string FileName, string ContentType, byte[] Data)? attachment, CancellationToken ct)
+    private async Task ViaResendAsync(MailSetup setup, OutgoingMail mail, CancellationToken ct)
     {
         var client = http.CreateClient(ResendClient);
         using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.resend.com/emails")
@@ -137,14 +163,15 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
             Content = JsonContent.Create(new
             {
                 from = setup.FromHeader,
-                to,
-                subject,
-                text,
-                html,
-                attachments = attachment is { } a
-                    ? new[] { new { filename = a.FileName, content = Convert.ToBase64String(a.Data), content_type = a.ContentType } }
+                to = mail.To,
+                reply_to = mail.ReplyTo,
+                subject = mail.Subject,
+                text = mail.Text,
+                html = mail.Html,
+                attachments = mail.Attachments is { Count: > 0 } files
+                    ? files.Select(a => new { filename = a.FileName, content = Convert.ToBase64String(a.Data), content_type = a.ContentType, content_id = a.ContentId }).ToArray()
                     : null,
-            }, options: new JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull }),
+            }, options: ResendJson),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", config["Mail:ResendApiKey"]);
 
@@ -152,22 +179,33 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
         if (response.IsSuccessStatusCode) return;
 
         // Resend explains refusals in plain English ("The thefit.com.vn domain is not verified…"): pass that on.
+        throw new InvalidOperationException($"Resend từ chối ({(int)response.StatusCode}): {await ResendReasonAsync(response, ct)}");
+    }
+
+    /// <summary>The "message" of a Resend error, or the raw text when it isn't JSON.</summary>
+    public static async Task<string> ResendReasonAsync(HttpResponseMessage response, CancellationToken ct)
+    {
         var reason = await response.Content.ReadAsStringAsync(ct);
         try { reason = JsonDocument.Parse(reason).RootElement.GetProperty("message").GetString() ?? reason; }
         catch (Exception) { /* not JSON: keep the raw text */ }
-        throw new InvalidOperationException($"Resend từ chối ({(int)response.StatusCode}): {reason}");
+        return reason;
     }
 
-    private async Task ViaSmtpAsync(MailSetup setup, IReadOnlyList<string> to, string subject, string text, string? html,
-        (string FileName, string ContentType, byte[] Data)? attachment, CancellationToken ct)
+    private async Task ViaSmtpAsync(MailSetup setup, OutgoingMail mail, CancellationToken ct)
     {
-        var message = new MimeMessage { Subject = subject };
+        var message = new MimeMessage { Subject = mail.Subject };
         message.From.Add(setup.Sender);
-        foreach (var r in to) message.To.Add(MailboxAddress.Parse(r));
+        foreach (var r in mail.To) message.To.Add(MailboxAddress.Parse(r));
+        if (mail.ReplyTo is { } replyTo && MailboxAddress.TryParse(replyTo, out var reply)) message.ReplyTo.Add(reply);
 
-        var builder = new BodyBuilder { TextBody = text, HtmlBody = html };
-        if (attachment is { } att)
-            builder.Attachments.Add(att.FileName, att.Data, ContentType.Parse(att.ContentType));
+        var builder = new BodyBuilder { TextBody = mail.Text, HtmlBody = mail.Html };
+        foreach (var a in mail.Attachments ?? [])
+        {
+            var part = a.ContentId is null
+                ? builder.Attachments.Add(a.FileName, a.Data, ContentType.Parse(a.ContentType))
+                : builder.LinkedResources.Add(a.FileName, a.Data, ContentType.Parse(a.ContentType));
+            if (a.ContentId is not null) part.ContentId = a.ContentId;
+        }
         message.Body = builder.ToMessageBody();
 
         using var smtp = new SmtpClient();

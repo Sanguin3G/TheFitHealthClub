@@ -188,6 +188,36 @@ export interface AdminEmailSettings {
   alertEmails: string[]
   defaultNotify: string | null
   defaultAlert: string | null
+  /** Where mail to the site address is forwarded; empty = notifyEmails (or defaultNotify). */
+  forwardEmails: string[]
+  /** Full addresses or "@domain". */
+  blockedSenders: string[]
+  inboundDailyLimit: number
+  /** Webhook secret and API key are set on the server. */
+  inboundReady: boolean
+  lastInboundAt: string | null
+  forwardedThisMonth: number
+}
+
+export type InboundStatus = 'Forwarded' | 'Held' | 'Spam' | 'Failed' | 'Dismissed'
+
+/** An email sent to lienhe@…, as listed in Hộp thư → Email. */
+export interface AdminInboundEmail {
+  id: number
+  fromAddress: string
+  fromName: string | null
+  toAddress: string
+  subject: string
+  preview: string | null
+  attachmentNames: string[]
+  checks: string | null
+  status: InboundStatus
+  reason: string | null
+  forwardedTo: string[]
+  forwardedAt: string | null
+  /** The original is still kept, so it can be forwarded from here. */
+  canForward: boolean
+  createdAt: string
 }
 
 export const emptyText = (): LocalizedText => ({ vi: '', en: '', zh: '' })

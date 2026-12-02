@@ -286,6 +286,8 @@ public static partial class ContentEndpoints
             },
             newRequests = await db.ContactRequests.CountAsync(x => x.Status == RequestStatus.New),
             newReports = await db.ProblemReports.CountAsync(x => x.Status == ReportStatus.New),
+            // Emails to lienhe@ that were held back or failed to forward: the owner decides.
+            newInbound = await db.InboundEmails.CountAsync(x => x.Status == InboundStatus.Held || x.Status == InboundStatus.Failed),
             pendingReviews = await db.Reviews.CountAsync(x => x.Source == ReviewSource.Website && !x.IsVisible && x.NeedsConfirmation),
             unreadAlerts = await db.Alerts.CountAsync(x => !x.IsRead),
             urgentAlerts = await db.Alerts.CountAsync(x => !x.IsRead && x.Level == AlertLevel.Critical),

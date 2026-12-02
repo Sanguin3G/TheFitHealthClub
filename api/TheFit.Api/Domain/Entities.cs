@@ -405,6 +405,55 @@ public sealed class EmailSettings : ITimestamped
     public List<string> NotifyEmails { get; set; } = [];
     /// <summary>Problem reports from visitors and urgent alerts (unusual sign-ins, server errors).</summary>
     public List<string> AlertEmails { get; set; } = [];
+    /// <summary>Where mail sent to the site's address (lienhe@) is forwarded. Empty: the NotifyEmails list.</summary>
+    public List<string> ForwardEmails { get; set; } = [];
+    /// <summary>Senders whose mail is never forwarded: a full address or a whole domain ("@spam.com").</summary>
+    public List<string> BlockedSenders { get; set; } = [];
+    /// <summary>At most this many emails forwarded a day; the rest wait in the admin (stops a flood from using up the email quota).</summary>
+    public int InboundDailyLimit { get; set; } = 50;
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+public enum InboundStatus
+{
+    /// <summary>Sent on to the forward list.</summary>
+    Forwarded,
+    /// <summary>Kept in the admin for the owner to look at (other address, auto-reply, daily limit, sender sending too much).</summary>
+    Held,
+    /// <summary>Blocked sender or failed the sender checks (SPF/DKIM/DMARC). Not forwarded.</summary>
+    Spam,
+    /// <summary>Forwarding was tried and the email provider refused; can be retried from the admin.</summary>
+    Failed,
+    /// <summary>The owner looked at it and chose not to forward.</summary>
+    Dismissed,
+}
+
+/// <summary>
+/// An email sent to an address on the site's domain (lienhe@…), received by Resend and handed to the API by webhook.
+/// The original (Raw) is kept only while it may still need forwarding, and for 30 days at most.
+/// </summary>
+public sealed class InboundEmail : ITimestamped, IHasId
+{
+    public int Id { get; set; }
+    /// <summary>Resend's id for the received email; the webhook can arrive twice, this keeps it once.</summary>
+    public string ResendId { get; set; } = "";
+    public string FromAddress { get; set; } = "";
+    public string? FromName { get; set; }
+    public string ToAddress { get; set; } = "";
+    public string Subject { get; set; } = "";
+    /// <summary>Start of the message as plain text, for the admin list (HTML is never shown as-is).</summary>
+    public string? Preview { get; set; }
+    public List<string> AttachmentNames { get; set; } = [];
+    /// <summary>"spf=pass dkim=pass dmarc=pass": whether the sender's domain vouches for the email.</summary>
+    public string? Checks { get; set; }
+    public InboundStatus Status { get; set; }
+    /// <summary>Why it was held or marked spam, in plain Vietnamese.</summary>
+    public string? Reason { get; set; }
+    public List<string> ForwardedTo { get; set; } = [];
+    public DateTimeOffset? ForwardedAt { get; set; }
+    /// <summary>The original email (MIME), so it can still be forwarded from the admin.</summary>
+    public byte[]? Raw { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
