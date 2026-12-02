@@ -19,6 +19,7 @@ public static class PublicEndpoints
         app.MapReportEndpoint();
         app.MapReviewEndpoint();
         app.MapStatEndpoint();
+        InboundMail.Map(app);
     }
 
     private static async Task<IResult> GetSite(AppDbContext db, TimeProvider clock, CancellationToken ct)

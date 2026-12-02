@@ -67,7 +67,10 @@ const badge = (key?: string) => {
   const s = summary.value
   if (!s || !key) return null
   if (key === 'alerts') return s.unreadAlerts ? { n: s.unreadAlerts, urgent: s.urgentAlerts > 0, title: `${s.unreadAlerts} thông báo chưa xem` } : null
-  if (key === 'inbox') return s.newRequests + s.newReports ? { n: s.newRequests + s.newReports, urgent: true, title: `${s.newRequests} yêu cầu tư vấn, ${s.newReports} báo lỗi mới` } : null
+  if (key === 'inbox') {
+    const n = s.newRequests + s.newReports + (s.newInbound ?? 0)
+    return n ? { n, urgent: true, title: `${s.newRequests} yêu cầu tư vấn, ${s.newReports} báo lỗi, ${s.newInbound ?? 0} email chờ xem` } : null
+  }
   if (key === 'reviews') return s.pendingReviews ? { n: s.pendingReviews, urgent: false, title: `${s.pendingReviews} đánh giá chờ duyệt` } : null
   return null
 }

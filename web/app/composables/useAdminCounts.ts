@@ -4,6 +4,8 @@ export interface AdminSummary {
   totals: Record<string, number>
   newRequests: number
   newReports: number
+  /** Emails to lienhe@ held back or not forwarded: the owner decides. */
+  newInbound: number
   pendingReviews: number
   unreadAlerts: number
   urgentAlerts: number

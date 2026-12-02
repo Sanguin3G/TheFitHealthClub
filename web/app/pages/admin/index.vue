@@ -65,6 +65,7 @@ const tasks = computed<Task[]>(() => {
   if (s.newRequests) list.push({ icon: 'ph:phone-call-duotone', text: `${s.newRequests} khách đang chờ bạn gọi lại hoặc nhắn Zalo`, to: '/admin/hop-thu', action: 'Xem khách', urgent: true })
   if (s.urgentAlerts) list.push({ icon: 'ph:warning-octagon-duotone', text: `${s.urgentAlerts} thông báo quan trọng (đăng nhập lạ hoặc lỗi máy chủ)`, to: '/admin/thong-bao', action: 'Xem ngay', urgent: true })
   if (s.pendingReviews) list.push({ icon: 'ph:star-duotone', text: `${s.pendingReviews} đánh giá mới đang chờ bạn duyệt`, to: '/admin/danh-gia', action: 'Duyệt' })
+  if (s.newInbound) list.push({ icon: 'ph:envelope-simple-duotone', text: `${s.newInbound} email gửi tới lienhe@ đang chờ bạn xem (chưa chuyển tiếp)`, to: '/admin/hop-thu?tab=email', action: 'Xem' })
   if (s.newReports) list.push({ icon: 'ph:bug-beetle-duotone', text: `${s.newReports} báo lỗi trang web từ khách`, to: '/admin/hop-thu?tab=bao-loi', action: 'Xem' })
   if (stats.value && !stats.value.mailConfigured)
     list.push({ icon: 'ph:envelope-simple-open-duotone', text: 'Email chưa được cài: chưa gửi được thông báo khách mới và báo cáo tuần', to: '/admin/email', action: 'Xem' })

@@ -55,6 +55,7 @@ Contact, review and problem-report forms use [Cloudflare Turnstile](https://deve
 | `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Turnstile site key |
 | `Turnstile__SecretKey` | API | Turnstile secret (without it every form is rejected) |
 | `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (free: 3,000 emails a month, 100 a day). Used on Railway because the Hobby plan blocks SMTP. `Mail__From` must be on a domain verified in Resend, e.g. `The Fit <lienhe@thefit.com.vn>` |
+| `Mail__ResendWebhookSecret` | API | Signing secret (`whsec_…`) of the Resend webhook for `email.received` → `https://www.thefit.com.vn/api/public/inbound-email`. Turns on receiving mail at `lienhe@`: each email is checked (blocked senders, SPF/DKIM/DMARC, auto-replies, daily limit) and forwarded to the list on the admin *Email* page, with Reply going to the sender. Needs Receiving enabled on the domain in Resend (its MX record) and a **Full access** API key |
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Any SMTP server instead of Resend (Mailpit locally, or Railway Pro) |
 | `Mail__To` | API | Default recipient of new enquiries and reviews, used until addresses are added on the admin's *Email* page |
 | `Mail__DevTo` | API | Default recipient of problem reports and critical alerts (same: the *Email* page overrides it) |

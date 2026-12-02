@@ -11,7 +11,7 @@ using TheFit.Api.Features.Public;
 namespace TheFit.Api.Tests;
 
 /// <summary>Runs the real API against a throwaway database on the local compose Postgres (port 5433).</summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly string _connectionString =
         $"Host=localhost;Port=5433;Database=thefit_test_{Guid.NewGuid():N};Username=thefit;Password=thefit_dev_only";
@@ -35,7 +35,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             // Re-check the account on every request (live: once a minute), so signed-out devices show at once.
             s.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
         });
+        Customize(builder);
     }
+
+    /// <summary>Extra settings and fakes for a test class that needs them (e.g. email through a fake Resend).</summary>
+    protected virtual void Customize(IWebHostBuilder builder) { }
 
     /// <summary>Accepts only the token "pass", without calling Cloudflare.</summary>
     private sealed class FakeTurnstile : ITurnstile
