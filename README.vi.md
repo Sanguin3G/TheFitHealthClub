@@ -98,3 +98,5 @@ Môi trường `staging` trong cùng dự án tự triển khai `develop` mỗi 
 
 `web-staging`: `NUXT_API_BASE=http://${{api-staging.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_SITE_ENV=staging` (không cho Google lập chỉ mục), khoá thử Turnstile luôn qua của Cloudflare.
 `api-staging`: khoá bí mật Turnstile thử tương ứng, tài khoản `Admin__*` riêng và không có `Mail__*`, nên khi thử không gửi email cho khách thật.
+
+Tự triển khai cần **cài đặt Railway GitHub App** cho repo (GitHub → Settings → Applications → Installed GitHub Apps → Railway), không chỉ cấp quyền. Nếu thiếu, Railway vẫn build khi được yêu cầu nhưng không tự chạy khi merge.

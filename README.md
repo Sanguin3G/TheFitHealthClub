@@ -98,3 +98,5 @@ Address: https://web-staging-staging-0d68f7e3.up.railway.app (admin at `/admin`)
 
 `web-staging`: `NUXT_API_BASE=http://${{api-staging.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_SITE_ENV=staging` (never indexed), Cloudflare's always-pass Turnstile test key.
 `api-staging`: the matching Turnstile test secret, its own `Admin__*` sign-in and no `Mail__*`, so testing never emails real customers.
+
+Auto-deploy needs the **Railway GitHub App installed** on the repository (GitHub → Settings → Applications → Installed GitHub Apps → Railway), not only authorized. Without it Railway can still build on request but never reacts to a merge.
