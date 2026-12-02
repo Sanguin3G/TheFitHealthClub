@@ -31,6 +31,9 @@ const actions: Record<string, { to: string, label: string }> = {
   'login-failed': { to: '/admin/tai-khoan', label: 'Bật xác minh 2 bước' },
   'login-locked': { to: '/admin/tai-khoan', label: 'Đổi mật khẩu' },
   'login-ok': { to: '/admin/tai-khoan', label: 'Tài khoản' },
+  'login-code-failed': { to: '/admin/tai-khoan', label: 'Đổi mật khẩu' },
+  '2fa-off': { to: '/admin/tai-khoan', label: 'Bật lại xác minh 2 bước' },
+  'password-reset': { to: '/admin/tai-khoan', label: 'Đổi mật khẩu' },
 }
 
 const shown = computed(() => alerts.value.filter(a =>

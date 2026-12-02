@@ -1,0 +1,57 @@
+# Runs on every pull request (and on develop/main after a merge): the API tests against a throwaway
+# Postgres, and a type check + production build of the website. Free for public repositories.
+name: Checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      # Same database the tests expect locally (compose.yaml): port 5433, throwaway credentials.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: thefit
+          POSTGRES_USER: thefit
+          POSTGRES_PASSWORD: thefit_dev_only
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U thefit" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test api/TheFit.Api.Tests --logger "console;verbosity=normal"
+
+  web:
+    name: Website type check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

@@ -24,6 +24,8 @@ export function explain(e: unknown): Explained {
     const lines = Object.entries(data.errors).map(([k, v]) => (FIELDS[k] ? `${FIELDS[k]}: ${v.join(' ')}` : v.join(' ')))
     return { title: 'Chưa lưu được: có ô cần sửa', detail: lines.join(' '), code }
   }
+  // A 401 with an explanation comes from the sign-in itself (wrong password or code), not an ended session.
+  if (status === 401 && data?.detail) return { title: 'Chưa đăng nhập được', detail: data.detail }
   if (status === 401) return { title: 'Phiên đăng nhập đã hết', detail: 'Vì an toàn, trang tự đăng xuất sau một thời gian. Hãy đăng nhập lại; phần bạn đang sửa chưa được lưu.' }
   if (status === 403) return { title: 'Trang quản trị cần tải lại', detail: 'Bấm F5 (hoặc kéo trang xuống trên điện thoại) để tải lại, rồi thử lại.', code }
   if (status === 404) return { title: 'Mục này không còn nữa', detail: 'Có thể nó đã bị xoá ở máy khác. Tải lại trang để xem danh sách mới nhất.', code }

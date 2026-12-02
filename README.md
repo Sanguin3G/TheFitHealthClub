@@ -85,6 +85,10 @@ Project `the-fit`, environment `production`, all in Singapore, deploying `main` 
 `web`: `NUXT_API_BASE=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_SITE_ENV` (`staging` keeps search engines out while on the `*.up.railway.app` preview; set `production` once the real domain is live).
 `api`: `ConnectionStrings__Default` (built from the Postgres variables), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Passwords and keys live only in Railway's variables, never in the repo.
 
+**Locked out of the admin** (password forgotten and the 2-step verification phone and recovery codes lost): on the `api` service set `Admin__ResetPassword` to a new password (with `Admin__Email` matching the account) and redeploy. On start the API gives that account the new password, turns 2-step verification off, clears the lockout and signs every device out, and shows a notice in Thông báo. It runs once; remove the variable afterwards, then sign in, change the password and turn 2-step verification back on.
+
+**Checks:** every pull request into `develop` or `main` runs the API tests (against a throwaway Postgres) and a type check and build of the website (`.github/workflows/checks.yml`).
+
 ### Staging
 
 Environment `staging` in the same project deploys `develop` on every merge, so changes can be tried on a real server before they reach the live site.
