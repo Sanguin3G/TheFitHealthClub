@@ -392,6 +392,23 @@ public sealed class SocialPost : ContentItem
     public DateOnly? EventEndDate { get; set; }
 }
 
+/// <summary>
+/// Single-row: who gets the instant emails and the sender name, editable in the admin (Email page).
+/// An empty list falls back to the server's Mail:To / Mail:DevTo; the sender address itself stays Mail:From
+/// because it must be on the domain verified with the email provider.
+/// </summary>
+public sealed class EmailSettings : ITimestamped
+{
+    public int Id { get; set; } = 1;
+    public string? SenderName { get; set; }
+    /// <summary>New enquiries and new reviews.</summary>
+    public List<string> NotifyEmails { get; set; } = [];
+    /// <summary>Problem reports from visitors and urgent alerts (unusual sign-ins, server errors).</summary>
+    public List<string> AlertEmails { get; set; } = [];
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
 /// <summary>Single-row configuration for customizable weekly/monthly email reports.</summary>
 public sealed class ReportSettings : ITimestamped
 {

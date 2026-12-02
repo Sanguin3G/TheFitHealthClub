@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using TheFit.Api.Features.Public;
 
 namespace TheFit.Api.Tests;
@@ -136,6 +137,42 @@ public sealed class AdminFeaturesTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Contains(site!.SocialPosts, p => p.Id == id && p.IsEvent && p.Title.Vi == "Bài tập core 5 phút");
 
         (await client.DeleteAsync($"/api/admin/social-posts/{id}")).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Email_page_sets_who_gets_which_email_and_the_sender_name()
+    {
+        var client = await SignedInClient();
+        var before = await client.GetFromJsonAsync<JsonObject>("/api/admin/email");
+        Assert.Null(before!["provider"]?.GetValue<string>()); // tests have no email sending set up
+
+        var bad = await client.PutAsJsonAsync("/api/admin/email", new { notifyEmails = new[] { "khong-phai-email" } });
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        Assert.Contains("khong-phai-email", await bad.Content.ReadAsStringAsync());
+
+        var saved = await client.PutAsJsonAsync("/api/admin/email", new
+        {
+            senderName = "Phòng tập The Fit",
+            notifyEmails = new[] { "cuong@example.com", " nguyen@example.com ", "CUONG@example.com" },
+            alertEmails = new[] { "dev@example.com" },
+        });
+        saved.EnsureSuccessStatusCode();
+        var after = await saved.Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal(["cuong@example.com", "nguyen@example.com"], after!["notifyEmails"]!.AsArray().Select(e => e!.GetValue<string>()));
+
+        // What the emails actually use from now on.
+        var setup = await factory.Services.GetRequiredService<Mailer>().LoadSetupAsync();
+        Assert.Equal("Phòng tập The Fit", setup.SenderName);
+        Assert.Equal(["cuong@example.com", "nguyen@example.com"], setup.Owner);
+        Assert.Equal(["dev@example.com"], setup.Developer);
+
+        // Without a way to send, the test email explains that instead of pretending.
+        var test = await client.PostAsJsonAsync("/api/admin/email/test", new { group = "owner" });
+        Assert.Equal(HttpStatusCode.BadRequest, test.StatusCode);
+        Assert.Contains("Mail__ResendApiKey", await test.Content.ReadAsStringAsync());
+
+        (await client.PutAsJsonAsync("/api/admin/email", new { })).EnsureSuccessStatusCode();
+        Assert.Empty((await factory.Services.GetRequiredService<Mailer>().LoadSetupAsync()).Owner);
     }
 
     [Fact]

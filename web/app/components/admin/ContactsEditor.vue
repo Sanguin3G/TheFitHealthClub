@@ -7,7 +7,7 @@ const model = defineModel<ContactChannel[]>({ required: true })
 
 const kinds = (Object.keys(CONTACT_KINDS) as ContactKind[]).map(k => ({ value: k, ...CONTACT_KINDS[k] }))
 const placeholder: Record<ContactKind, string> = {
-  Phone: '0862 088 996', Zalo: '0862 088 996', Email: 'thefit@gmail.com', WhatsApp: '+84 862 088 996', WeChat: 'ID WeChat',
+  Phone: '0862 088 996', Zalo: '0862 088 996', Email: 'lienhe@thefit.com.vn', WhatsApp: '+84 862 088 996', WeChat: 'ID WeChat',
   Messenger: 'https://m.me/…', Facebook: 'https://facebook.com/…', TikTok: 'https://tiktok.com/@…', Instagram: 'https://instagram.com/…', Website: 'https://…',
 }
 const translating = ref<number | null>(null)

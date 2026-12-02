@@ -76,7 +76,7 @@ public static class ReportEndpoint
         await db.SaveChangesAsync(ct);
 
         var contact = report.Contact is null ? "—" : report.Contact.Contains('@') ? Redact.Email(report.Contact) : Redact.Phone(report.Contact);
-        mailer.SendInBackground(mailer.DeveloperAddress,
+        mailer.SendInBackground(MailGroup.Developer,
             $"[The Fit] Báo lỗi từ {(source == "admin" ? "trang quản trị" : "khách")}{(report.ErrorCode is null ? "" : $" · mã {report.ErrorCode}")}",
             $"""
             {report.Description}

@@ -69,7 +69,7 @@ public static partial class ContactEndpoint
             "any" => "Bất kỳ lúc nào",
             _ => "Không ghi chú",
         };
-        mailer.SendInBackground(mailer.OwnerAddress,
+        mailer.SendInBackground(MailGroup.Owner,
             $"Khách hỏi tư vấn: {request.Name}{(request.Topic is null ? "" : $" · {request.Topic}")}",
             $"""
             Tên: {request.Name}

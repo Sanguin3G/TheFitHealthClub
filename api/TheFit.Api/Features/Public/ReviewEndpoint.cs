@@ -59,7 +59,7 @@ public static class ReviewEndpoint
 
         await alerts.RaiseAsync("new-review", AlertLevel.Info, "Có đánh giá mới đang chờ duyệt",
             "Mở Đánh giá, đọc rồi bấm Duyệt để hiện lên trang, hoặc xoá nếu là spam.", $"{review.Rating} sao · {review.PhotoUrls.Count} ảnh");
-        mailer.SendInBackground(mailer.OwnerAddress,
+        mailer.SendInBackground(MailGroup.Owner,
             $"Đánh giá mới chờ duyệt: {review.AuthorName} · {new string('★', review.Rating)}",
             $"""
             {review.AuthorName} vừa viết đánh giá {review.Rating}/5 sao trên trang web{(review.PhotoUrls.Count > 0 ? $", kèm {review.PhotoUrls.Count} ảnh" : "")}:
