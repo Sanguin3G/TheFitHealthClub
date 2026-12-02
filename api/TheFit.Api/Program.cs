@@ -19,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHttpClient<ITurnstile, CloudflareTurnstile>(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddHttpClient(Mailer.ResendClient, c => c.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.AddSingleton<Mailer>();
 builder.Services.AddSingleton<AlertLog>();
 if (!builder.Environment.IsEnvironment("Testing"))

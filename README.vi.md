@@ -44,7 +44,7 @@ http://localhost:3100/admin. Không có đăng ký: tài khoản chủ được 
 - Production: đặt `Admin__Email`, `Admin__Password` (và `Media__Root=/data/media` trên volume) cho service API.
 - Sai mật khẩu 5 lần sẽ khoá 15 phút; có thể bật xác thực 2 bước ở mục *Tài khoản*.
 - Mục *Thông báo* ghi lại đăng nhập, tin rác bị chặn, truy cập dồn dập và lỗi máy chủ (kèm mã lỗi, cũng có trong log API). Lỗi nghiêm trọng được gửi email cho người phát triển.
-- Mục *Báo cáo & Xuất file* xem thống kê tuần/tháng, tải file Excel (`.xlsx`) / CSV và hẹn giờ gửi báo cáo định kỳ tới các email đã cấu hình khi có SMTP.
+- Mục *Báo cáo & Xuất file* xem thống kê tuần/tháng, tải file Excel (`.xlsx`) / CSV và hẹn giờ gửi báo cáo định kỳ tới các email đã cấu hình khi đã cài gửi email (xem bên dưới).
 
 ## Biểu mẫu của khách và email
 
@@ -54,7 +54,8 @@ Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turns
 | --- | --- | --- |
 | `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | web | Site key của Turnstile |
 | `Turnstile__SecretKey` | API | Secret của Turnstile (thiếu thì mọi biểu mẫu bị từ chối) |
-| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password`, `Mail__From` | API | Nhà cung cấp SMTP bất kỳ |
+| `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (miễn phí: 3.000 email/tháng, 100 email/ngày). Dùng trên Railway vì gói Hobby chặn SMTP. `Mail__From` phải thuộc tên miền đã xác minh trong Resend, ví dụ `The Fit <lienhe@thefit.com.vn>` |
+| `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Máy chủ SMTP bất kỳ thay cho Resend (Mailpit trên máy, hoặc Railway Pro) |
 | `Mail__To` | API | Chủ phòng tập: khách hỏi tư vấn, đánh giá mới |
 | `Mail__DevTo` | API | Người phát triển: báo lỗi và cảnh báo nghiêm trọng |
 
