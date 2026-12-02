@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -28,7 +29,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Media:Root", _mediaRoot);
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
-        builder.ConfigureTestServices(s => s.Replace(ServiceDescriptor.Singleton<ITurnstile>(new FakeTurnstile())));
+        builder.ConfigureTestServices(s =>
+        {
+            s.Replace(ServiceDescriptor.Singleton<ITurnstile>(new FakeTurnstile()));
+            // Re-check the account on every request (live: once a minute), so signed-out devices show at once.
+            s.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.Zero);
+        });
     }
 
     /// <summary>Accepts only the token "pass", without calling Cloudflare.</summary>

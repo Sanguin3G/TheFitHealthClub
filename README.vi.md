@@ -85,6 +85,10 @@ Dự án `the-fit`, môi trường `production`, đặt tại Singapore, tự tr
 `web`: `NUXT_API_BASE=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_SITE_ENV` (`staging` để Google không lập chỉ mục khi còn dùng địa chỉ `*.up.railway.app`; đổi sang `production` khi có tên miền thật).
 `api`: `ConnectionStrings__Default` (ghép từ biến của Postgres), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Mật khẩu và khoá chỉ nằm trong biến của Railway, không bao giờ nằm trong repo.
 
+**Không vào được trang quản trị** (quên mật khẩu, mất cả điện thoại Xác minh 2 bước lẫn mã khôi phục): trên service `api` đặt `Admin__ResetPassword` là mật khẩu mới (`Admin__Email` đúng tài khoản) rồi deploy lại. Khi khởi động, API đặt mật khẩu mới cho tài khoản đó, tắt Xác minh 2 bước, gỡ khoá đăng nhập, đăng xuất mọi thiết bị và báo trong mục Thông báo. Việc này chỉ chạy một lần; sau đó xoá biến, đăng nhập, đổi mật khẩu và bật lại Xác minh 2 bước.
+
+**Kiểm tra tự động:** mỗi pull request vào `develop` hoặc `main` chạy test của API (trên một Postgres tạm) và kiểm tra kiểu + build trang web (`.github/workflows/checks.yml`).
+
 ### Staging
 
 Môi trường `staging` trong cùng dự án tự triển khai `develop` mỗi lần merge, để thử thay đổi trên máy chủ thật trước khi lên trang đang chạy.

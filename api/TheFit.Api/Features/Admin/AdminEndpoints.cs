@@ -48,9 +48,12 @@ public static class AdminEndpoints
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
 
         if (!await roles.RoleExistsAsync(Roles.Owner)) await roles.CreateAsync(new IdentityRole(Roles.Owner));
-        if (users.Users.Any()) return;
 
         var email = config["Admin:Email"];
+        var reset = config["Admin:ResetPassword"];
+        if (!string.IsNullOrWhiteSpace(reset)) await EmergencyResetAsync(services, email, reset, logger);
+        if (users.Users.Any()) return;
+
         var password = config["Admin:Password"];
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
@@ -67,5 +70,46 @@ public static class AdminEndpoints
         }
         await users.AddToRoleAsync(user, Roles.Owner);
         logger.LogInformation("Created owner account {Email}", email);
+    }
+
+    /// <summary>
+    /// Way back in when the password and the 2FA phone/recovery codes are all lost. Whoever can edit the API's
+    /// variables on Railway sets Admin__ResetPassword (and Admin__Email); on the next start that account gets this
+    /// password, 2FA off, the lockout cleared and every device signed out. It runs only while the account's password
+    /// differs from the variable, so it fires once; remove the variable afterwards.
+    /// </summary>
+    private static async Task EmergencyResetAsync(IServiceProvider services, string? email, string password, ILogger logger)
+    {
+        var users = services.GetRequiredService<UserManager<AppUser>>();
+        var user = string.IsNullOrWhiteSpace(email) ? null : await users.FindByEmailAsync(email.Trim());
+        if (user is null)
+        {
+            logger.LogError("Admin__ResetPassword is set but no account matches Admin__Email; nothing was reset.");
+            return;
+        }
+        if (await users.CheckPasswordAsync(user, password))
+        {
+            logger.LogWarning("Admin__ResetPassword is still set on the server. The reset is done; remove the variable.");
+            return;
+        }
+
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+        var result = await users.ResetPasswordAsync(user, token, password);
+        if (!result.Succeeded)
+        {
+            logger.LogError("Emergency reset failed: {Errors}", string.Join("; ", result.Errors.Select(e => e.Description)));
+            return;
+        }
+        await users.SetTwoFactorEnabledAsync(user, false);
+        await users.ResetAuthenticatorKeyAsync(user);
+        await users.SetLockoutEndDateAsync(user, null);
+        await users.ResetAccessFailedCountAsync(user);
+        await users.UpdateSecurityStampAsync(user);
+        logger.LogWarning("Emergency reset applied to {Email}: new password, 2FA off, all devices signed out.", user.Email);
+
+        await services.GetRequiredService<AlertLog>().RaiseAsync("password-reset", AlertLevel.Critical,
+            "Mật khẩu quản trị đã được đặt lại khẩn cấp từ Railway",
+            "Xác minh 2 bước đã tắt và mọi thiết bị đã bị đăng xuất. Việc cần làm: xoá biến Admin__ResetPassword trên Railway, đổi sang mật khẩu mới của riêng bạn rồi bật lại Xác minh 2 bước. Nếu bạn không yêu cầu việc này, có người đang giữ tài khoản Railway: đổi mật khẩu Railway ngay.",
+            user.Email);
     }
 }
