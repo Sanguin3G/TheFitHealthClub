@@ -45,6 +45,8 @@ export default defineNuxtConfig({
     '/api/public/review': { security: { xssValidator: false, requestSizeLimiter: { maxRequestSizeInBytes: 31_000_000, maxUploadFileRequestInBytes: 31_000_000 } } },
     '/api/public/report': { security: { xssValidator: false, requestSizeLimiter: { maxRequestSizeInBytes: 31_000_000, maxUploadFileRequestInBytes: 31_000_000 } } },
     '/api/admin/report': { security: { xssValidator: false, requestSizeLimiter: { maxRequestSizeInBytes: 31_000_000, maxUploadFileRequestInBytes: 31_000_000 } } },
+    // Resend's webhook: signed JSON passed through untouched (the API verifies the signature on the exact bytes).
+    '/api/public/inbound-email': { security: { xssValidator: false } },
   },
 
   // Phosphor duotone for UI, Simple Icons for brand logos; bundled locally, no icon CDN.
