@@ -438,9 +438,5 @@
     "controllerTitle": "Data controller",
     "controllerLabel": "Studio",
     "updated": "Updated: 12/2026"
-  },
-  "scroll": {
-    "left": "Scroll left",
-    "right": "Scroll right"
   }
 }
