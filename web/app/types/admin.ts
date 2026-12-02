@@ -178,4 +178,16 @@ export interface AdminReportPreview {
   mailConfigured: boolean
 }
 
+export interface AdminEmailSettings {
+  /** 'resend' | 'smtp' | null when sending isn't set up on the server. */
+  provider: string | null
+  senderAddress: string
+  senderName: string | null
+  defaultSenderName: string | null
+  notifyEmails: string[]
+  alertEmails: string[]
+  defaultNotify: string | null
+  defaultAlert: string | null
+}
+
 export const emptyText = (): LocalizedText => ({ vi: '', en: '', zh: '' })

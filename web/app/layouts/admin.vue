@@ -46,7 +46,13 @@ const groups = [
       { to: '/admin/bao-cao', label: 'Báo cáo & Xuất file', icon: 'ph:chart-line-up-duotone' },
     ],
   },
-  { label: 'Hệ thống', items: [{ to: '/admin/tai-khoan', label: 'Tài khoản', icon: 'ph:shield-check-duotone' }] },
+  {
+    label: 'Hệ thống',
+    items: [
+      { to: '/admin/email', label: 'Email', icon: 'ph:envelope-simple-duotone' },
+      { to: '/admin/tai-khoan', label: 'Tài khoản', icon: 'ph:shield-check-duotone' },
+    ],
+  },
 ]
 
 // Each page fills the inspector; start clean on every page.

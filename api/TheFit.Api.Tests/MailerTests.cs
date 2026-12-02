@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using TheFit.Api.Features.Public;
 
@@ -47,6 +48,14 @@ public sealed class MailerTests
         Assert.Contains("The thefit.com.vn domain is not verified.", error);
     }
 
+    [Theory]
+    [InlineData("The Fit", "The Fit <lienhe@thefit.com.vn>")]
+    [InlineData("Phòng tập The Fit", "Phòng tập The Fit <lienhe@thefit.com.vn>")]
+    [InlineData("The Fit, Hạ Long", "\"The Fit, Hạ Long\" <lienhe@thefit.com.vn>")]
+    [InlineData(null, "lienhe@thefit.com.vn")]
+    public void Sender_is_written_the_way_Resend_documents(string? name, string expected) =>
+        Assert.Equal(expected, new MailSetup(name, "lienhe@thefit.com.vn", [], []).FromHeader);
+
     private static Mailer Mailer(FakeResend resend) => new(
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -54,6 +63,7 @@ public sealed class MailerTests
             ["Mail:From"] = "The Fit <lienhe@thefit.com.vn>",
         }).Build(),
         resend,
+        new ServiceCollection().BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(), // no database: server defaults
         NullLogger<Mailer>.Instance);
 
     /// <summary>Stands in for api.resend.com and remembers the request.</summary>

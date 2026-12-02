@@ -56,8 +56,8 @@ Contact, review and problem-report forms use [Cloudflare Turnstile](https://deve
 | `Turnstile__SecretKey` | API | Turnstile secret (without it every form is rejected) |
 | `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (free: 3,000 emails a month, 100 a day). Used on Railway because the Hobby plan blocks SMTP. `Mail__From` must be on a domain verified in Resend, e.g. `The Fit <lienhe@thefit.com.vn>` |
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Any SMTP server instead of Resend (Mailpit locally, or Railway Pro) |
-| `Mail__To` | API | Owner: new enquiries and reviews |
-| `Mail__DevTo` | API | Developer: problem reports and critical alerts |
+| `Mail__To` | API | Default recipient of new enquiries and reviews, used until addresses are added on the admin's *Email* page |
+| `Mail__DevTo` | API | Default recipient of problem reports and critical alerts (same: the *Email* page overrides it) |
 
 Review photos are public under `/media`; problem-report screenshots are kept in `private-media` next to the media folder (same volume) and are only readable in the admin. Visitor phone numbers and emails are never public and are masked in emails and in the admin until "Hiện" is pressed.
 

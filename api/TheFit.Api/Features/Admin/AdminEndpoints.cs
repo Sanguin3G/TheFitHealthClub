@@ -19,6 +19,7 @@ public static class AdminEndpoints
 
         admin.MapAuthEndpoints();
         admin.MapContentEndpoints();
+        admin.MapEmailEndpoints();
     }
 
     private static async ValueTask<object?> RequireCsrfHeader(EndpointFilterInvocationContext ctx, EndpointFilterDelegate next)

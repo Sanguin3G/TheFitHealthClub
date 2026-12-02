@@ -56,8 +56,8 @@ Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turns
 | `Turnstile__SecretKey` | API | Secret của Turnstile (thiếu thì mọi biểu mẫu bị từ chối) |
 | `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (miễn phí: 3.000 email/tháng, 100 email/ngày). Dùng trên Railway vì gói Hobby chặn SMTP. `Mail__From` phải thuộc tên miền đã xác minh trong Resend, ví dụ `The Fit <lienhe@thefit.com.vn>` |
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Máy chủ SMTP bất kỳ thay cho Resend (Mailpit trên máy, hoặc Railway Pro) |
-| `Mail__To` | API | Chủ phòng tập: khách hỏi tư vấn, đánh giá mới |
-| `Mail__DevTo` | API | Người phát triển: báo lỗi và cảnh báo nghiêm trọng |
+| `Mail__To` | API | Email mặc định nhận khách hỏi tư vấn, đánh giá mới, cho tới khi thêm email ở trang *Email* trong trang quản trị |
+| `Mail__DevTo` | API | Email mặc định nhận báo lỗi và cảnh báo nghiêm trọng (trang *Email* cũng thay được) |
 
 Ảnh kèm đánh giá công khai dưới `/media`; ảnh chụp màn hình báo lỗi nằm ở `private-media` cạnh thư mục media (cùng volume) và chỉ xem được trong trang quản trị. Số điện thoại, email của khách không bao giờ công khai, và được che trong email và trang quản trị cho tới khi bấm "Hiện".
 
