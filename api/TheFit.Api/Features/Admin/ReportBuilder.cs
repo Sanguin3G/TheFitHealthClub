@@ -1,8 +1,7 @@
-using System.Net;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using TheFit.Api.Data;
 using TheFit.Api.Domain;
+using TheFit.Api.Features.Public;
 
 namespace TheFit.Api.Features.Admin;
 
@@ -54,7 +53,7 @@ public sealed record BuiltReport(
 public static class ReportBuilder
 {
     public static async Task<BuiltReport> BuildAsync(
-        AppDbContext db, TimeProvider clock, string period, ReportSettings settings, bool mailConfigured, CancellationToken ct)
+        AppDbContext db, TimeProvider clock, string period, ReportSettings settings, bool mailConfigured, CancellationToken ct, string? siteUrl = null)
     {
         var today = VietnamTime.Today(clock);
         var isMonthly = string.Equals(period, "monthly", StringComparison.OrdinalIgnoreCase);
@@ -163,14 +162,13 @@ public static class ReportBuilder
             topPages,
             byChannel);
 
-        var brand = site?.BrandName ?? "The Fit Gym & Pilates";
-        var subject = $"[{brand}] {periodLabel}";
-        var plain = BuildPlainText(brand, summary, settings);
-        var html = BuildHtml(brand, summary, settings);
+        var mailBrand = EmailBrand.From(site, siteUrl);
+        var subject = $"[{mailBrand.Name}] {periodLabel}";
+        var email = BuildEmail(mailBrand, summary, settings);
         var workbook = BuildAttachmentWorkbook(summary, curReq, periodReviews);
         var fileName = $"thefit-bao-cao-{(isMonthly ? "thang" : "tuan")}-{today:yyyy-MM-dd}.xlsx";
 
-        return new BuiltReport(summary, subject, plain, html, workbook, fileName);
+        return new BuiltReport(summary, subject, email.Text, email.Html, workbook, fileName);
     }
 
     private static async Task<(int Unconfirmed, int Total)> CountChecklistAsync(AppDbContext db, SiteSettings? site, CancellationToken ct)
@@ -252,123 +250,128 @@ public static class ReportBuilder
         ]);
     }
 
-    private static string BuildPlainText(string brand, ReportSummaryDto s, ReportSettings cfg)
+    /// <summary>
+    /// The report as an email: the period's big numbers first, then "Việc cần làm" (what is waiting, each a link),
+    /// then one short part per section the owner chose on the Báo cáo page.
+    /// </summary>
+    public static EmailContent BuildEmail(EmailBrand brand, ReportSummaryDto s, ReportSettings cfg)
     {
-        var sb = new StringBuilder();
-        sb.AppendLine($"{brand} — {s.PeriodLabel}");
-        sb.AppendLine(new string('─', 48));
+        var monthly = s.Period == "monthly";
+        var unit = monthly ? "tháng" : "tuần";
+        var versus = $"{unit} trước";
+        var range = $"{s.From:dd/MM} – {s.To:dd/MM/yyyy}";
+
+        var stats = new List<EmailComposer.Stat>();
         if (cfg.IncludeVisits)
         {
-            sb.AppendLine($"• Lượt xem trang: {s.PageViews} (kỳ trước: {s.PreviousPageViews}) · Bấm liên hệ: {s.ContactClicks}");
-            if (s.TopPages.Count > 0) sb.AppendLine($"  Trang xem nhiều: {string.Join(", ", s.TopPages.Select(t => $"{t.Name} ({t.Count})"))}");
-            if (s.ClicksByChannel.Count > 0) sb.AppendLine($"  Kênh liên hệ: {string.Join(", ", s.ClicksByChannel.Select(t => $"{t.Name} ({t.Count})"))}");
+            var (change, tone) = EmailComposer.Change(s.PageViews, s.PreviousPageViews, versus);
+            stats.Add(new("Lượt xem trang", N(s.PageViews), change, tone));
         }
         if (cfg.IncludeEnquiries)
         {
-            sb.AppendLine($"• Yêu cầu tư vấn: {s.TotalEnquiries} (kỳ trước: {s.PreviousEnquiries})");
-            sb.AppendLine($"  Mới: {s.NewEnquiries} · Đã liên hệ: {s.ContactedEnquiries} · Đã đăng ký tập: {s.JoinedEnquiries}");
-            if (s.TopTopics.Count > 0)
-                sb.AppendLine($"  Quan tâm nhiều: {string.Join(", ", s.TopTopics.Select(t => $"{t.Name} ({t.Count})"))}");
+            var (change, tone) = EmailComposer.Change(s.TotalEnquiries, s.PreviousEnquiries, versus);
+            stats.Add(new("Khách hỏi tư vấn", s.TotalEnquiries.ToString(), change, tone));
+            stats.Add(new("Đã đăng ký tập", s.JoinedEnquiries.ToString(), s.TotalEnquiries > 0 ? $"{s.JoinedEnquiries * 100 / s.TotalEnquiries}% số khách hỏi" : null, EmailTone.Good));
         }
-        if (cfg.IncludeReviews)
-        {
-            sb.AppendLine($"• Đánh giá mới: {s.TotalReviewsInPeriod}{(s.AverageReviewRating is { } avg ? $" (TB {avg:0.0}★)" : "")} · Chờ duyệt: {s.PendingReviews}");
-            if (s.GoogleRating is { } g) sb.AppendLine($"  Google: {g:0.0}★ ({s.GoogleReviewCount ?? 0} lượt)");
-        }
-        if (cfg.IncludeSchedule)
-            sb.AppendLine($"• Lịch lớp nhóm: {s.ActiveWeeklySlots} lớp/tuần · 14 ngày tới: {s.UpcomingChanges} buổi đổi/huỷ, {s.UpcomingClosures} ngày nghỉ.");
-        if (cfg.IncludeAlertsAndReports)
-            sb.AppendLine($"• Hệ thống: chặn {s.SpamBlockedInPeriod} tin rác · {s.OpenProblemReports} báo lỗi mới · {s.UnreadCriticalAlerts} cảnh báo khẩn chưa xem.");
-        if (cfg.IncludeContentChecklist)
-            sb.AppendLine($"• Hoàn thiện nội dung: {s.ContentCompletionPercent}% ({s.UnconfirmedItems} mục còn gắn nhãn Cần kiểm tra).");
-        sb.AppendLine();
-        sb.AppendLine("Mở trang quản trị để xem chi tiết hoặc xuất file Excel/CSV.");
-        return sb.ToString();
-    }
+        if (stats.Count < 3 && cfg.IncludeReviews)
+            stats.Add(new("Đánh giá mới", s.TotalReviewsInPeriod.ToString(), s.AverageReviewRating is { } a ? $"Trung bình {a:0.0}★" : null, EmailTone.Good));
+        if (stats.Count < 3 && cfg.IncludeVisits)
+            stats.Add(new("Bấm liên hệ", s.ContactClicks.ToString(), "Zalo, gọi, hỏi tư vấn…", EmailTone.Info));
 
-    private static string BuildHtml(string brand, ReportSummaryDto s, ReportSettings cfg)
-    {
-        static string H(string? v) => WebUtility.HtmlEncode(v ?? "");
-        var sections = new StringBuilder();
+        var todos = new List<EmailComposer.Todo>();
+        if (cfg.IncludeEnquiries && s.NewEnquiries > 0) todos.Add(new($"Liên hệ {s.NewEnquiries} khách đang chờ", "/admin/hop-thu"));
+        if (cfg.IncludeReviews && s.PendingReviews > 0) todos.Add(new($"Duyệt {s.PendingReviews} đánh giá mới", "/admin/danh-gia"));
+        if (cfg.IncludeAlertsAndReports && s.OpenProblemReports > 0) todos.Add(new($"Xem {s.OpenProblemReports} báo lỗi chưa xử lý", "/admin/hop-thu?tab=bao-loi"));
+        if (cfg.IncludeAlertsAndReports && s.UnreadCriticalAlerts > 0) todos.Add(new($"Xem {s.UnreadCriticalAlerts} cảnh báo khẩn", "/admin/thong-bao"));
+        if (cfg.IncludeContentChecklist && s.UnconfirmedItems > 0) todos.Add(new($"Kiểm tra {s.UnconfirmedItems} mục còn nhãn Cần kiểm tra", "/admin"));
+
+        var c = new EmailComposer(brand, monthly ? "Báo cáo tháng" : "Báo cáo tuần", Headline(s, cfg, unit))
+            .Title($"{(monthly ? "Tháng" : "Tuần")} qua ở {brand.Name}")
+            .Lead($"{range}. {Headline(s, cfg, unit)}")
+            .Stats(stats);
+
+        if (todos.Count > 0) c.Todos(todos);
+        else c.Callout(EmailTone.Good, "Không có việc gì đang chờ: khách đã được liên hệ, đánh giá đã duyệt. Chúc một " + unit + " tốt lành!", "Mọi thứ đều ổn");
 
         if (cfg.IncludeVisits)
         {
-            var pages = s.TopPages.Count == 0 ? "Chưa có" : string.Join(", ", s.TopPages.Select(t => $"{H(t.Name)} ({t.Count})"));
-            var channels = s.ClicksByChannel.Count == 0 ? "Chưa có" : string.Join(", ", s.ClicksByChannel.Select(t => $"{H(t.Name)} ({t.Count})"));
-            sections.Append($"""
-            <tr><td style="padding:12px 0;border-bottom:1px solid #e4ddd0;">
-              <strong style="color:#1f3a2e;">Trang web</strong><br/>
-              Lượt xem: <strong>{s.PageViews}</strong> (kỳ trước: {s.PreviousPageViews}) · Bấm liên hệ: <strong>{s.ContactClicks}</strong><br/>
-              <span style="color:#5f5c55;font-size:13px;">Xem nhiều: {pages} · Kênh: {channels}</span>
-            </td></tr>
-            """);
+            c.Section("Trang web")
+             .Details(("Lượt xem trang", $"{N(s.PageViews)} ({N(s.PreviousPageViews)} {versus})"), ("Bấm liên hệ", $"{s.ContactClicks} lượt"));
+            c.Bars("Trang được xem nhiều nhất", s.TopPages.Select(t => (t.Name, t.Count)).ToList());
+            c.Bars("Khách bấm liên hệ qua", s.ClicksByChannel.Select(t => (t.Name, t.Count)).ToList());
+            if (s.PageViews == 0) c.Note($"Chưa có lượt xem nào trong {unit} này.");
         }
 
         if (cfg.IncludeEnquiries)
         {
-            var topics = s.TopTopics.Count == 0 ? "Chưa có" : string.Join(", ", s.TopTopics.Select(t => $"{H(t.Name)} ({t.Count})"));
-            sections.Append($"""
-            <tr><td style="padding:12px 0;border-bottom:1px solid #e4ddd0;">
-              <strong style="color:#1f3a2e;">Yêu cầu tư vấn</strong><br/>
-              Tổng: <strong>{s.TotalEnquiries}</strong> (kỳ trước: {s.PreviousEnquiries}) · Mới: <strong>{s.NewEnquiries}</strong> · Đã liên hệ: {s.ContactedEnquiries} · Đã đăng ký tập: <strong>{s.JoinedEnquiries}</strong><br/>
-              <span style="color:#5f5c55;font-size:13px;">Ngôn ngữ: VI ({s.EnquiriesByLanguage.GetValueOrDefault("vi")}), EN ({s.EnquiriesByLanguage.GetValueOrDefault("en")}), ZH ({s.EnquiriesByLanguage.GetValueOrDefault("zh")}) · Nổi bật: {topics}</span>
-            </td></tr>
-            """);
-        }
-        if (cfg.IncludeReviews)
-        {
-            sections.Append($"""
-            <tr><td style="padding:12px 0;border-bottom:1px solid #e4ddd0;">
-              <strong style="color:#1f3a2e;">Đánh giá</strong><br/>
-              Mới trong kỳ: <strong>{s.TotalReviewsInPeriod}</strong>{(s.AverageReviewRating is { } avg ? $" (TB {avg:0.0}★)" : "")} · Chờ duyệt: <strong>{s.PendingReviews}</strong><br/>
-              <span style="color:#5f5c55;font-size:13px;">Google Maps: {(s.GoogleRating is { } g ? $"{g:0.0}★ ({s.GoogleReviewCount ?? 0} lượt)" : "Chưa nhập")}</span>
-            </td></tr>
-            """);
-        }
-        if (cfg.IncludeSchedule)
-        {
-            sections.Append($"""
-            <tr><td style="padding:12px 0;border-bottom:1px solid #e4ddd0;">
-              <strong style="color:#1f3a2e;">Lịch tập</strong><br/>
-              Đang mở <strong>{s.ActiveWeeklySlots}</strong> lớp nhóm/tuần · 14 ngày tới có <strong>{s.UpcomingChanges}</strong> thay đổi và <strong>{s.UpcomingClosures}</strong> ngày nghỉ.
-            </td></tr>
-            """);
-        }
-        if (cfg.IncludeAlertsAndReports)
-        {
-            sections.Append($"""
-            <tr><td style="padding:12px 0;border-bottom:1px solid #e4ddd0;">
-              <strong style="color:#1f3a2e;">Bảo mật & Báo lỗi</strong><br/>
-              Đã chặn <strong>{s.SpamBlockedInPeriod}</strong> tin rác · Báo lỗi chưa xử lý: <strong>{s.OpenProblemReports}</strong> · Cảnh báo khẩn chưa xem: <strong>{s.UnreadCriticalAlerts}</strong>.
-            </td></tr>
-            """);
-        }
-        if (cfg.IncludeContentChecklist)
-        {
-            sections.Append($"""
-            <tr><td style="padding:12px 0;">
-              <strong style="color:#1f3a2e;">Hoàn thiện nội dung</strong><br/>
-              Đạt <strong>{s.ContentCompletionPercent}%</strong> · Còn <strong>{s.UnconfirmedItems}</strong>/{s.TotalContentItems} mục gắn nhãn Cần kiểm tra.
-            </td></tr>
-            """);
+            var languages = string.Join(", ", new[] { ("vi", "Tiếng Việt"), ("en", "Tiếng Anh"), ("zh", "Tiếng Trung") }
+                .Where(l => s.EnquiriesByLanguage.GetValueOrDefault(l.Item1) > 0)
+                .Select(l => $"{l.Item2} {s.EnquiriesByLanguage[l.Item1]}"));
+            c.Section("Khách hỏi tư vấn")
+             .Details(
+                ("Tổng", $"{s.TotalEnquiries} khách ({s.PreviousEnquiries} {versus})"),
+                ("Đang chờ liên hệ", s.NewEnquiries.ToString()),
+                ("Đã liên hệ", s.ContactedEnquiries.ToString()),
+                ("Đã đăng ký tập", s.JoinedEnquiries.ToString()),
+                ("Ngôn ngữ", languages.Length == 0 ? null : languages));
+            c.Bars("Được hỏi nhiều nhất", s.TopTopics.Select(t => (t.Name, t.Count)).ToList());
         }
 
-        return $"""
-        <!doctype html>
-        <html lang="vi">
-        <body style="margin:0;padding:24px;background:#f3efe7;font-family:Arial,Helvetica,sans-serif;color:#1b1f1c;line-height:1.55;">
-          <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#faf8f3;border:1px solid #d4cdbf;border-top:4px solid #8a6a3f;border-radius:6px;">
-            <tr><td style="padding:20px 24px;">
-              <h2 style="margin:0 0 4px;color:#1f3a2e;font-size:20px;">{H(brand)}</h2>
-              <p style="margin:0 0 16px;color:#5f5c55;font-size:14px;">{H(s.PeriodLabel)}</p>
-              <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">{sections}</table>
-              <p style="margin:18px 0 0;color:#5f5c55;font-size:12px;">Số điện thoại trong file đính kèm được che bớt để bảo vệ thông tin khách hàng. Xem đầy đủ trong trang quản trị.</p>
-            </td></tr>
-          </table>
-        </body>
-        </html>
-        """;
+        if (cfg.IncludeReviews)
+        {
+            c.Section("Đánh giá")
+             .Details(
+                ("Mới trong " + unit, $"{s.TotalReviewsInPeriod}{(s.AverageReviewRating is { } avg ? $" · trung bình {avg:0.0}★" : "")}"),
+                ("Đang chờ duyệt", s.PendingReviews.ToString()),
+                ("Google Maps", s.GoogleRating is { } g ? $"{g:0.0}★ · {s.GoogleReviewCount ?? 0} lượt đánh giá" : "Chưa nhập (thêm ở Quản trị → Đánh giá)"));
+        }
+
+        if (cfg.IncludeSchedule)
+        {
+            c.Section("Lịch tập")
+             .Details(
+                ("Lớp nhóm đang mở", $"{s.ActiveWeeklySlots} lớp mỗi tuần"),
+                ("14 ngày tới", $"{s.UpcomingChanges} buổi đổi hoặc hủy · {s.UpcomingClosures} ngày nghỉ"));
+        }
+
+        if (cfg.IncludeAlertsAndReports)
+        {
+            c.Section("Bảo mật & báo lỗi")
+             .Details(
+                ("Tin rác đã chặn", s.SpamBlockedInPeriod.ToString()),
+                ("Báo lỗi chưa xử lý", s.OpenProblemReports.ToString()),
+                ("Cảnh báo khẩn chưa xem", s.UnreadCriticalAlerts.ToString()));
+        }
+
+        if (cfg.IncludeContentChecklist)
+        {
+            c.Section("Nội dung trang web")
+             .Progress("Đã kiểm tra", s.ContentCompletionPercent)
+             .Note(s.UnconfirmedItems == 0
+                ? "Mọi mục đều đã được kiểm tra. Tuyệt vời!"
+                : $"Còn {s.UnconfirmedItems}/{s.TotalContentItems} mục gắn nhãn Cần kiểm tra: mở từng mục, xem lại rồi bấm Đúng rồi.");
+        }
+
+        c.Button("Mở báo cáo đầy đủ", "/admin/bao-cao", "Quản trị → Báo cáo");
+        if (cfg.AttachSpreadsheet)
+            c.Note("File Excel đính kèm có danh sách khách và đánh giá; số điện thoại được che bớt để giữ kín thông tin của khách.");
+        return c.FooterNote("Đổi ngày gửi, người nhận hoặc nội dung báo cáo ở Quản trị → Báo cáo.").Build(s.PeriodLabel);
     }
+
+    /// <summary>One friendly sentence with the period's main news, used as the lead and the inbox preview.</summary>
+    private static string Headline(ReportSummaryDto s, ReportSettings cfg, string unit)
+    {
+        var parts = new List<string>();
+        if (cfg.IncludeEnquiries)
+            parts.Add(s.TotalEnquiries == 0 ? "chưa có khách hỏi tư vấn" : $"{s.TotalEnquiries} khách hỏi tư vấn{(s.JoinedEnquiries > 0 ? $", {s.JoinedEnquiries} người đã đăng ký tập" : "")}");
+        if (cfg.IncludeVisits) parts.Add($"{N(s.PageViews)} lượt xem trang");
+        if (cfg.IncludeReviews && s.TotalReviewsInPeriod > 0) parts.Add($"{s.TotalReviewsInPeriod} đánh giá mới");
+        if (parts.Count == 0) return $"Tóm tắt {unit} qua của trang web.";
+        var sentence = string.Join(", ", parts);
+        return $"{unit[..1].ToUpperInvariant()}{unit[1..]} này có {sentence}.";
+    }
+
+    private static string N(int n) => n.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN"));
 
     public static string PageLabel(string key) => key switch
     {

@@ -232,18 +232,16 @@ public static class EmailEndpoints
             return Results.ValidationProblem(ContentEndpoints.Error("test", "Danh sách này chưa có email nào. Thêm email rồi bấm Lưu trước khi gửi thử."));
 
         var what = group == MailGroup.Owner
-            ? "khi có khách mới hỏi tư vấn hoặc nhắc duyệt đánh giá"
-            : "khi có báo lỗi từ khách hoặc cảnh báo quan trọng (đăng nhập lạ, lỗi máy chủ)";
-        var text = $"""
-            Email thử từ trang quản trị The Fit.
+            ? "Khách mới hỏi tư vấn, và lời nhắc duyệt đánh giá"
+            : "Báo lỗi từ khách, và cảnh báo kỹ thuật (lỗi máy chủ, gửi email thất bại)";
+        var content = new EmailComposer(await mailer.LoadBrandAsync(ct), "Email thử", "Trang web gửi email tới địa chỉ này được rồi")
+            .Title("Email đang hoạt động")
+            .Lead("Bạn đọc được email này nghĩa là trang web gửi email tới địa chỉ này được rồi. Không cần làm gì thêm.")
+            .Details(("Địa chỉ này sẽ nhận", what))
+            .Callout(EmailTone.Info, "Nếu email này nằm trong thư mục Spam hoặc Quảng cáo, hãy bấm “Không phải spam” để các email sau vào thẳng Hộp thư đến.", "Mẹo nhỏ")
+            .Build();
 
-            Nếu bạn đọc được email này, việc gửi email đang hoạt động. Địa chỉ này sẽ nhận email {what}.
-
-            Không thấy email trong Hộp thư đến? Hãy xem thư mục Spam / Quảng cáo và đánh dấu "Không phải spam".
-            """;
-        var html = $"<p>Email thử từ trang quản trị The Fit.</p><p>Nếu bạn đọc được email này, việc gửi email đang hoạt động. Địa chỉ này sẽ nhận email {what}.</p>";
-
-        var (sent, error) = await mailer.SendReportAsync(to, "[The Fit] Email thử", text, html, ct: ct);
+        var (sent, error) = await mailer.SendReportAsync(to, "[The Fit] Email thử", content.Text, content.Html, ct: ct);
         return sent
             ? Results.Ok(new { sent = true, to })
             : Results.ValidationProblem(ContentEndpoints.Error("test", error ?? "Không gửi được email."));

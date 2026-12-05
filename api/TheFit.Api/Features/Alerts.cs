@@ -67,7 +67,8 @@ public sealed class AlertLog(IServiceScopeFactory scopes, Mailer mailer, TimePro
                 {
                     target.LastEmailedAt = now;
                     var group = SecurityKinds.Contains(kind) ? MailGroup.Security : MailGroup.AccountActivity;
-                    mailer.SendInBackground(group, $"[The Fit] {title}", $"{title}\n\n{advice}\n\n{line}");
+                    var level0 = target.Level;
+                    mailer.SendInBackground(group, $"[The Fit] {title}", brand => AlertEmail(group, level0, title, advice, line, brand));
                 }
             }
             else if (level == AlertLevel.Critical)
@@ -80,7 +81,8 @@ public sealed class AlertLog(IServiceScopeFactory scopes, Mailer mailer, TimePro
                 if (!recentlyEmailed)
                 {
                     target.LastEmailedAt = now;
-                    mailer.SendInBackground(MailGroup.Developer, $"[The Fit] {title}", $"{title}\n\n{advice}\n\n{line}");
+                    var level0 = target.Level;
+                    mailer.SendInBackground(MailGroup.Developer, $"[The Fit] {title}", brand => AlertEmail(MailGroup.Developer, level0, title, advice, line, brand));
                 }
             }
 
@@ -132,6 +134,35 @@ public sealed class AlertLog(IServiceScopeFactory scopes, Mailer mailer, TimePro
                 logger.LogWarning(e, "Could not evaluate rate-limit threshold");
             }
         });
+
+    /// <summary>An alert as an email: what happened, what to do (coloured by how urgent), and the technical line kept small.</summary>
+    public static EmailContent AlertEmail(MailGroup group, AlertLevel level, string title, string? advice, string? technical, EmailBrand brand)
+    {
+        var (eyebrow, footer) = group switch
+        {
+            MailGroup.Security => ("Bảo mật", "Đổi người nhận ở Quản trị → Bảo mật."),
+            MailGroup.AccountActivity => ("Hoạt động tài khoản", "Đổi người nhận ở Quản trị → Bảo mật."),
+            _ => ("Cảnh báo kỹ thuật", "Đổi người nhận ở Quản trị → Email."),
+        };
+        var tone = level switch { AlertLevel.Critical => EmailTone.Danger, AlertLevel.Warning => EmailTone.Warn, _ => EmailTone.Info };
+        var heading = level switch
+        {
+            AlertLevel.Critical => "Nên xem ngay",
+            AlertLevel.Warning => "Nên để ý",
+            _ => "Để bạn biết",
+        };
+        var (path, where) = group is MailGroup.Security or MailGroup.AccountActivity
+            ? ("/admin/bao-mat", "Quản trị → Bảo mật")
+            : ("/admin/thong-bao", "Quản trị → Thông báo");
+
+        return new EmailComposer(brand, eyebrow, advice)
+            .Title(title)
+            .Callout(tone, string.IsNullOrWhiteSpace(advice) ? "Mở trang quản trị để xem chi tiết." : advice, heading)
+            .Button(group is MailGroup.Security or MailGroup.AccountActivity ? "Mở Bảo mật" : "Mở Thông báo", path, where)
+            .Technical(technical)
+            .FooterNote(footer)
+            .Build(title);
+    }
 
     public static string Who(HttpContext http) =>
         $"IP {http.Connection.RemoteIpAddress} · {Tail(http.Request.Headers.UserAgent.ToString(), 160)}";
