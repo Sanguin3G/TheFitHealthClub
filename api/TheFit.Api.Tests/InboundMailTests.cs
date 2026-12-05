@@ -214,6 +214,28 @@ public sealed class InboundMailTests(InboundApiFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task Daily_dmarc_reports_are_set_aside_quietly_even_when_sent_to_the_site_address()
+    {
+        var tag = Guid.NewGuid().ToString("N");
+        // Google's daily report to the rua address in DNS, and one a provider sent to lienhe@ by mistake.
+        factory.Resend.Add("rcv_dmarc", Email("noreply-dmarc-support@google.com", to: "dmarc-reports@thefit.com.vn",
+            subject: $"Report domain: thefit.com.vn Submitter: google.com Report-ID: {tag}"));
+        factory.Resend.Add("rcv_dmarc2", Email("dmarcreport@microsoft.com", subject: $"Report Domain: thefit.com.vn Submitter: protection.outlook.com Report-ID: <{tag}>"));
+
+        Assert.Equal(HttpStatusCode.OK, (await Deliver("rcv_dmarc", to: "dmarc-reports@thefit.com.vn")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Deliver("rcv_dmarc2")).StatusCode);
+
+        Assert.DoesNotContain(factory.Resend.Sent, s => ((string?)s["subject"])?.Contains(tag) == true);
+        foreach (var id in new[] { "rcv_dmarc", "rcv_dmarc2" })
+        {
+            var report = await Stored(id);
+            Assert.Equal(InboundStatus.Dismissed, report.Status);
+            Assert.Contains("DMARC", report.Reason);
+            Assert.Null(report.Raw);
+        }
+    }
+
+    [Fact]
     public async Task Blocking_a_sender_stops_their_next_emails()
     {
         var tag = Guid.NewGuid().ToString("N");

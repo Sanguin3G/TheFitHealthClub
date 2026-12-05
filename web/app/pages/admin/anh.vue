@@ -14,6 +14,7 @@ const categories: { value: MediaCategory, label: string }[] = [
   { value: 'Pilates', label: 'Phòng Pilates' },
   { value: 'Space', label: 'Lễ tân & khu nghỉ' },
   { value: 'Team', label: 'Đội ngũ' },
+  { value: 'Moments', label: 'Khoảnh khắc tập luyện' },
 ]
 const categoryLabel = (c: MediaCategory) => categories.find(x => x.value === c)?.label ?? c
 const byCategory = (c: MediaCategory) => crud.items.value.filter(m => m.category === c)
@@ -90,6 +91,7 @@ async function saveEdit() {
       <div class="panel__head">
         <h2>{{ c.label }} <span class="chip">{{ byCategory(c.value).length }} ảnh</span></h2>
       </div>
+      <p v-if="c.value === 'Moments'" class="muted moments-hint">Ảnh dọc các huấn luyện viên đang tập. Hiện nguyên ảnh (không cắt ngang) thành một dải ảnh ở trang chủ, trang Không gian và trang Huấn luyện viên. Đẹp nhất khi có 4 đến 8 ảnh. Chưa có ảnh nào thì dải ảnh tự ẩn.</p>
       <p v-if="!shown(c.value).length" class="muted">{{ onlyMissing ? 'Không có ảnh thiếu chú thích.' : 'Chưa có ảnh.' }}</p>
       <table v-else class="list">
         <tbody>
@@ -137,5 +139,6 @@ async function saveEdit() {
 
 <style scoped>
 .upload-cat { min-width: 14rem; }
+.moments-hint { margin: -0.25rem 0 0.75rem; max-width: 70ch; }
 .dialog-img { width: 100%; max-height: 16rem; object-fit: contain; background: var(--bg-alt); border-radius: 6px; }
 </style>

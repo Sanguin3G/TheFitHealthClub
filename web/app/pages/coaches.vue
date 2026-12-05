@@ -8,9 +8,14 @@ const { data: site } = await useSite()
   <div v-if="site">
     <PageIntro page="coaches" />
     <section class="page-body">
-      <div class="wrap">
+      <div class="wrap stack">
         <CoachList :coaches="site.coaches" :class-types="site.classTypes" />
+        <MomentsStrip :gallery="site.gallery" />
       </div>
     </section>
   </div>
 </template>
+
+<style scoped>
+.stack { display: grid; gap: 2.5rem; }
+</style>

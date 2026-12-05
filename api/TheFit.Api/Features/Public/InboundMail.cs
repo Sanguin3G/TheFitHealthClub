@@ -85,7 +85,7 @@ public sealed partial class InboundMail(
         var (status, reason) = await DecideAsync(email, message, recipients, ownAddress, settings, db, ct);
         email.Status = status;
         email.Reason = reason;
-        email.Raw = raw is { Length: <= MaxRawBytes } ? raw : null; // dropped once forwarded
+        email.Raw = status != InboundStatus.Dismissed && raw is { Length: <= MaxRawBytes } ? raw : null; // dropped once forwarded
         db.InboundEmails.Add(email);
         try
         {
@@ -157,6 +157,8 @@ public sealed partial class InboundMail(
         if (from.StartsWith("mailer-daemon@", StringComparison.Ordinal) || from.StartsWith("postmaster@", StringComparison.Ordinal))
             return (InboundStatus.Held, "Thư báo gửi không thành công (thư tự động).");
         if (IsAutoReply(message)) return (InboundStatus.Held, "Thư trả lời tự động (ví dụ: vắng mặt).");
+        if (IsDomainReport(message, recipients))
+            return (InboundStatus.Dismissed, "Báo cáo tự động về email của tên miền (DMARC), dành cho người làm kỹ thuật. Không cần làm gì.");
 
         if (!recipients.Any(r => r.Equals(ownAddress, StringComparison.OrdinalIgnoreCase)))
             return (InboundStatus.Held, $"Gửi tới {email.ToAddress}, không phải {ownAddress}.");
@@ -326,6 +328,18 @@ public sealed partial class InboundMail(
 
     private static string FileName(string? name, int n, string ext) =>
         string.IsNullOrWhiteSpace(name) ? $"tep-dinh-kem-{n}{ext}" : Cut(Path.GetFileName(name.Trim()), 150);
+
+    /// <summary>
+    /// Daily DMARC / TLS reports that Google, Microsoft, Yahoo… send to the address in the domain's DNS record (rua=…).
+    /// Machine-readable zip files for whoever looks after the domain: never forwarded, never waiting for the owner.
+    /// </summary>
+    private static bool IsDomainReport(MimeMessage m, IReadOnlyList<string> recipients) =>
+        DomainReportSubject().IsMatch(m.Subject ?? "")
+        || recipients.Any(r => r.StartsWith("dmarc", StringComparison.OrdinalIgnoreCase) || r.StartsWith("tls-rpt", StringComparison.OrdinalIgnoreCase))
+        || m.BodyParts.Any(p => p.ContentType.MimeType.StartsWith("application/tlsrpt", StringComparison.OrdinalIgnoreCase));
+
+    [GeneratedRegex(@"^\s*Report\s+Domain:", RegexOptions.IgnoreCase)]
+    private static partial Regex DomainReportSubject();
 
     private static bool IsAutoReply(MimeMessage m)
     {

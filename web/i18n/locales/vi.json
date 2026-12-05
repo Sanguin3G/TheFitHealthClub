@@ -166,8 +166,13 @@
     "Pilates": "Phòng Pilates",
     "Space": "Lễ tân & khu nghỉ",
     "Team": "Đội ngũ",
+    "Moments": "Khoảnh khắc tập luyện",
     "all": "Xem tất cả {n} ảnh",
     "less": "Thu gọn"
+  },
+  "moments": {
+    "title": "Tập cùng huấn luyện viên The Fit",
+    "meetCoaches": "Gặp đội ngũ huấn luyện viên"
   },
   "days": {
     "Monday": "Thứ 2",

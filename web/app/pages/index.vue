@@ -7,10 +7,13 @@ const localized = useLocalized()
 const fmt = useFormat()
 const localePath = useLocalePath()
 
+// "Khoảnh khắc" photos (tall shots of the coaches) have their own strip, so the space preview leaves them out.
+const spaceGallery = computed(() => (site.value?.gallery ?? []).filter(m => m.category !== 'Moments'))
+
 // One lead photo per area for the home preview.
 const leads = computed(() => {
   const seen = new Set<MediaCategory>()
-  return (site.value?.gallery ?? []).filter(m => !seen.has(m.category) && seen.add(m.category)).slice(0, 3)
+  return spaceGallery.value.filter(m => !seen.has(m.category) && seen.add(m.category)).slice(0, 3)
 })
 
 // Browser tab and Google: "The Fit Gym & Pilates – Phòng tập Gym & Pilates riêng tư" (short; editable in admin).
@@ -71,7 +74,9 @@ if (site.value) {
       </div>
     </section>
 
-    <HomeTeaser page="space" :summary="t('home.spaceSummary', { n: site.gallery.length })">
+    <MomentsStrip :gallery="site.gallery" home />
+
+    <HomeTeaser page="space" :summary="t('home.spaceSummary', { n: spaceGallery.length })">
       <NuxtLink :to="localePath({ name: 'space' })" class="strip">
         <img v-for="m in leads" :key="m.id" :src="m.url" :alt="localized(m.alt)" loading="lazy" decoding="async">
       </NuxtLink>

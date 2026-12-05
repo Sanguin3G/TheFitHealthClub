@@ -16,6 +16,7 @@ const { data: site } = await useSite()
           <p>{{ localized(site.facilitiesNote) }}</p>
         </aside>
         <GalleryFloors :gallery="site.gallery" />
+        <MomentsStrip :gallery="site.gallery" />
       </div>
     </section>
   </div>
