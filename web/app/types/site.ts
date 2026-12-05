@@ -3,7 +3,7 @@ export interface LocalizedText { vi: string, en?: string | null, zh?: string | n
 
 export type Day = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday'
 export type ReviewSource = 'Google' | 'Facebook' | 'Zalo' | 'Website' | 'InPerson'
-export type MediaCategory = 'Gym' | 'Pilates' | 'Space' | 'Team' | 'Promo'
+export type MediaCategory = 'Gym' | 'Pilates' | 'Space' | 'Team' | 'Promo' | 'Moments'
 export type OccurrenceStatus = 'Scheduled' | 'Changed' | 'Cancelled'
 
 export interface OpeningHours { day: Day, opens: string | null, closes: string | null }

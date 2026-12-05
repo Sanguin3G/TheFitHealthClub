@@ -135,11 +135,12 @@ public sealed class OwnerGuardTests(NotificationsApiFactory factory) : IClassFix
             .EnsureSuccessStatusCode();
         await using (var db = factory.CreateDbContext())
             Assert.Contains(db.Alerts, a => a.Kind == "account-changed" && a.Title.Contains("Dev Bảo Trì"));
+        // Matched by subject: the owner's own sign-in email (new device) may still be on its way.
+        bool IsAccountMail(System.Text.Json.Nodes.JsonObject m) => ((string?)m["subject"])?.Contains("Dev Bảo Trì") == true;
         var deadline = Environment.TickCount64 + 2500;
-        while (factory.Resend.Sent.IsEmpty && Environment.TickCount64 < deadline) await Task.Delay(25);
-        Assert.True(factory.Resend.Sent.TryDequeue(out var mail));
-        Assert.Equal(["dev@gmail.test"], mail!["to"]!.AsArray().Select(x => (string?)x));
-        Assert.Contains("Dev Bảo Trì", (string?)mail["subject"]);
+        while (!factory.Resend.Sent.Any(IsAccountMail) && Environment.TickCount64 < deadline) await Task.Delay(25);
+        var mail = Assert.Single(factory.Resend.Sent, IsAccountMail);
+        Assert.Equal(["dev@gmail.test"], mail["to"]!.AsArray().Select(x => (string?)x));
 
         // The developer can manage the site but cannot touch the Owner account, create an Owner, or promote themself.
         var dev = await SignedInAsync(devEmail, devPass, 22);
@@ -154,5 +155,37 @@ public sealed class OwnerGuardTests(NotificationsApiFactory factory) : IClassFix
 
         // The Owner's password still works.
         await SignedInAsync(ApiFactory.AdminEmail, ApiFactory.AdminPassword, 23);
+    }
+
+    [Fact]
+    public async Task Owner_can_switch_their_sign_in_email_and_keep_the_same_password()
+    {
+        const string newEmail = "quantri@thefit.test";
+        var owner = await SignedInAsync(ApiFactory.AdminEmail, ApiFactory.AdminPassword, 31);
+        var accounts = (await owner.GetFromJsonAsync<JsonArray>("/api/admin/security/accounts"))!;
+        var me = accounts.First(a => a!["isSelf"]!.GetValue<bool>())!;
+        var id = me["id"]!.GetValue<string>();
+
+        // A malformed or taken address is refused.
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync($"/api/admin/security/accounts/{id}", new { name = "Chủ phòng tập", role = "Owner", email = "khong-phai-email" })).StatusCode);
+
+        var res = await owner.PutAsJsonAsync($"/api/admin/security/accounts/{id}", new { name = "Chủ phòng tập", role = "Owner", email = newEmail });
+        res.EnsureSuccessStatusCode();
+        Assert.Equal(newEmail, (await res.Content.ReadFromJsonAsync<JsonObject>())!["email"]!.GetValue<string>());
+
+        // Still signed in on this device; the change is in Thông báo.
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/admin/security/accounts")).StatusCode);
+        await using (var db = factory.CreateDbContext())
+            Assert.Contains(db.Alerts, a => a.Kind == "account-changed" && a.Title.Contains(newEmail));
+
+        // Next time: the new email with the same password; the old email no longer works.
+        await SignedInAsync(newEmail, ApiFactory.AdminPassword, 32);
+        var old = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, BaseAddress = new Uri("https://localhost") });
+        old.DefaultRequestHeaders.Add("X-Requested-With", "thefit-admin");
+        old.DefaultRequestHeaders.Add("X-Forwarded-For", "10.41.0.33");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await old.PostAsJsonAsync("/api/admin/auth/login", new { email = ApiFactory.AdminEmail, password = ApiFactory.AdminPassword, remember = false })).StatusCode);
+
+        // Put it back for the other tests in this class.
+        (await owner.PutAsJsonAsync($"/api/admin/security/accounts/{id}", new { name = "Chủ phòng tập", role = "Owner", email = ApiFactory.AdminEmail })).EnsureSuccessStatusCode();
     }
 }

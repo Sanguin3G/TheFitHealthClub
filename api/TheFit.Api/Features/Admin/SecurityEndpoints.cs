@@ -50,7 +50,8 @@ public static class SecurityEndpoints
         bool IsSelf);
 
     public sealed record CreateAccountRequest(string Name, string Email, string Role, string Password);
-    public sealed record UpdateAccountRequest(string Name, string Role, string? NewPassword, bool Unlock = false);
+    /// <summary>Email null or unchanged keeps the sign-in email; a new one becomes the sign-in for next time.</summary>
+    public sealed record UpdateAccountRequest(string Name, string Role, string? NewPassword, bool Unlock = false, string? Email = null);
 
     public static void MapSecurityEndpoints(this RouteGroupBuilder systemAdmin)
     {
@@ -223,6 +224,21 @@ public static class SecurityEndpoints
                 return Results.ValidationProblem(ContentEndpoints.Error("role", "Không thể hạ quyền của Chủ phòng tập cuối cùng."));
         }
 
+        // Changing the sign-in email (e.g. to quantri@…) keeps the password, 2-step verification and history.
+        var oldEmail = target.Email ?? "";
+        var newEmail = req.Email?.Trim() ?? "";
+        var emailChanged = newEmail.Length > 0 && !newEmail.Equals(oldEmail, StringComparison.OrdinalIgnoreCase);
+        if (emailChanged)
+        {
+            if (newEmail.Length > 254 || !System.Net.Mail.MailAddress.TryCreate(newEmail, out var parsed) || parsed.Address != newEmail)
+                return Results.ValidationProblem(ContentEndpoints.Error("email", "Email chưa đúng dạng."));
+            if (await users.FindByEmailAsync(newEmail) is { } other && other.Id != target.Id)
+                return Results.ValidationProblem(ContentEndpoints.Error("email", "Email này đã có tài khoản rồi."));
+            target.Email = newEmail;
+            target.UserName = newEmail;
+            target.EmailConfirmed = true;
+        }
+
         target.DisplayName = name;
         var updateRes = await users.UpdateAsync(target);
         if (!updateRes.Succeeded)
@@ -233,6 +249,10 @@ public static class SecurityEndpoints
             await users.RemoveFromRolesAsync(target, currentRoles);
             await users.AddToRoleAsync(target, role);
             await users.UpdateSecurityStampAsync(target);
+        }
+        else if (emailChanged)
+        {
+            await users.UpdateSecurityStampAsync(target); // other devices sign in again with the new email
         }
 
         if (!string.IsNullOrWhiteSpace(req.NewPassword))
@@ -260,6 +280,7 @@ public static class SecurityEndpoints
         if (actor is not null)
             await securityLog.RecordAsync("account-updated", actor.Email!, actor.DisplayName, $"Cập nhật tài khoản {name} ({target.Email}) · {RoleLabel(role)}", http);
         var changes = new List<string>();
+        if (emailChanged) changes.Add($"email đăng nhập {oldEmail} → {newEmail}");
         if (currentRole != role) changes.Add($"vai trò {RoleLabel(currentRole)} → {RoleLabel(role)}");
         if (!string.IsNullOrWhiteSpace(req.NewPassword)) changes.Add("được đặt mật khẩu mới");
         if (changes.Count > 0)
