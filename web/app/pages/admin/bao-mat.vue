@@ -139,6 +139,7 @@ async function saveAccount() {
     if (editing.value) {
       await api.put(`security/accounts/${editing.value.id}`, {
         name: form.value.name,
+        email: form.value.email.trim(),
         role: form.value.role,
         newPassword: form.value.password.trim() || null,
         unlock: form.value.unlock,
@@ -347,7 +348,7 @@ watchEffect(() => {
         <AdminField label="Tên hiển thị" required>
           <PInputText v-model="form.name" placeholder="Ví dụ: Anh Cương" maxlength="80" fluid />
         </AdminField>
-        <AdminField v-if="!editing" label="Email đăng nhập" required>
+        <AdminField label="Email đăng nhập" required :hint="editing && form.email.trim().toLowerCase() !== editing.email.toLowerCase() ? 'Lần đăng nhập sau dùng email mới. Mật khẩu và Xác minh 2 bước giữ nguyên.' : undefined">
           <PInputText v-model="form.email" type="email" placeholder="ten@gmail.com" maxlength="254" fluid />
         </AdminField>
         <AdminField label="Vai trò" :hint="roleHint(form.role)">

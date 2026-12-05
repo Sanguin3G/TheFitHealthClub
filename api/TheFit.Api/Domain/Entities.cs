@@ -230,7 +230,7 @@ public sealed class ClassException : ITimestamped, IHasId
 
 // ───────────────────────────── Media & reviews ─────────────────────────────
 
-public enum MediaCategory { Gym, Pilates, Space, Team, Promo }
+public enum MediaCategory { Gym, Pilates, Space, Team, Promo, Moments }
 
 /// <summary>One homepage cover photo. Focus is the part kept when a phone crops it to a tall screen: "left", "center" or "right".</summary>
 public sealed class HeroSlide

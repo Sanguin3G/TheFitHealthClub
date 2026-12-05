@@ -166,8 +166,13 @@
     "Pilates": "普拉提室",
     "Space": "前台与休息区",
     "Team": "团队",
+    "Moments": "训练瞬间",
     "all": "查看全部 {n} 张照片",
     "less": "收起"
+  },
+  "moments": {
+    "title": "与 The Fit 教练一起训练",
+    "meetCoaches": "认识我们的教练"
   },
   "days": {
     "Monday": "周一",

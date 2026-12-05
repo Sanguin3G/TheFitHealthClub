@@ -166,8 +166,13 @@
     "Pilates": "Pilates rooms",
     "Space": "Reception & lounge",
     "Team": "Team",
+    "Moments": "Training moments",
     "all": "See all {n} photos",
     "less": "Show less"
+  },
+  "moments": {
+    "title": "Training with The Fit coaches",
+    "meetCoaches": "Meet the coaches"
   },
   "days": {
     "Monday": "Monday",
