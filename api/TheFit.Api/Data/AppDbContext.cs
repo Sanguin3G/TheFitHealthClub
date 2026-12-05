@@ -4,7 +4,7 @@ using TheFit.Api.Domain;
 
 namespace TheFit.Api.Data;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser>(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider? clock = null) : IdentityDbContext<AppUser>(options)
 {
     public DbSet<SiteSettings> SiteSettings => Set<SiteSettings>();
     public DbSet<SpecialHours> SpecialHours => Set<SpecialHours>();
@@ -27,6 +27,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<EmailSettings> EmailSettings => Set<EmailSettings>();
     public DbSet<InboundEmail> InboundEmails => Set<InboundEmail>();
     public DbSet<SiteStat> SiteStats => Set<SiteStat>();
+    public DbSet<SecurityEvent> SecurityEvents => Set<SecurityEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -39,7 +40,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.GoogleMapsUrl).HasMaxLength(500);
             e.Property(x => x.MapEmbedUrl).HasMaxLength(1000);
             e.Property(x => x.LogoUrl).HasMaxLength(300);
-            e.Property(x => x.HeroImageUrl).HasMaxLength(300);
+            e.Property(x => x.HeroSlideSeconds).HasDefaultValue(6);
+            e.OwnsMany(x => x.HeroSlides, o => o.ToJson());
             e.Property(x => x.ShareImageUrl).HasMaxLength(300);
             e.OwnsOne(x => x.Tagline, o => o.ToJson());
             e.OwnsOne(x => x.CtaText, o => o.ToJson());
@@ -219,6 +221,32 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.SenderName).HasMaxLength(60);
             e.Property(x => x.InboundDailyLimit).HasDefaultValue(50);
+            e.Property(x => x.EnquiryEmailMode).HasConversion<string>().HasMaxLength(20).HasDefaultValue(EnquiryEmailMode.Immediate);
+            e.Property(x => x.AccountActivityEmails).HasConversion<string>().HasMaxLength(20).HasDefaultValue(AccountActivityEmails.Developer);
+            e.Property(x => x.QuietHoursEnabled).HasDefaultValue(true);
+            e.Property(x => x.QuietStartHour).HasDefaultValue(21);
+            e.Property(x => x.QuietEndHour).HasDefaultValue(7);
+            e.Property(x => x.EnquiryDailyInstantCap).HasDefaultValue(5);
+            e.Property(x => x.ReviewReminderEnabled).HasDefaultValue(true);
+            e.Property(x => x.ReviewMinCount).HasDefaultValue(5);
+            e.Property(x => x.ReviewWaitDays).HasDefaultValue(7);
+            e.Property(x => x.ReviewCooldownDays).HasDefaultValue(7);
+            e.Property(x => x.DevAlertCooldownHours).HasDefaultValue(6);
+            e.Property(x => x.SecurityNotifyOwner).HasDefaultValue(true);
+            e.Property(x => x.SecurityNotifyDeveloper).HasDefaultValue(true);
+            e.Property(x => x.WrongPasswordAlertThreshold).HasDefaultValue(3);
+            e.Property(x => x.RateLimitAlertThreshold).HasDefaultValue(20);
+        });
+
+        b.Entity<SecurityEvent>(e =>
+        {
+            e.Property(x => x.Kind).HasMaxLength(40);
+            e.Property(x => x.ActorEmail).HasMaxLength(254);
+            e.Property(x => x.ActorName).HasMaxLength(120);
+            e.Property(x => x.Summary).HasMaxLength(300);
+            e.Property(x => x.Device).HasMaxLength(120);
+            e.Property(x => x.Ip).HasMaxLength(64);
+            e.HasIndex(x => x.At);
         });
 
         b.Entity<InboundEmail>(e =>
@@ -245,10 +273,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = (clock ?? TimeProvider.System).GetUtcNow();
         foreach (var entry in ChangeTracker.Entries<ITimestamped>())
         {
-            if (entry.State == EntityState.Added) entry.Entity.CreatedAt = now;
+            if (entry.State == EntityState.Added && entry.Entity.CreatedAt == default) entry.Entity.CreatedAt = now;
             if (entry.State is EntityState.Added or EntityState.Modified) entry.Entity.UpdatedAt = now;
         }
         return base.SaveChangesAsync(ct);

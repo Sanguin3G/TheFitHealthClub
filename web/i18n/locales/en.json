@@ -15,7 +15,8 @@
   "hero": {
     "cta": "Book a free trial session",
     "secondary": "See pricing",
-    "rating": "{rating} · {count} reviews on Google"
+    "rating": "{rating} · {count} reviews on Google",
+    "photo": "Photo {n} of {total}"
   },
   "home": {
     "more": "See details",
@@ -406,7 +407,7 @@
       "statsPurpose": "Lets the studio see whether the website helps (weekly / monthly report)."
     },
     "securityTitle": "Storage, masking & retention",
-    "securityBody": "Visitors’ phone numbers and emails are always partly hidden in notification emails and in the admin (shown in full only when a manager presses \"Show\"). Data is stored on a rented Railway server in Singapore; spam checks are done by Cloudflare Turnstile. It is kept only as long as needed for enquiries and running the site, and deleted sooner whenever you ask.",
+    "securityBody": "Visitors’ phone numbers and emails are always partly hidden in notification emails and in the admin (shown in full only when a manager presses \"Show\"). Data is stored on a rented Railway server in Singapore; spam checks use Cloudflare Turnstile, and sending/forwarding email through lienhe{'@'} uses Resend (raw emails received at lienhe{'@'} are kept for at most 30 days and metadata for 180 days). Data is kept only as long as needed for enquiries and running the site, and deleted sooner whenever you ask.",
     "rightsTitle": "Your rights under Law 91/2025/QH15",
     "rightsIntro": "Under Article 4 of Law No. 91/2025/QH15 and Decree 356/2025/ND-CP, you have full control over your personal data:",
     "rights": {

@@ -75,7 +75,7 @@ const setLabel = (i: number, lang: 'vi' | 'en' | 'zh', v: string) =>
       <div class="row-actions">
         <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="move(i, -1)"><Icon name="ph:arrow-up" /></PButton>
         <PButton severity="secondary" text :disabled="i === model.length - 1" aria-label="Xuống" @click="move(i, 1)"><Icon name="ph:arrow-down" /></PButton>
-        <PButton severity="danger" text aria-label="Xoá" @click="remove(i)"><Icon name="ph:trash" /></PButton>
+        <PButton severity="danger" text aria-label="Xóa" @click="remove(i)"><Icon name="ph:trash" /></PButton>
       </div>
     </div>
 

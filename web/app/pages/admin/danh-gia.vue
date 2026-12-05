@@ -89,7 +89,7 @@ async function save() {
 
     <section v-if="pending.length" class="panel panel--pending">
       <h2><Icon name="ph:hourglass-medium-duotone" /> Chờ duyệt <span class="chip chip--warn">{{ pending.length }}</span></h2>
-      <p class="muted">Khách vừa viết trên trang web. Đọc rồi bấm Duyệt để hiện lên trang, hoặc Xoá nếu là tin rác.</p>
+      <p class="muted">Khách vừa viết trên trang web. Đọc rồi bấm Duyệt để hiện lên trang, hoặc Xóa nếu là tin rác.</p>
       <article v-for="r in pending" :key="r.id" class="pend">
         <p><strong>{{ r.authorName }}</strong> <span class="stars">{{ '★'.repeat(r.rating) }}</span>
           <span v-if="r.shortName" class="chip">Hiện là "{{ shortName(r.authorName) }}"</span>
@@ -103,7 +103,7 @@ async function save() {
         <div class="page__actions">
           <PButton label="Duyệt, hiện lên trang" size="small" @click="approve(r)"><template #icon><Icon name="ph:check" /></template></PButton>
           <PButton label="Sửa" severity="secondary" text size="small" @click="open(r)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-          <PButton label="Xoá" severity="danger" text size="small" @click="reject(r)"><template #icon><Icon name="ph:trash" /></template></PButton>
+          <PButton label="Xóa" severity="danger" text size="small" @click="reject(r)"><template #icon><Icon name="ph:trash" /></template></PButton>
         </div>
       </article>
     </section>
@@ -128,7 +128,7 @@ async function save() {
                 <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="crud.move(published, r, -1)"><Icon name="ph:arrow-up" /></PButton>
                 <PButton severity="secondary" text :disabled="i === published.length - 1" aria-label="Xuống" @click="crud.move(published, r, 1)"><Icon name="ph:arrow-down" /></PButton>
                 <PButton label="Sửa" severity="secondary" text @click="open(r)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton severity="danger" text aria-label="Xoá" @click="crud.remove(r, r.authorName)"><Icon name="ph:trash" /></PButton>
+                <PButton severity="danger" text aria-label="Xóa" @click="crud.remove(r, r.authorName)"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>

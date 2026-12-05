@@ -1,12 +1,40 @@
 <script setup lang="ts">
 import QRCode from 'qrcode'
 import { useToast } from 'primevue/usetoast'
+import type { AdminMe } from '~/types/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 
 const api = useAdminApi()
 const toast = useToast()
-const me = useState<{ email: string, name: string, twoFactorEnabled: boolean } | null>('admin-me')
+const me = useState<AdminMe | null>('admin-me')
+
+const roleLabels: Record<string, string> = {
+  Owner: 'Chủ phòng tập',
+  Developer: 'Người phát triển',
+  Staff: 'Quản lý nội dung',
+}
+const myRoleLabel = computed(() => roleLabels[me.value?.roles?.[0] ?? 'Owner'] ?? 'Quản lý')
+
+// ── Profile display name ──
+const displayName = ref(me.value?.name ?? '')
+watch(() => me.value?.name, (n) => { if (n !== undefined && !profileBusy.value) displayName.value = n })
+const profileBusy = ref(false)
+async function saveProfile() {
+  const clean = displayName.value.trim()
+  if (!clean) {
+    toast.add({ severity: 'warn', summary: 'Tên hiển thị không được để trống', life: 3000 })
+    return
+  }
+  profileBusy.value = true
+  try {
+    const updated = await api.put<AdminMe>('auth/profile', { name: clean })
+    me.value = updated
+    displayName.value = updated.name
+    toast.add({ severity: 'success', summary: 'Đã cập nhật tên hiển thị', life: 2500 })
+  }
+  finally { profileBusy.value = false }
+}
 
 // ── Password ──
 const current = ref('')
@@ -147,7 +175,7 @@ watchEffect(() => {
     selected: null,
     tips: [
       'Mật khẩu nên dài (từ 12 ký tự), không dùng lại ở nơi khác.',
-      'Sai mật khẩu 5 lần liên tiếp sẽ khoá đăng nhập 15 phút.',
+      'Sai mật khẩu 5 lần liên tiếp sẽ khóa đăng nhập 15 phút.',
       'Mã khôi phục: cất ở nơi an toàn, không lưu chung với điện thoại; mỗi mã chỉ dùng được một lần.',
       'Mất cả điện thoại lẫn mã khôi phục? Người phát triển có thể đặt lại tài khoản từ Railway.',
     ],
@@ -160,9 +188,27 @@ watchEffect(() => {
     <header class="page__head">
       <div>
         <h1>Tài khoản</h1>
-        <p class="muted">Đăng nhập bằng <strong>{{ me?.email }}</strong>.</p>
+        <p class="muted">Đổi tên hiển thị, mật khẩu và cài đặt xác minh 2 bước cho tài khoản của bạn.</p>
       </div>
     </header>
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2><Icon name="ph:identification-card-duotone" /> Thông tin hiển thị</h2>
+        <span class="chip chip--good">{{ myRoleLabel }}</span>
+      </div>
+      <form class="form-grid form-grid--2" @submit.prevent="saveProfile">
+        <AdminField label="Email đăng nhập">
+          <PInputText :model-value="me?.email ?? ''" disabled fluid />
+        </AdminField>
+        <AdminField label="Tên hiển thị" hint="Hiện ở góc trái màn hình và trong lịch sử thay đổi / bảo mật.">
+          <PInputText v-model="displayName" maxlength="80" placeholder="Ví dụ: Anh Cương" fluid />
+        </AdminField>
+        <div class="page__actions span-all">
+          <PButton type="submit" label="Lưu tên" :loading="profileBusy" :disabled="!displayName.trim() || displayName.trim() === (me?.name ?? '')"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
+        </div>
+      </form>
+    </section>
 
     <section class="panel">
       <h2><Icon name="ph:password-duotone" /> Đổi mật khẩu</h2>
@@ -255,11 +301,11 @@ watchEffect(() => {
               <strong>Mở ứng dụng, chọn thêm tài khoản và quét mã QR</strong>
               <img v-if="qr" :src="qr" alt="Mã QR để thêm The Fit Admin vào ứng dụng xác thực" class="qr" width="180" height="180">
               <p class="muted tf-key">
-                Không quét được? Chọn "Nhập khoá" trong ứng dụng và gõ:
+                Không quét được? Chọn "Nhập khóa" trong ứng dụng và gõ:
               </p>
               <p class="tf-keyrow">
                 <code>{{ groupedKey }}</code>
-                <button type="button" class="link-switch" @click="copy(tf.sharedKey ?? '', 'khoá')"><Icon name="ph:copy" /> Sao chép</button>
+                <button type="button" class="link-switch" @click="copy(tf.sharedKey ?? '', 'khóa')"><Icon name="ph:copy" /> Sao chép</button>
               </p>
             </div>
           </li>

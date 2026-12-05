@@ -54,6 +54,10 @@ export interface Review {
   photoUrls: string[]
 }
 
+export type HeroFocus = 'left' | 'center' | 'right'
+/** One homepage cover photo; focus = which side of the photo to keep when the screen crops it. */
+export interface HeroSlide { url: string, focus: HeroFocus }
+
 export interface Media { id: number, url: string, alt: LocalizedText, category: MediaCategory, width: number, height: number }
 
 export type SocialPlatform = 'Facebook' | 'TikTok' | 'Instagram' | 'YouTube' | 'Other'
@@ -100,7 +104,8 @@ export interface Site {
   aboutPhilosophy: LocalizedText | null
   facilitiesNote: LocalizedText | null
   logoUrl: string | null
-  heroImageUrl: string | null
+  heroSlides: HeroSlide[]
+  heroSlideSeconds: number
   shareImageUrl: string | null
   coaches: Coach[]
   services: Service[]

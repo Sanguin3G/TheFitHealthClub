@@ -30,9 +30,9 @@ export function explain(e: unknown): Explained {
   if (status === 401 && data?.detail) return { title: 'Chưa đăng nhập được', detail: data.detail }
   if (status === 401) return { title: 'Phiên đăng nhập đã hết', detail: 'Vì an toàn, trang tự đăng xuất sau một thời gian. Hãy đăng nhập lại; phần bạn đang sửa chưa được lưu.' }
   if (status === 403) return { title: 'Trang quản trị cần tải lại', detail: 'Bấm F5 (hoặc kéo trang xuống trên điện thoại) để tải lại, rồi thử lại.', code }
-  if (status === 404) return { title: 'Mục này không còn nữa', detail: 'Có thể nó đã bị xoá ở máy khác. Tải lại trang để xem danh sách mới nhất.', code }
+  if (status === 404) return { title: 'Mục này không còn nữa', detail: 'Có thể nó đã bị xóa ở máy khác. Tải lại trang để xem danh sách mới nhất.', code }
   if (status === 413) return { title: 'File quá lớn', detail: 'Mỗi ảnh tối đa 15 MB. Chọn ảnh nhỏ hơn rồi thử lại.' }
-  if (status === 423) return { title: 'Tài khoản đang tạm khoá', detail: data?.detail ?? 'Đợi 15 phút rồi thử lại.' }
+  if (status === 423) return { title: 'Tài khoản đang tạm khóa', detail: data?.detail ?? 'Đợi 15 phút rồi thử lại.' }
   if (status === 429) return { title: 'Thao tác quá nhanh', detail: 'Hệ thống tạm chặn để chống dò mật khẩu và spam. Đợi khoảng 1 phút rồi thử lại.' }
   if (status === 502 || status === 503 || status === 504) return { title: 'Máy chủ dữ liệu đang khởi động lại', detail: 'Thường mất dưới 1 phút. Thay đổi chưa được lưu: đợi một chút rồi bấm Lưu lại.', code }
   if (data?.detail && status < 500) return { title: 'Chưa thực hiện được', detail: data.detail, code }

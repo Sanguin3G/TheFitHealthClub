@@ -10,17 +10,27 @@ using TheFit.Api.Domain;
 
 namespace TheFit.Api.Features.Public;
 
-/// <summary>Who an instant email is for.</summary>
+/// <summary>Who an email is for.</summary>
 public enum MailGroup
 {
-    /// <summary>New enquiries and reviews.</summary>
+    /// <summary>New enquiries and pending review reminders.</summary>
     Owner,
-    /// <summary>Problem reports and urgent alerts.</summary>
+    /// <summary>Problem reports and technical alerts.</summary>
     Developer,
+    /// <summary>Account security events (lockouts, 2FA disabled, emergency password reset).</summary>
+    Security,
+    /// <summary>New-device sign-ins and admin account changes (developer only by default).</summary>
+    AccountActivity,
 }
 
-/// <summary>Sender and recipients as they apply right now: the admin's Email page first, the server's variables otherwise.</summary>
-public sealed record MailSetup(string? SenderName, string SenderAddress, IReadOnlyList<string> Owner, IReadOnlyList<string> Developer)
+/// <summary>Sender and recipients as they apply right now: stored in EmailSettings (empty = nobody after initial bootstrap).</summary>
+public sealed record MailSetup(
+    string? SenderName,
+    string SenderAddress,
+    IReadOnlyList<string> Owner,
+    IReadOnlyList<string> Developer,
+    IReadOnlyList<string> Security,
+    IReadOnlyList<string> AccountActivity)
 {
     public MailboxAddress Sender => new(SenderName ?? "", SenderAddress);
 
@@ -30,7 +40,15 @@ public sealed record MailSetup(string? SenderName, string SenderAddress, IReadOn
         : SenderName.IndexOfAny(['(', ')', '<', '>', '[', ']', ':', ';', '@', '\\', ',', '.', '"']) >= 0
             ? $"\"{SenderName.Replace("\\", "\\\\").Replace("\"", "\\\"")}\" <{SenderAddress}>"
             : $"{SenderName} <{SenderAddress}>";
-    public IReadOnlyList<string> For(MailGroup group) => group == MailGroup.Owner ? Owner : Developer;
+
+    public IReadOnlyList<string> For(MailGroup group) => group switch
+    {
+        MailGroup.Owner => Owner,
+        MailGroup.Developer => Developer,
+        MailGroup.Security => Security,
+        MailGroup.AccountActivity => AccountActivity,
+        _ => [],
+    };
 }
 
 /// <summary>A file sent with an email. ContentId set: shown inside the HTML (cid:…) instead of as a separate file.</summary>
@@ -46,15 +64,52 @@ public sealed record OutgoingMail(
     string? ReplyTo = null,
     string? FromName = null);
 
+/// <summary>Pure helpers for quiet hours, Vietnam day boundaries, and security recipients.</summary>
+public static class NotificationRules
+{
+    private static readonly TimeSpan VnOffset = TimeSpan.FromHours(7);
+
+    /// <summary>Whether the Vietnam local hour falls inside [start, end). Supports wrap-around like 21..7.</summary>
+    public static bool IsQuietHour(int hour, bool enabled, int start, int end)
+    {
+        if (!enabled || start == end) return false;
+        return start > end ? hour >= start || hour < end : hour >= start && hour < end;
+    }
+
+    public static DateTimeOffset VnDayStartUtc(DateTime nowVn) =>
+        new DateTimeOffset(nowVn.Date, VnOffset).ToUniversalTime();
+
+    /// <summary>
+    /// Most recent digest/morning boundary at QuietEndHour (default 07:00 VN) on or before nowVn.
+    /// Enquiries created at or before this boundary wait for the next batch flush once daytime starts;
+    /// enquiries created after this boundary (e.g. daytime overflow past daily cap) wait for tomorrow's boundary.
+    /// </summary>
+    public static DateTimeOffset DigestBoundaryUtc(DateTime nowVn, int endHour)
+    {
+        var day = nowVn.Hour >= endHour ? nowVn.Date : nowVn.Date.AddDays(-1);
+        return new DateTimeOffset(day.AddHours(Math.Clamp(endHour, 0, 23)), VnOffset).ToUniversalTime();
+    }
+
+    public static IReadOnlyList<string> SecurityRecipients(EmailSettings s)
+    {
+        var list = new List<string>();
+        if (s.SecurityNotifyOwner) list.AddRange(s.NotifyEmails);
+        if (s.SecurityNotifyDeveloper) list.AddRange(s.AlertEmails);
+        return list.Where(e => !string.IsNullOrWhiteSpace(e)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    public static IReadOnlyList<string> AccountActivityRecipients(EmailSettings s) => s.AccountActivityEmails switch
+    {
+        AccountActivityEmails.Developer => s.AlertEmails,
+        AccountActivityEmails.SecurityList => SecurityRecipients(s),
+        _ => [],
+    };
+}
+
 /// <summary>
-/// Notification emails, sent one of two ways:
-/// <list type="bullet">
-/// <item>Mail:ResendApiKey set: through Resend's web API (HTTPS). Railway's Hobby plan blocks outgoing SMTP, so this is how the live site sends.</item>
-/// <item>Otherwise Mail:Host, Mail:Port, Mail:User, Mail:Password: any SMTP server (Mailpit locally; works on Railway Pro).</item>
-/// </list>
-/// Mail:From is the sender address, which must be on the domain verified with the provider. Who receives what and the
-/// sender name are set in the admin (<see cref="EmailSettings"/>); Mail:To (owner) and Mail:DevTo (developer) are the
-/// defaults when those lists are empty. With no way to send configured nothing is sent; everything still waits in the admin.
+/// Notification emails, sent via Resend (HTTPS, used on Railway) or SMTP (Mailpit locally).
+/// On first startup, Mail:To / Mail:DevTo are copied once into EmailSettings so existing deploys keep working;
+/// after that, empty lists on the admin Email page genuinely mean nobody receives those emails.
 /// </summary>
 public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServiceScopeFactory scopes, ILogger<Mailer> logger)
 {
@@ -64,10 +119,37 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
     public bool IsConfigured => UsesResend || !string.IsNullOrWhiteSpace(config["Mail:Host"]);
     /// <summary>"resend", "smtp" or null: shown in the admin.</summary>
     public string? Provider => UsesResend ? "resend" : IsConfigured ? "smtp" : null;
-    public string? DefaultOwner => Clean(config["Mail:To"]);
-    public string? DefaultDeveloper => Clean(config["Mail:DevTo"]) ?? DefaultOwner;
+    private string? DefaultOwner => Clean(config["Mail:To"]);
+    private string? DefaultDeveloper => Clean(config["Mail:DevTo"]) ?? DefaultOwner;
     private MailboxAddress? ConfiguredSender => MailboxAddress.TryParse(config["Mail:From"] ?? "", out var from) ? from : null;
     public string? DefaultSenderName => Clean(ConfiguredSender?.Name);
+
+    /// <summary>
+    /// One-time move for sites set up before the Email page existed: copies Mail:To / Mail:DevTo into the (visible,
+    /// editable) lists on first start, then never again. Nothing reads those variables at send time.
+    /// </summary>
+    public async Task BootstrapDefaultsAsync(AppDbContext db, CancellationToken ct = default)
+    {
+        var settings = await db.EmailSettings.OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
+        if (settings is null)
+        {
+            settings = new EmailSettings { Id = 1 };
+            db.EmailSettings.Add(settings);
+        }
+        if (settings.DefaultsBootstrapped) return;
+
+        if (settings.NotifyEmails.Count == 0 && DefaultOwner is { } owner)
+            settings.NotifyEmails = [owner];
+
+        if (settings.ForwardEmails.Count == 0 && settings.NotifyEmails.Count > 0)
+            settings.ForwardEmails = [.. settings.NotifyEmails];
+
+        if (settings.AlertEmails.Count == 0 && DefaultDeveloper is { } dev)
+            settings.AlertEmails = [dev];
+
+        settings.DefaultsBootstrapped = true;
+        await db.SaveChangesAsync(ct);
+    }
 
     public async Task<MailSetup> LoadSetupAsync(CancellationToken ct = default)
     {
@@ -80,25 +162,30 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            logger.LogWarning(e, "Could not read the email settings; using the server defaults");
+            logger.LogWarning(e, "Could not read the email settings; sending to nobody until they can be read");
         }
 
+        // Recipients come only from the admin's Email page: an empty list means nobody, never a hidden default.
+        var senderAddress = ConfiguredSender?.Address ?? "website@thefit.local";
+        if (saved is null) return new MailSetup(DefaultSenderName, senderAddress, [], [], [], []);
         return new MailSetup(
-            Clean(saved?.SenderName) ?? DefaultSenderName,
-            ConfiguredSender?.Address ?? "website@thefit.local",
-            saved?.NotifyEmails is { Count: > 0 } notify ? notify : DefaultOwner is { } o ? [o] : [],
-            saved?.AlertEmails is { Count: > 0 } alerts ? alerts : DefaultDeveloper is { } d ? [d] : []);
+            Clean(saved.SenderName) ?? DefaultSenderName,
+            senderAddress,
+            saved.NotifyEmails,
+            saved.AlertEmails,
+            NotificationRules.SecurityRecipients(saved),
+            NotificationRules.AccountActivityRecipients(saved));
     }
 
     /// <summary>Doesn't hold up the visitor's request; a failed email is only logged.</summary>
-    public void SendInBackground(MailGroup group, string subject, string body) => _ = Task.Run(async () =>
+    public void SendInBackground(MailGroup group, string subject, string body, string? html = null) => _ = Task.Run(async () =>
     {
         if (!IsConfigured) return;
         try
         {
             var setup = await LoadSetupAsync();
             var to = setup.For(group);
-            if (to.Count > 0) await DeliverAsync(setup, new OutgoingMail(to, subject, body), CancellationToken.None);
+            if (to.Count > 0) await DeliverAsync(setup, new OutgoingMail(to, subject, body, html), CancellationToken.None);
         }
         catch (Exception e)
         {
@@ -106,7 +193,7 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
         }
     });
 
-    /// <summary>Waits for the answer, so the admin can show whether it worked (reports, test emails).</summary>
+    /// <summary>Waits for the answer, so the admin can show whether it worked (reports, digests, test emails).</summary>
     public async Task<(bool Sent, string? Error)> SendReportAsync(
         IEnumerable<string> recipients,
         string subject,
@@ -193,6 +280,10 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
 
     private async Task ViaSmtpAsync(MailSetup setup, OutgoingMail mail, CancellationToken ct)
     {
+        var host = config["Mail:Host"];
+        if (string.IsNullOrWhiteSpace(host))
+            throw new InvalidOperationException("Mail:Host is not configured.");
+
         var message = new MimeMessage { Subject = mail.Subject };
         message.From.Add(setup.Sender);
         foreach (var r in mail.To) message.To.Add(MailboxAddress.Parse(r));
@@ -210,7 +301,7 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
 
         using var smtp = new SmtpClient();
         var port = int.TryParse(config["Mail:Port"], out var p) ? p : 587;
-        await smtp.ConnectAsync(config["Mail:Host"], port, port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTlsWhenAvailable, ct);
+        await smtp.ConnectAsync(host, port, port == 465 ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTlsWhenAvailable, ct);
         if (!string.IsNullOrWhiteSpace(config["Mail:User"]))
             await smtp.AuthenticateAsync(config["Mail:User"]!, config["Mail:Password"] ?? "", ct);
         await smtp.SendAsync(message, ct);

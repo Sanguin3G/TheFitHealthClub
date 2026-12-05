@@ -102,7 +102,7 @@ public static class PublicEndpoints
             announcementLive ? site.Announcement : null,
             site.GoogleRating, site.GoogleReviewCount, site.GoogleRatingUpdatedOn, site.PricingNote,
             site.FoundedYear, site.AboutStory, site.AboutPhilosophy, site.FacilitiesNote,
-            site.LogoUrl, site.HeroImageUrl, site.ShareImageUrl,
+            site.LogoUrl, site.HeroSlides, site.HeroSlideSeconds, site.ShareImageUrl,
             coaches, services, goals, faqs, classTypes, reviews, gallery, socialPosts));
     }
 
@@ -149,7 +149,7 @@ public sealed record SiteDto(
     LocalizedText? Announcement,
     double? GoogleRating, int? GoogleReviewCount, DateOnly? GoogleRatingUpdatedOn, LocalizedText? PricingNote,
     int? FoundedYear, LocalizedText? AboutStory, LocalizedText? AboutPhilosophy, LocalizedText? FacilitiesNote,
-    string? LogoUrl, string? HeroImageUrl, string? ShareImageUrl,
+    string? LogoUrl, List<HeroSlide> HeroSlides, int HeroSlideSeconds, string? ShareImageUrl,
     List<CoachDto> Coaches, List<ServiceDto> Services, List<GoalDto> Goals, List<FaqDto> Faqs, List<ClassTypeDto> ClassTypes,
     List<ReviewDto> Reviews, List<MediaDto> Gallery, List<SocialPostDto> SocialPosts);
 

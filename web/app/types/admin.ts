@@ -1,5 +1,5 @@
 // Shapes the admin API returns and accepts (the API's entity JSON, camelCase).
-import type { ContactChannel, Day, LocalizedText, MediaCategory, OpeningHours, ReviewSource, SocialCategory, SocialPlatform } from './site'
+import type { ContactChannel, Day, HeroSlide, LocalizedText, MediaCategory, OpeningHours, ReviewSource, SocialCategory, SocialPlatform } from './site'
 
 interface Editable { id: number, sortOrder: number, isVisible: boolean, needsConfirmation: boolean }
 
@@ -21,7 +21,8 @@ export interface AdminSettings {
   announcementFrom: string | null
   announcementUntil: string | null
   logoUrl: string | null
-  heroImageUrl: string | null
+  heroSlides: HeroSlide[]
+  heroSlideSeconds: number
   shareImageUrl: string | null
   googleRating: number | null
   googleReviewCount: number | null
@@ -178,6 +179,8 @@ export interface AdminReportPreview {
   mailConfigured: boolean
 }
 
+export type EnquiryEmailMode = 'Immediate' | 'DailyDigest' | 'Off'
+
 export interface AdminEmailSettings {
   /** 'resend' | 'smtp' | null when sending isn't set up on the server. */
   provider: string | null
@@ -186,9 +189,7 @@ export interface AdminEmailSettings {
   defaultSenderName: string | null
   notifyEmails: string[]
   alertEmails: string[]
-  defaultNotify: string | null
-  defaultAlert: string | null
-  /** Where mail to the site address is forwarded; empty = notifyEmails (or defaultNotify). */
+  /** Where mail to the site address is forwarded; empty = kept in Inbox → Email only. */
   forwardEmails: string[]
   /** Full addresses or "@domain". */
   blockedSenders: string[]
@@ -197,6 +198,18 @@ export interface AdminEmailSettings {
   inboundReady: boolean
   lastInboundAt: string | null
   forwardedThisMonth: number
+  enquiryEmailMode: EnquiryEmailMode
+  quietHoursEnabled: boolean
+  quietStartHour: number
+  quietEndHour: number
+  enquiryDailyInstantCap: number
+  reviewReminderEnabled: boolean
+  reviewMinCount: number
+  reviewWaitDays: number
+  reviewCooldownDays: number
+  devAlertCooldownHours: number
+  securityNotifyOwner: boolean
+  securityNotifyDeveloper: boolean
 }
 
 export type InboundStatus = 'Forwarded' | 'Held' | 'Spam' | 'Failed' | 'Dismissed'
@@ -218,6 +231,62 @@ export interface AdminInboundEmail {
   /** The original is still kept, so it can be forwarded from here. */
   canForward: boolean
   createdAt: string
+}
+
+export type AdminRole = 'Owner' | 'Developer' | 'Staff'
+
+export interface AdminMe {
+  email: string
+  name: string
+  twoFactorEnabled: boolean
+  roles: string[]
+}
+
+/** Who is emailed about new-device sign-ins and admin account changes. */
+export type AccountActivityEmails = 'Developer' | 'SecurityList' | 'Off'
+
+export interface SecuritySettings {
+  wrongPasswordAlertThreshold: number
+  rateLimitAlertThreshold: number
+  securityNotifyOwner: boolean
+  securityNotifyDeveloper: boolean
+  accountActivityEmails: AccountActivityEmails
+}
+
+export interface SecurityEvent {
+  id: number
+  at: string
+  kind: string
+  actorEmail: string
+  actorName: string
+  summary: string
+  device: string | null
+  ip: string | null
+}
+
+export interface AdminSecurityOverview {
+  formSpam7d: number
+  emailSpam7d: number
+  failedLogins7d: number
+  rateLimits7d: number
+  totalAccounts: number
+  twoFactorEnabledCount: number
+  lockedAccountsCount: number
+  blockedSendersCount: number
+  unreadCriticalAlerts: number
+  settings: SecuritySettings
+  events: SecurityEvent[]
+}
+
+export interface AdminAccount {
+  id: string
+  email: string
+  name: string
+  role: AdminRole
+  twoFactorEnabled: boolean
+  isLockedOut: boolean
+  lastLoginAt: string | null
+  isSelf: boolean
 }
 
 export const emptyText = (): LocalizedText => ({ vi: '', en: '', zh: '' })

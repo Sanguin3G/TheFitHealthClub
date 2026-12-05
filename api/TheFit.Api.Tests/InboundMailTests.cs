@@ -268,6 +268,6 @@ public sealed class InboundMailTests(InboundApiFactory factory) : IClassFixture<
         Assert.True((bool)saved["inboundReady"]!);
 
         // Put it back so the other tests forward to the default list.
-        await admin.PutAsJsonAsync("/api/admin/email", new { notifyEmails = Array.Empty<string>(), alertEmails = Array.Empty<string>(), forwardEmails = Array.Empty<string>(), blockedSenders = new[] { "ads@promo.test" } });
+        await admin.PutAsJsonAsync("/api/admin/email", new { notifyEmails = new[] { "owner@gmail.test" }, alertEmails = new[] { "owner@gmail.test" }, forwardEmails = new[] { "owner@gmail.test" }, blockedSenders = new[] { "ads@promo.test" } });
     }
 }

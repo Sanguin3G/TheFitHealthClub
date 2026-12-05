@@ -190,7 +190,7 @@ const perSession = computed(() => {
           <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="services.move(services.items.value, s, -1)"><Icon name="ph:arrow-up" /></PButton>
           <PButton severity="secondary" text :disabled="i === services.items.value.length - 1" aria-label="Xuống" @click="services.move(services.items.value, s, 1)"><Icon name="ph:arrow-down" /></PButton>
           <PButton label="Sửa dịch vụ" severity="secondary" text @click="openService(s)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-          <PButton severity="danger" text aria-label="Xoá dịch vụ" @click="removeService(s)"><Icon name="ph:trash" /></PButton>
+          <PButton severity="danger" text aria-label="Xóa dịch vụ" @click="removeService(s)"><Icon name="ph:trash" /></PButton>
         </div>
       </div>
       <p class="muted">{{ s.description.vi }}</p>
@@ -218,7 +218,7 @@ const perSession = computed(() => {
                 <PButton severity="secondary" text :disabled="k === 0" aria-label="Lên" @click="plans.move(plansOf(s), p, -1)"><Icon name="ph:arrow-up" /></PButton>
                 <PButton severity="secondary" text :disabled="k === plansOf(s).length - 1" aria-label="Xuống" @click="plans.move(plansOf(s), p, 1)"><Icon name="ph:arrow-down" /></PButton>
                 <PButton label="Sửa" severity="secondary" text @click="openPlan(s, p)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton severity="danger" text aria-label="Xoá" @click="plans.remove(p, p.name.vi)"><Icon name="ph:trash" /></PButton>
+                <PButton severity="danger" text aria-label="Xóa" @click="plans.remove(p, p.name.vi)"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>
@@ -250,7 +250,7 @@ const perSession = computed(() => {
                 <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="goals.move(goals.items.value, g, -1)"><Icon name="ph:arrow-up" /></PButton>
                 <PButton severity="secondary" text :disabled="i === goals.items.value.length - 1" aria-label="Xuống" @click="goals.move(goals.items.value, g, 1)"><Icon name="ph:arrow-down" /></PButton>
                 <PButton label="Sửa" severity="secondary" text @click="openGoal(g)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton severity="danger" text aria-label="Xoá" @click="goals.remove(g, g.name.vi)"><Icon name="ph:trash" /></PButton>
+                <PButton severity="danger" text aria-label="Xóa" @click="goals.remove(g, g.name.vi)"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>
@@ -279,7 +279,7 @@ const perSession = computed(() => {
                 <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="faqs.move(faqs.items.value, f, -1)"><Icon name="ph:arrow-up" /></PButton>
                 <PButton severity="secondary" text :disabled="i === faqs.items.value.length - 1" aria-label="Xuống" @click="faqs.move(faqs.items.value, f, 1)"><Icon name="ph:arrow-down" /></PButton>
                 <PButton label="Sửa" severity="secondary" text @click="openFaq(f)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton severity="danger" text aria-label="Xoá" @click="faqs.remove(f, f.question.vi)"><Icon name="ph:trash" /></PButton>
+                <PButton severity="danger" text aria-label="Xóa" @click="faqs.remove(f, f.question.vi)"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>
@@ -374,7 +374,7 @@ const perSession = computed(() => {
           <AdminField label="Giá (₫)" hint="Để trống: hiện &quot;Liên hệ&quot;."><PInputNumber v-model="plan.priceVnd" :min="0" :step="50000" locale="vi-VN" fluid /></AdminField>
           <AdminField label="Giá / buổi (tự tính)"><PInputText :model-value="perSession ?? '—'" disabled fluid /></AdminField>
           <AdminField label="Giá khuyến mãi (₫)"><PInputNumber v-model="plan.promoPriceVnd" :min="0" :step="50000" locale="vi-VN" fluid /></AdminField>
-          <AdminField label="Khuyến mãi đến hết ngày" hint="Để trống: áp dụng đến khi xoá giá khuyến mãi."><PInputText v-model="plan.promoUntil" type="date" fluid /></AdminField>
+          <AdminField label="Khuyến mãi đến hết ngày" hint="Để trống: áp dụng đến khi xóa giá khuyến mãi."><PInputText v-model="plan.promoUntil" type="date" fluid /></AdminField>
         </div>
         <LocalizedField v-model="plan.note" label="Ghi chú (không bắt buộc)" hint="Ví dụ: Tặng 1 buổi đo InBody." />
         <div class="flag-row">

@@ -92,7 +92,7 @@ async function save() {
                 <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="crud.move(crud.items.value, c, -1)"><Icon name="ph:arrow-up" /></PButton>
                 <PButton severity="secondary" text :disabled="i === crud.items.value.length - 1" aria-label="Xuống" @click="crud.move(crud.items.value, c, 1)"><Icon name="ph:arrow-down" /></PButton>
                 <PButton label="Sửa" severity="secondary" text @click="open(c)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton severity="danger" text aria-label="Xoá" @click="crud.remove(c, c.name)"><Icon name="ph:trash" /></PButton>
+                <PButton severity="danger" text aria-label="Xóa" @click="crud.remove(c, c.name)"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>

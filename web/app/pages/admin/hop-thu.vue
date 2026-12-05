@@ -41,6 +41,7 @@ const timeLabels: Record<string, string> = {
 const disciplineLabels: Record<string, string> = {
   'gym-1-1': 'Gym 1:1',
   'pilates-1-1': 'Pilates 1:1',
+  group: 'Lớp nhóm / Khác',
 }
 const activeExportDataset = computed(() => (tab.value === 'reports' ? 'problem-reports' : 'contact-requests'))
 const reportStatuses: { value: ReportStatus, label: string }[] = [

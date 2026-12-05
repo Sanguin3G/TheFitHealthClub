@@ -106,9 +106,13 @@ public static class ReportBuilder
         var upcomingClosures = await db.SpecialHours.AsNoTracking()
             .CountAsync(s => s.IsClosed && s.Date >= today && s.Date <= upcomingEnd, ct);
 
-        var spamAlerts = await db.Alerts.AsNoTracking()
+        var legacySpam = await db.Alerts.AsNoTracking()
             .Where(a => a.Kind == "spam-blocked" && a.LastAt >= fromUtc && a.LastAt < toUtc)
             .SumAsync(a => a.Count, ct);
+        var statSpam = await db.SiteStats.AsNoTracking()
+            .Where(s => s.Kind == "spam" && s.Date >= from && s.Date <= today)
+            .SumAsync(s => s.Count, ct);
+        var spamAlerts = legacySpam + statSpam;
         var openReports = await db.ProblemReports.AsNoTracking().CountAsync(r => r.Status == ReportStatus.New, ct);
         var unreadCritical = await db.Alerts.AsNoTracking().CountAsync(a => !a.IsRead && a.Level == AlertLevel.Critical, ct);
 

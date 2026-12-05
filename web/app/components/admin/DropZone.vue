@@ -59,7 +59,7 @@ const onPaste = (e: ClipboardEvent) => {
       <Icon name="ph:cloud-arrow-up-duotone" class="dz__icon" />
       <span class="dz__text">
         <strong>{{ label ?? (multiple ? 'Kéo ảnh vào đây hoặc bấm để chọn' : 'Kéo ảnh vào đây hoặc bấm để chọn ảnh') }}</strong>
-        <span v-if="!compact" class="muted">JPG, PNG, WebP · tối đa 15 MB mỗi ảnh · có thể dán ảnh (Ctrl+V). Ảnh tự thu nhỏ và xoá thông tin vị trí.</span>
+        <span v-if="!compact" class="muted">JPG, PNG, WebP · tối đa 15 MB mỗi ảnh · có thể dán ảnh (Ctrl+V). Ảnh tự thu nhỏ và xóa thông tin vị trí.</span>
       </span>
     </div>
     <ul v-if="jobs.length" class="dz__jobs">

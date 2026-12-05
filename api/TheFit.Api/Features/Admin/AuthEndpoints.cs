@@ -1,19 +1,63 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
 using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using TheFit.Api.Data;
 using TheFit.Api.Domain;
 using TheFit.Api.Features;
+using TheFit.Api.Features.Public;
 
 namespace TheFit.Api.Features.Admin;
 
-/// <summary>Owner sign-in with lockout and optional authenticator-app codes. There is no public sign-up.</summary>
+/// <summary>
+/// Wrong sign-ins per IP + email over the last hour (in memory, one server), so the warning only appears from the
+/// configured number of tries. Old entries are dropped so a bot trying thousands of made-up emails can't fill memory.
+/// </summary>
+public sealed class LoginAttemptTracker
+{
+    private const int PruneAbove = 500;
+    private readonly ConcurrentDictionary<string, List<DateTimeOffset>> _attempts = new();
+
+    public int RecordFailure(string key, DateTimeOffset now)
+    {
+        var cutoff = now.AddHours(-1);
+        if (_attempts.Count > PruneAbove)
+        {
+            foreach (var (k, times) in _attempts)
+            {
+                bool stale;
+                lock (times) stale = times.Count == 0 || times[^1] < cutoff;
+                if (stale) _attempts.TryRemove(k, out _);
+            }
+        }
+
+        var list = _attempts.GetOrAdd(key, _ => []);
+        lock (list)
+        {
+            list.RemoveAll(t => t < cutoff);
+            list.Add(now);
+            return list.Count;
+        }
+    }
+
+    public void Clear(string key) => _attempts.TryRemove(key, out _);
+}
+
+/// <summary>Owner, developer, and staff sign-in with lockout, SecurityLog device audit, and authenticator-app 2FA. No public sign-up.</summary>
 public static class AuthEndpoints
 {
+    public const string DeviceCookie = "thefit_device";
+    private const string DevicePurpose = "thefit.admin.device.v1";
+
     public static void MapAuthEndpoints(this RouteGroupBuilder admin)
     {
         var auth = admin.MapGroup("/auth");
         auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting("login");
         auth.MapPost("/logout", Logout);
         auth.MapGet("/me", Me);
+        auth.MapPut("/profile", UpdateProfile);
         auth.MapPost("/password", ChangePassword);
         auth.MapPost("/sign-out-others", SignOutOthers);
         auth.MapGet("/2fa", GetTwoFactor);
@@ -25,6 +69,7 @@ public static class AuthEndpoints
     public sealed record LoginRequest(string Email, string Password, string? Code, string? RecoveryCode, bool Remember);
     public sealed record LoginResult(bool RequiresTwoFactor);
     public sealed record MeDto(string Email, string Name, bool TwoFactorEnabled, IList<string> Roles);
+    public sealed record ProfileRequest(string Name);
     public sealed record PasswordRequest(string Current, string Next);
     public sealed record CodeRequest(string Code);
     public sealed record TwoFactorDto(bool Enabled, string? SharedKey, string? AuthenticatorUri, int RecoveryCodesLeft);
@@ -42,9 +87,21 @@ public static class AuthEndpoints
 
     private static IResult WrongCodeProblem() => Results.ValidationProblem(new Dictionary<string, string[]> { ["code"] = [WrongCode] });
 
-    private static async Task<IResult> Login(LoginRequest req, SignInManager<AppUser> signIn, UserManager<AppUser> users, AlertLog alerts, HttpContext http)
+    private static async Task<IResult> Login(
+        LoginRequest req,
+        SignInManager<AppUser> signIn,
+        UserManager<AppUser> users,
+        AppDbContext db,
+        AlertLog alerts,
+        SecurityLog securityLog,
+        LoginAttemptTracker tracker,
+        IDataProtectionProvider dataProtection,
+        IWebHostEnvironment env,
+        TimeProvider clock,
+        HttpContext http)
     {
-        var user = await users.FindByEmailAsync(req.Email.Trim());
+        var emailTrim = req.Email.Trim();
+        var user = await users.FindByEmailAsync(emailTrim);
         if (user is null) return await Failed();
 
         var result = await signIn.PasswordSignInAsync(user, req.Password, req.Remember, lockoutOnFailure: true);
@@ -61,37 +118,89 @@ public static class AuthEndpoints
 
         if (result.IsLockedOut)
         {
+            await StatEndpoint.RecordSecurityAsync(db, clock, "login-failed");
             await alerts.RaiseAsync("login-locked", AlertLevel.Critical,
-                "Tài khoản quản trị bị tạm khoá 15 phút vì nhập sai mật khẩu 5 lần",
+                "Tài khoản quản trị bị tạm khóa 15 phút vì nhập sai mật khẩu 5 lần",
                 "Nếu đó là bạn: đợi 15 phút rồi đăng nhập lại. Nếu không phải bạn: có người đang thử đoán mật khẩu. Hãy đổi mật khẩu thật mạnh và bật Xác minh 2 bước ở trang Tài khoản.",
-                $"{req.Email} · {AlertLog.Who(http)}");
-            return Results.Problem(title: "locked", detail: "Đăng nhập sai 5 lần liên tiếp nên tài khoản tạm khoá 15 phút để chống dò mật khẩu. Đợi 15 phút rồi thử lại.", statusCode: StatusCodes.Status423Locked);
+                $"{req.Email} · {AlertLog.Who(http)}",
+                groupWindow: TimeSpan.FromHours(24));
+            await securityLog.RecordAsync("login-locked", emailTrim, user.DisplayName, "Tài khoản bị tạm khóa 15 phút sau 5 lần sai mật khẩu", http);
+            return Results.Problem(title: "locked", detail: "Đăng nhập sai 5 lần liên tiếp nên tài khoản tạm khóa 15 phút để chống dò mật khẩu. Đợi 15 phút rồi thử lại.", statusCode: StatusCodes.Status423Locked);
         }
         if (!result.Succeeded && passwordWasRight)
         {
-            // The password was right and only the second step failed: worth knowing, someone may have the password.
-            await alerts.RaiseAsync("login-code-failed", AlertLevel.Warning,
+            // Right password + wrong 2FA code means someone may already know the password: Critical alert.
+            await alerts.RaiseAsync("login-code-failed", AlertLevel.Critical,
                 "Có lần đăng nhập đúng mật khẩu nhưng sai mã xác minh 2 bước",
                 "Nếu là bạn gõ nhầm mã thì không sao. Nếu không phải bạn: mật khẩu đã bị lộ, hãy đổi mật khẩu ngay. Xác minh 2 bước đã chặn lần đăng nhập này.",
-                $"{req.Email} · {AlertLog.Who(http)}");
+                $"{req.Email} · {AlertLog.Who(http)}",
+                groupWindow: TimeSpan.FromHours(24));
+            await securityLog.RecordAsync("login-code-failed", user.Email!, user.DisplayName, "Đúng mật khẩu nhưng nhập sai mã xác minh 2 bước", http);
             return Results.Problem(title: "code", detail: WrongCode, statusCode: StatusCodes.Status401Unauthorized);
         }
         if (!result.Succeeded) return await Failed();
-        await alerts.RaiseAsync("login-ok", AlertLevel.Info,
-            "Có người vừa đăng nhập trang quản trị",
-            "Nếu không phải bạn hoặc người bạn cho phép: đổi mật khẩu ngay và bật Xác minh 2 bước.",
-            $"{user.Email} · {AlertLog.Who(http)}");
+
+        tracker.Clear(AttemptKey(http, emailTrim));
+        user.LastLoginAt = clock.GetUtcNow();
+        await users.UpdateAsync(user);
+
+        // Routine logins live quietly in Bảo mật → Lịch sử đăng nhập. A browser this account hasn't used before is worth
+        // knowing about (a stolen password looks exactly like this), so it also raises a warning and a security email.
+        var protector = dataProtection.CreateProtector(DevicePurpose);
+        var isNewDevice = !IsKnownDevice(http.Request.Cookies[DeviceCookie], protector, user.Id);
+        if (isNewDevice)
+        {
+            http.Response.Cookies.Append(DeviceCookie, protector.Protect(user.Id), new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.Strict,
+                Secure = env.IsDevelopment() ? http.Request.IsHttps : true,
+                Expires = clock.GetUtcNow().AddDays(180),
+                Path = "/api/admin",
+            });
+            // Its own row each time (no grouping): two different new devices are two things to check.
+            await alerts.RaiseAsync("login-new-device", AlertLevel.Warning,
+                $"{(string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email : user.DisplayName)} vừa đăng nhập từ thiết bị mới ({SecurityLog.FriendlyDevice(http.Request.Headers.UserAgent.ToString())})",
+                "Nếu đó là bạn (máy mới, trình duyệt mới hoặc vừa xóa dữ liệu trình duyệt) thì không cần làm gì. Nếu không phải: đổi mật khẩu ngay, bấm \"Đăng xuất mọi thiết bị khác\" ở trang Tài khoản và bật Xác minh 2 bước.",
+                $"{user.Email} · {AlertLog.Who(http)}",
+                groupWindow: TimeSpan.Zero);
+        }
+        await securityLog.RecordAsync(
+            isNewDevice ? "login-new-device" : "login",
+            user.Email!,
+            user.DisplayName,
+            isNewDevice ? "Đăng nhập từ thiết bị hoặc trình duyệt mới" : "Đăng nhập trang quản trị",
+            http);
+
         return Results.Ok(new LoginResult(RequiresTwoFactor: false));
 
-        // Same answer for unknown email and wrong password, so accounts can't be probed.
+        // Same answer for unknown email and wrong password, so accounts can't be probed; alert only after threshold tries in an hour.
         async Task<IResult> Failed()
         {
-            await alerts.RaiseAsync("login-failed", AlertLevel.Warning,
-                "Có lần đăng nhập trang quản trị bị sai mật khẩu",
-                "Nếu là bạn gõ nhầm thì không sao. Nếu thấy nhiều lần mà bạn không đăng nhập: có người đang thử đoán mật khẩu, hãy bật Xác minh 2 bước.",
-                $"{req.Email} · {AlertLog.Who(http)}");
+            await StatEndpoint.RecordSecurityAsync(db, clock, "login-failed");
+            var count = tracker.RecordFailure(AttemptKey(http, emailTrim), clock.GetUtcNow());
+            var threshold = Math.Clamp(await db.EmailSettings.AsNoTracking().OrderBy(x => x.Id)
+                .Select(x => (int?)x.WrongPasswordAlertThreshold).FirstOrDefaultAsync() ?? 3, 2, 10);
+            if (count >= threshold)
+            {
+                await alerts.RaiseAsync("login-failed", AlertLevel.Warning,
+                    "Nhiều lần nhập sai mật khẩu trang quản trị",
+                    "Nếu bạn quên mật khẩu, có thể đặt lại qua biến Admin__ResetPassword trên Railway. Nếu không phải bạn: có người đang thử đoán mật khẩu, hãy bật Xác minh 2 bước.",
+                    $"{req.Email} · {AlertLog.Who(http)}",
+                    groupWindow: TimeSpan.FromHours(24));
+            }
             return Results.Problem(title: "invalid", detail: "Email hoặc mật khẩu chưa đúng. Kiểm tra chữ hoa, chữ thường và tắt bộ gõ tiếng Việt khi nhập mật khẩu.", statusCode: StatusCodes.Status401Unauthorized);
         }
+    }
+
+    private static string AttemptKey(HttpContext http, string email) =>
+        $"{http.Connection.RemoteIpAddress?.ToString() ?? "unknown"}|{email.ToLowerInvariant()}";
+
+    private static bool IsKnownDevice(string? cookie, IDataProtector protector, string userId)
+    {
+        if (string.IsNullOrEmpty(cookie)) return false;
+        try { return protector.Unprotect(cookie) == userId; }
+        catch (CryptographicException) { return false; }
     }
 
     private static async Task<IResult> Logout(SignInManager<AppUser> signIn)
@@ -107,7 +216,24 @@ public static class AuthEndpoints
         return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user)));
     }
 
-    private static async Task<IResult> ChangePassword(PasswordRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+    private static async Task<IResult> UpdateProfile(ProfileRequest req, HttpContext http, UserManager<AppUser> users, SecurityLog securityLog)
+    {
+        var user = await users.GetUserAsync(http.User);
+        if (user is null) return Results.Unauthorized();
+        var name = (req.Name ?? "").Trim();
+        if (name.Length is 0 or > 80)
+            return Results.ValidationProblem(ContentEndpoints.Error("name", "Tên hiển thị từ 1 đến 80 ký tự."));
+
+        user.DisplayName = name;
+        var res = await users.UpdateAsync(user);
+        if (!res.Succeeded)
+            return Results.ValidationProblem(res.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));
+
+        await securityLog.RecordAsync("profile-updated", user.Email!, user.DisplayName, $"Đổi tên hiển thị thành \"{name}\"", http);
+        return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user)));
+    }
+
+    private static async Task<IResult> ChangePassword(PasswordRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, SecurityLog securityLog)
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
@@ -115,16 +241,18 @@ public static class AuthEndpoints
         if (!result.Succeeded) return Results.ValidationProblem(result.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));
         // The password change renews the security stamp: other devices are signed out within a minute, this one stays in.
         await signIn.RefreshSignInAsync(user);
+        await securityLog.RecordAsync("password-changed", user.Email!, user.DisplayName, "Đổi mật khẩu tài khoản", http);
         return Results.NoContent();
     }
 
     /// <summary>Signs every other browser out (within a minute) and keeps this one signed in.</summary>
-    private static async Task<IResult> SignOutOthers(HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+    private static async Task<IResult> SignOutOthers(HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, SecurityLog securityLog)
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
         await users.UpdateSecurityStampAsync(user);
         await signIn.RefreshSignInAsync(user);
+        await securityLog.RecordAsync("sign-out-others", user.Email!, user.DisplayName, "Đăng xuất tất cả thiết bị khác", http);
         return Results.NoContent();
     }
 
@@ -146,7 +274,7 @@ public static class AuthEndpoints
         return Results.Ok(new TwoFactorDto(false, key, uri, 0));
     }
 
-    private static async Task<IResult> EnableTwoFactor(CodeRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn)
+    private static async Task<IResult> EnableTwoFactor(CodeRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, SecurityLog securityLog)
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
@@ -157,10 +285,11 @@ public static class AuthEndpoints
         await users.SetTwoFactorEnabledAsync(user, true);
         var recovery = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, 8);
         await signIn.RefreshSignInAsync(user);
+        await securityLog.RecordAsync("2fa-enabled", user.Email!, user.DisplayName, "Bật xác minh 2 bước", http);
         return Results.Ok(new { recoveryCodes = recovery });
     }
 
-    private static async Task<IResult> DisableTwoFactor(CodeRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, AlertLog alerts)
+    private static async Task<IResult> DisableTwoFactor(CodeRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, AlertLog alerts, SecurityLog securityLog)
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
@@ -169,10 +298,12 @@ public static class AuthEndpoints
         await users.SetTwoFactorEnabledAsync(user, false);
         await users.ResetAuthenticatorKeyAsync(user);
         await signIn.RefreshSignInAsync(user);
-        await alerts.RaiseAsync("2fa-off", AlertLevel.Warning,
+        await alerts.RaiseAsync("2fa-off", AlertLevel.Critical,
             "Xác minh 2 bước vừa bị tắt",
             "Nếu không phải bạn tắt: đổi mật khẩu ngay, bấm \"Đăng xuất mọi thiết bị khác\" rồi bật lại Xác minh 2 bước ở trang Tài khoản.",
-            $"{user.Email} · {AlertLog.Who(http)}");
+            $"{user.Email} · {AlertLog.Who(http)}",
+            groupWindow: TimeSpan.FromHours(24));
+        await securityLog.RecordAsync("2fa-disabled", user.Email!, user.DisplayName, "Tắt xác minh 2 bước", http);
         return Results.NoContent();
     }
 
