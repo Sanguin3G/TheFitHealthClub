@@ -60,6 +60,7 @@ Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turns
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Máy chủ SMTP bất kỳ thay cho Resend (Mailpit trên máy, hoặc Railway Pro) |
 | `Mail__To` | API | Email nhận gợi ý ban đầu (tự chép một lần vào trang *Email* khi khởi động lần đầu; sau đó để trống danh sách nghĩa là không gửi cho ai) |
 | `Mail__DevTo` | API | Email nhận báo lỗi gợi ý ban đầu (chép một lần tương tự; để trống = không gửi cho ai). Quy tắc mặc định trên trang *Email* tự giảm làm phiền (giữ tin ban đêm, gộp nhắc đánh giá, giãn cách cảnh báo lỗi — có thể mở *"Tùy chỉnh thêm"* để chỉnh) |
+| `Site__Url` | API | Không bắt buộc. Địa chỉ trang web dùng cho logo và nút bấm trong email (vd. `https://thefit.com.vn`). Mặc định lấy tên miền của `Mail__From`; tên miền thử (`.local`, `.test`) thì không có link |
 
 Ảnh kèm đánh giá công khai dưới `/media`; ảnh chụp màn hình báo lỗi nằm ở `private-media` cạnh thư mục media (cùng volume) và chỉ xem được trong trang quản trị. Số điện thoại, email của khách không bao giờ công khai, và được che trong email và trang quản trị cho tới khi bấm "Hiện".
 

@@ -125,6 +125,39 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
     public string? DefaultSenderName => Clean(ConfiguredSender?.Name);
 
     /// <summary>
+    /// The website's address for links and the logo in emails: Site__Url, else the sender's domain
+    /// (lienhe@thefit.com.vn → https://thefit.com.vn). Null for test domains, so tests and local runs never link out.
+    /// </summary>
+    public string? SiteUrl
+    {
+        get
+        {
+            if (Uri.TryCreate(Clean(config["Site:Url"]), UriKind.Absolute, out var set) && set.Scheme is "https" or "http")
+                return set.GetLeftPart(UriPartial.Authority);
+            var domain = ConfiguredSender?.Domain?.Trim().ToLowerInvariant();
+            if (string.IsNullOrEmpty(domain) || !domain.Contains('.')) return null;
+            string[] testEndings = [".local", ".localhost", ".test", ".invalid", ".example", ".internal"];
+            return testEndings.Any(domain.EndsWith) ? null : $"https://{domain}";
+        }
+    }
+
+    /// <summary>Name, logo, address and phone for the email layout; never throws (falls back to the plain name).</summary>
+    public async Task<EmailBrand> LoadBrandAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            if (scope.ServiceProvider.GetService<AppDbContext>() is { } db)
+                return EmailBrand.From(await db.SiteSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct), SiteUrl);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            logger.LogWarning(e, "Could not read the site details for an email; using the plain name");
+        }
+        return EmailBrand.Default with { SiteUrl = SiteUrl };
+    }
+
+    /// <summary>
     /// One-time move for sites set up before the Email page existed: copies Mail:To / Mail:DevTo into the (visible,
     /// editable) lists on first start, then never again. Nothing reads those variables at send time.
     /// </summary>
@@ -186,6 +219,24 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
             var setup = await LoadSetupAsync();
             var to = setup.For(group);
             if (to.Count > 0) await DeliverAsync(setup, new OutgoingMail(to, subject, body, html), CancellationToken.None);
+        }
+        catch (Exception e)
+        {
+            logger.LogWarning(e, "Could not send email \"{Subject}\"", subject);
+        }
+    });
+
+    /// <summary>Same, for emails in the shared layout: the site's name, logo and contact details are read in the background too.</summary>
+    public void SendInBackground(MailGroup group, string subject, Func<EmailBrand, EmailContent> compose) => _ = Task.Run(async () =>
+    {
+        if (!IsConfigured) return;
+        try
+        {
+            var setup = await LoadSetupAsync();
+            var to = setup.For(group);
+            if (to.Count == 0) return;
+            var content = compose(await LoadBrandAsync());
+            await DeliverAsync(setup, new OutgoingMail(to, subject, content.Text, content.Html), CancellationToken.None);
         }
         catch (Exception e)
         {

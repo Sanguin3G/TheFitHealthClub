@@ -83,7 +83,7 @@ public static class ReportExportEndpoints
     private static async Task<IResult> Preview(string? period, AppDbContext db, TimeProvider clock, Mailer mailer, CancellationToken ct)
     {
         var settings = await EnsureSettingsAsync(db, ct);
-        var built = await ReportBuilder.BuildAsync(db, clock, period ?? "weekly", settings, mailer.IsConfigured, ct);
+        var built = await ReportBuilder.BuildAsync(db, clock, period ?? "weekly", settings, mailer.IsConfigured, ct, mailer.SiteUrl);
         return Results.Ok(built.Summary);
     }
 
@@ -109,7 +109,7 @@ public static class ReportExportEndpoints
         }
 
         var period = string.Equals(req.Period, "monthly", StringComparison.OrdinalIgnoreCase) ? "monthly" : "weekly";
-        var built = await ReportBuilder.BuildAsync(db, clock, period, settings, mailer.IsConfigured, ct);
+        var built = await ReportBuilder.BuildAsync(db, clock, period, settings, mailer.IsConfigured, ct, mailer.SiteUrl);
         var attachment = settings.AttachSpreadsheet
             ? (built.WorkbookFileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", built.WorkbookBytes)
             : ((string, string, byte[])?)null;
@@ -159,7 +159,7 @@ public static class ReportExportEndpoints
 
             case "summary":
                 var settings = await EnsureSettingsAsync(db, ct);
-                var built = await ReportBuilder.BuildAsync(db, clock, "monthly", settings, mailer.IsConfigured, ct);
+                var built = await ReportBuilder.BuildAsync(db, clock, "monthly", settings, mailer.IsConfigured, ct, mailer.SiteUrl);
                 if (!isCsv)
                     return Results.File(built.WorkbookBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"thefit-bao-cao-tong-hop-{today:yyyy-MM-dd}.xlsx");
                 baseName = $"thefit-bao-cao-tong-hop-{today:yyyy-MM-dd}";

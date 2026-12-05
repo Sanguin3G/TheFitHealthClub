@@ -89,17 +89,27 @@ public static class ReportEndpoint
             var contact = report.Contact is null ? "—" : report.Contact.Contains('@') ? Redact.Email(report.Contact) : Redact.Phone(report.Contact);
             mailer.SendInBackground(MailGroup.Developer,
                 $"[The Fit] Báo lỗi từ {(source == "admin" ? "trang quản trị" : "khách")}{(report.ErrorCode is null ? "" : $" · mã {report.ErrorCode}")}",
-                $"""
-                {report.Description}
-
-                Trang: {report.PageUrl ?? "—"}
-                Mã lỗi: {report.ErrorCode ?? "—"} (tìm mã này trong log của API)
-                Ảnh chụp màn hình: {report.ScreenshotUrls.Count} (xem trong trang quản trị → Hộp thư → Báo lỗi)
-                Liên hệ lại (đã che bớt): {contact}
-                Trình duyệt: {report.UserAgent ?? "—"}
-                Lúc: {report.CreatedAt:dd/MM/yyyy HH:mm} UTC
-                """);
+                brand => ProblemReportEmail(report, source, contact, brand));
         }
         return Results.Ok();
+    }
+
+    /// <summary>A problem report for the developer: the description first, then where and when, then the browser.</summary>
+    public static EmailContent ProblemReportEmail(ProblemReport report, string source, string? contact, EmailBrand brand)
+    {
+        var at = report.CreatedAt.ToOffset(TimeSpan.FromHours(7));
+        var from = source == "admin" ? "người trong trang quản trị" : "khách trên trang web";
+        return new EmailComposer(brand, "Báo lỗi", report.Description.Length > 90 ? report.Description[..90] + "…" : report.Description)
+            .Title(source == "admin" ? "Báo lỗi từ trang quản trị" : "Khách báo lỗi trên trang web")
+            .Lead($"Một {from} vừa gửi báo lỗi lúc {at:HH:mm}, ngày {at:dd/MM/yyyy}.")
+            .Quote(report.Description, "Mô tả")
+            .Details(
+                ("Trang", report.PageUrl),
+                ("Mã lỗi", report.ErrorCode is null ? null : $"{report.ErrorCode} (tìm mã này trong log của API)"),
+                ("Ảnh chụp màn hình", report.ScreenshotUrls.Count == 0 ? null : $"{report.ScreenshotUrls.Count} ảnh, xem trong Hộp thư → Báo lỗi"),
+                ("Liên hệ lại", contact is null or "—" ? null : $"{contact} (đã che bớt)"))
+            .Button("Mở Báo lỗi", "/admin/hop-thu?tab=bao-loi", "Quản trị → Hộp thư → Báo lỗi")
+            .Technical(report.UserAgent is null ? null : $"Trình duyệt: {report.UserAgent}")
+            .Build();
     }
 }

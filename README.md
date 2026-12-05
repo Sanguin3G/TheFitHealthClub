@@ -60,6 +60,7 @@ Contact, review and problem-report forms use [Cloudflare Turnstile](https://deve
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Any SMTP server instead of Resend (Mailpit locally, or Railway Pro) |
 | `Mail__To` | API | Initial owner recipient copied once into the admin *Email* page on first startup. After that, leaving the admin list empty means nobody receives it |
 | `Mail__DevTo` | API | Initial developer recipient copied once into the admin *Email* page on first startup (empty admin list = nobody). Default rules on the *Email* page keep alerts quiet (daytime enquiry cap & night quiet hours, batched pending-review reminders, and developer cooldowns — all customizable under *"Tùy chỉnh thêm"*) |
+| `Site__Url` | API | Optional. Website address used for the logo and the buttons in emails (e.g. `https://thefit.com.vn`). Defaults to the `Mail__From` domain; test domains (`.local`, `.test`) get no links |
 
 Review photos are public under `/media`; problem-report screenshots are kept in `private-media` next to the media folder (same volume) and are only readable in the admin. Visitor phone numbers and emails are never public and are masked in emails and in the admin until "Hiện" is pressed.
 

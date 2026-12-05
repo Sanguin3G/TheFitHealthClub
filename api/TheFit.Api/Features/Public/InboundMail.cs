@@ -207,7 +207,15 @@ public sealed partial class InboundMail(
 
         var original = message.HtmlBody;
         var text = message.TextBody ?? (original is null ? "" : HtmlText(original));
-        var banner = $"<div style=\"font:13px/1.4 Arial,sans-serif;color:#555;background:#f3f5f3;border-left:3px solid #2f6f4f;padding:8px 12px;margin:0 0 12px\">{WebUtility.HtmlEncode(note)}</div>";
+        // A small header above the original email (left untouched): who wrote, to which address, and that Reply goes back to them.
+        var skippedLine = skipped.Count == 0 ? "" :
+            $"<div style=\"margin-top:6px;color:#8a5a12\">File quá lớn nên không kèm theo được: {EmailComposer.E(string.Join(", ", skipped))}. Hãy nhờ người gửi gửi lại qua Zalo hoặc link Google Drive.</div>";
+        var banner =
+            "<div style=\"font:13px/1.5 Arial,Helvetica,sans-serif;color:#1b1f1c;background:#f6f1e7;border:1px solid #e4ddd0;border-left:4px solid #8a6a3f;border-radius:8px;padding:10px 14px;margin:0 0 16px;max-width:640px\">"
+            + $"<div style=\"font-weight:700;color:#1f3a2e\">Email gửi tới {EmailComposer.E(email.ToAddress)}</div>"
+            + $"<div>Từ: {EmailComposer.E(who)}</div>"
+            + "<div style=\"color:#5f5c55\">Bấm Trả lời để trả lời thẳng cho người gửi.</div>"
+            + skippedLine + "</div>";
         var html = original is null
             ? $"{banner}<pre style=\"white-space:pre-wrap;font:14px/1.5 Arial,sans-serif\">{WebUtility.HtmlEncode(text)}</pre>"
             : BodyOpen().Match(original) is { Success: true } m ? original.Insert(m.Index + m.Length, banner) : banner + original;
