@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TheFit.Api.Data;
 using TheFit.Api.Domain;
 
@@ -6,7 +7,7 @@ namespace TheFit.Api.Features.Public;
 /// <summary>
 /// "Báo lỗi" (multipart form, up to 3 screenshots): visitors (POST /api/public/report, behind Turnstile + honeypot +
 /// rate limit) and the signed-in owner (POST /api/admin/report) tell the developer something doesn't work.
-/// Screenshots are stored privately (admin only). Saved, then emailed to Mail:DevTo with the contact masked.
+/// Screenshots are stored privately (admin only). Saved, then emailed to AlertEmails (throttled per DevAlertCooldownHours for visitor floods).
 /// </summary>
 public static class ReportEndpoint
 {
@@ -16,28 +17,25 @@ public static class ReportEndpoint
     public static void MapReportEndpoint(this IEndpointRouteBuilder app) =>
         app.MapPost("/api/public/report", async (
             IFormCollection fields, HttpContext http, AppDbContext db, ITurnstile turnstile,
-            Mailer mailer, AlertLog alerts, MediaPaths media, CancellationToken ct) =>
+            Mailer mailer, MediaPaths media, TimeProvider clock, CancellationToken ct) =>
         {
             var (form, photos) = Read(fields);
-            if (!string.IsNullOrEmpty(form.Website)) { await VisitorForms.SpamAsync(alerts, http); return Results.Ok(); } // honeypot
+            if (!string.IsNullOrEmpty(form.Website)) { await VisitorForms.SpamAsync(db, clock, ct); return Results.Ok(); } // honeypot
             if (Validate(form) is { } errors) return Results.ValidationProblem(errors);
             if (!await turnstile.VerifyAsync(form.Token, http.Connection.RemoteIpAddress?.ToString(), ct))
-                return await VisitorForms.RejectBotAsync(alerts, http);
+                return await VisitorForms.RejectBotAsync(db, clock, ct);
 
-            var result = await SaveAndNotify(form, photos, "website", http, db, mailer, media, ct);
-            await alerts.RaiseAsync("new-report", AlertLevel.Warning, "Có khách báo trang web bị lỗi",
-                "Đã gửi cho người phát triển qua email. Xem nội dung ở Hộp thư → Báo lỗi.", $"{form.PageUrl} · mã {form.ErrorCode}");
-            return result;
+            return await SaveAndNotify(form, photos, "website", http, db, mailer, media, clock, ct);
         }).RequireRateLimiting("contact").DisableAntiforgery();
 
     /// <summary>Same report from inside the admin; the sign-in already proves it's a person.</summary>
     public static async Task<IResult> FromAdmin(
-        IFormCollection fields, HttpContext http, AppDbContext db, Mailer mailer, MediaPaths media, CancellationToken ct)
+        IFormCollection fields, HttpContext http, AppDbContext db, Mailer mailer, MediaPaths media, TimeProvider clock, CancellationToken ct)
     {
         var (form, photos) = Read(fields);
         return Validate(form) is { } errors
             ? Results.ValidationProblem(errors)
-            : await SaveAndNotify(form, photos, "admin", http, db, mailer, media, ct);
+            : await SaveAndNotify(form, photos, "admin", http, db, mailer, media, clock, ct);
     }
 
     private static (ReportForm, IFormFileCollection) Read(IFormCollection f) =>
@@ -57,10 +55,21 @@ public static class ReportEndpoint
             : null;
 
     private static async Task<IResult> SaveAndNotify(
-        ReportForm f, IFormFileCollection photos, string source, HttpContext http, AppDbContext db, Mailer mailer, MediaPaths media, CancellationToken ct)
+        ReportForm f, IFormFileCollection photos, string source, HttpContext http, AppDbContext db,
+        Mailer mailer, MediaPaths media, TimeProvider clock, CancellationToken ct)
     {
         var (urls, photoError) = media.SaveVisitorPhotos(photos, isPrivate: true);
         if (photoError is not null) return Results.ValidationProblem(new Dictionary<string, string[]> { ["photos"] = [photoError] });
+
+        var now = clock.GetUtcNow();
+        var sendEmail = source == "admin";
+        if (!sendEmail)
+        {
+            var cooldownHours = await db.EmailSettings.AsNoTracking().OrderBy(x => x.Id)
+                .Select(x => (int?)x.DevAlertCooldownHours).FirstOrDefaultAsync(ct) ?? 6;
+            sendEmail = cooldownHours <= 0 || !await db.ProblemReports.AsNoTracking()
+                .AnyAsync(r => r.Source == "website" && r.CreatedAt > now.AddHours(-cooldownHours), ct);
+        }
 
         var report = new ProblemReport
         {
@@ -75,19 +84,22 @@ public static class ReportEndpoint
         db.ProblemReports.Add(report);
         await db.SaveChangesAsync(ct);
 
-        var contact = report.Contact is null ? "—" : report.Contact.Contains('@') ? Redact.Email(report.Contact) : Redact.Phone(report.Contact);
-        mailer.SendInBackground(MailGroup.Developer,
-            $"[The Fit] Báo lỗi từ {(source == "admin" ? "trang quản trị" : "khách")}{(report.ErrorCode is null ? "" : $" · mã {report.ErrorCode}")}",
-            $"""
-            {report.Description}
+        if (sendEmail)
+        {
+            var contact = report.Contact is null ? "—" : report.Contact.Contains('@') ? Redact.Email(report.Contact) : Redact.Phone(report.Contact);
+            mailer.SendInBackground(MailGroup.Developer,
+                $"[The Fit] Báo lỗi từ {(source == "admin" ? "trang quản trị" : "khách")}{(report.ErrorCode is null ? "" : $" · mã {report.ErrorCode}")}",
+                $"""
+                {report.Description}
 
-            Trang: {report.PageUrl ?? "—"}
-            Mã lỗi: {report.ErrorCode ?? "—"} (tìm mã này trong log của API)
-            Ảnh chụp màn hình: {report.ScreenshotUrls.Count} (xem trong trang quản trị → Hộp thư → Báo lỗi)
-            Liên hệ lại (đã che bớt): {contact}
-            Trình duyệt: {report.UserAgent ?? "—"}
-            Lúc: {report.CreatedAt:dd/MM/yyyy HH:mm} UTC
-            """);
+                Trang: {report.PageUrl ?? "—"}
+                Mã lỗi: {report.ErrorCode ?? "—"} (tìm mã này trong log của API)
+                Ảnh chụp màn hình: {report.ScreenshotUrls.Count} (xem trong trang quản trị → Hộp thư → Báo lỗi)
+                Liên hệ lại (đã che bớt): {contact}
+                Trình duyệt: {report.UserAgent ?? "—"}
+                Lúc: {report.CreatedAt:dd/MM/yyyy HH:mm} UTC
+                """);
+        }
         return Results.Ok();
     }
 }

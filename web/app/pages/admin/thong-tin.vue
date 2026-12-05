@@ -16,6 +16,9 @@ const ownerNames = computed({
   get: () => s.value?.ownerReviewerNames.join(', ') ?? '',
   set: (v: string) => { if (s.value) s.value.ownerReviewerNames = v.split(',').map(x => x.trim()).filter(Boolean) },
 })
+const showSeoCta = ref(false)
+const showMapTech = ref(false)
+const showOwnerFilter = ref(false)
 // Time inputs give "HH:mm"; the API stores "HH:mm:ss".
 const hhmm = (t: string | null) => t?.slice(0, 5) ?? ''
 const toTime = (v: string) => (v ? `${v}:00` : null)
@@ -27,6 +30,7 @@ onMounted(async () => {
   data.aboutStory ??= emptyText()
   data.aboutPhilosophy ??= emptyText()
   data.facilitiesNote ??= emptyText()
+  data.heroSlides ??= []
   s.value = data
 })
 
@@ -40,7 +44,7 @@ watchEffect(() => {
     stats: v
       ? [
           { label: 'Kênh liên hệ có nhãn', value: v.contacts.filter(c => c.label?.vi?.trim()).length, total: v.contacts.length },
-          { label: 'Hình ảnh chính', value: one(!!v.logoUrl) + one(!!v.heroImageUrl) + one(!!v.shareImageUrl), total: 3 },
+          { label: 'Hình ảnh chính', value: one(!!v.logoUrl) + one(v.heroSlides.length > 0) + one(!!v.shareImageUrl), total: 3 },
           { label: 'Ngày có giờ mở cửa', value: v.openingHours.filter(h => h.opens).length, total: 7 },
           ...translationStats([v.tagline, v.address]),
         ]
@@ -105,9 +109,31 @@ async function save() {
       <div class="form-grid form-grid--2">
         <AdminField label="Tên phòng tập" required><PInputText v-model="s.brandName" fluid /></AdminField>
         <AdminField label="Năm thành lập"><PInputNumber v-model="s.foundedYear" :use-grouping="false" :min="2000" :max="2100" fluid /></AdminField>
-        <LocalizedField v-model="s.tagline" label="Khẩu hiệu trên ảnh bìa" required multiline :rows="2" hint="Câu đầu tiên là tiêu đề lớn; phần sau hiện ở dòng chữ nghiêng màu đồng." />
-        <LocalizedField v-model="s.ctaText" label="Chữ trên nút chính" hint="Để trống để dùng mặc định: &quot;Đăng ký tập trải nghiệm miễn phí&quot;." />
-        <LocalizedField v-model="s.pageTitle" label="Mô tả ngắn trên tab trình duyệt & Google" :hint="`Hiện sau tên phòng tập: &quot;${s.brandName || 'The Fit'} – ${s.pageTitle?.vi?.trim() || 'Phòng tập Gym & Pilates riêng tư'}&quot;. Nên dưới 40 ký tự. Để trống để dùng mặc định.`" />
+        <LocalizedField v-model="s.tagline" label="Khẩu hiệu trên ảnh bìa" required multiline :rows="2" class="span-all" hint="Câu đầu tiên là tiêu đề lớn; phần sau hiện ở dòng chữ nghiêng màu đồng." />
+      </div>
+
+      <div class="adv-section">
+        <div class="adv-head">
+          <h3><Icon name="ph:sliders-horizontal-duotone" /> Chữ nút chính & tiêu đề tab trình duyệt</h3>
+          <PButton :label="showSeoCta ? 'Thu gọn' : 'Tùy chỉnh thêm'" size="small" severity="secondary" outlined @click="showSeoCta = !showSeoCta">
+            <template #icon><Icon :name="showSeoCta ? 'ph:caret-up' : 'ph:sliders-horizontal'" /></template>
+          </PButton>
+        </div>
+        <ul class="summary-list">
+          <li>
+            <Icon name="ph:browser-duotone" />
+            <div>
+              <strong>Hiển thị mặc định:</strong>
+              Nút chính "{{ s.ctaText?.vi?.trim() || 'Đăng ký tập trải nghiệm miễn phí' }}" · Tab "{{ s.brandName || 'The Fit' }} – {{ s.pageTitle?.vi?.trim() || 'Phòng tập Gym & Pilates riêng tư' }}".
+            </div>
+          </li>
+        </ul>
+        <div v-if="showSeoCta" class="adv-body">
+          <div class="form-grid form-grid--2">
+            <LocalizedField v-model="s.ctaText" label="Chữ trên nút chính" hint="Để trống để dùng mặc định: &quot;Đăng ký tập trải nghiệm miễn phí&quot;." />
+            <LocalizedField v-model="s.pageTitle" label="Mô tả ngắn trên tab trình duyệt & Google" :hint="`Hiện sau tên phòng tập: &quot;${s.brandName || 'The Fit'} – ${s.pageTitle?.vi?.trim() || 'Phòng tập Gym & Pilates riêng tư'}&quot;. Nên dưới 40 ký tự. Để trống để dùng mặc định.`" />
+          </div>
+        </div>
       </div>
     </section>
 
@@ -128,12 +154,34 @@ async function save() {
 
     <section class="panel">
       <h2><Icon name="ph:map-pin-duotone" /> Địa chỉ & bản đồ</h2>
-      <div class="form-grid form-grid--2">
-        <LocalizedField v-model="s.address" label="Địa chỉ" required multiline :rows="2" class="span-all" />
-        <AdminField label="Vĩ độ (latitude)"><PInputNumber v-model="s.latitude" :min-fraction-digits="4" :max-fraction-digits="7" fluid /></AdminField>
-        <AdminField label="Kinh độ (longitude)"><PInputNumber v-model="s.longitude" :min-fraction-digits="4" :max-fraction-digits="7" fluid /></AdminField>
-        <AdminField label="Link Google Maps" hint="Link mở chỉ đường trên Google Maps."><PInputText v-model="s.googleMapsUrl" fluid /></AdminField>
-        <AdminField label="Link nhúng bản đồ (không bắt buộc)" hint="Để trống thì tự tạo từ vĩ độ / kinh độ."><PInputText v-model="s.mapEmbedUrl" fluid /></AdminField>
+      <div class="form-grid">
+        <LocalizedField v-model="s.address" label="Địa chỉ" required multiline :rows="2" />
+      </div>
+
+      <div class="adv-section">
+        <div class="adv-head">
+          <h3><Icon name="ph:compass-duotone" /> Toạ độ GPS & link nhúng bản đồ</h3>
+          <PButton :label="showMapTech ? 'Thu gọn' : 'Tùy chỉnh thêm'" size="small" severity="secondary" outlined @click="showMapTech = !showMapTech">
+            <template #icon><Icon :name="showMapTech ? 'ph:caret-up' : 'ph:sliders-horizontal'" /></template>
+          </PButton>
+        </div>
+        <ul class="summary-list">
+          <li>
+            <Icon name="ph:map-trifold-duotone" />
+            <div>
+              <strong>Bản đồ hiện tại:</strong>
+              Toạ độ <strong>{{ s.latitude }}, {{ s.longitude }}</strong> · {{ s.googleMapsUrl ? 'Đã gắn link chỉ đường Google Maps' : 'Chưa có link Google Maps' }}<template v-if="s.mapEmbedUrl"> · Có link nhúng riêng</template>.
+            </div>
+          </li>
+        </ul>
+        <div v-if="showMapTech" class="adv-body">
+          <div class="form-grid form-grid--2">
+            <AdminField label="Vĩ độ (latitude)"><PInputNumber v-model="s.latitude" :min-fraction-digits="4" :max-fraction-digits="7" fluid /></AdminField>
+            <AdminField label="Kinh độ (longitude)"><PInputNumber v-model="s.longitude" :min-fraction-digits="4" :max-fraction-digits="7" fluid /></AdminField>
+            <AdminField label="Link Google Maps" hint="Link mở chỉ đường trên Google Maps."><PInputText v-model="s.googleMapsUrl" fluid /></AdminField>
+            <AdminField label="Link nhúng bản đồ (không bắt buộc)" hint="Để trống thì tự tạo từ vĩ độ / kinh độ."><PInputText v-model="s.mapEmbedUrl" fluid /></AdminField>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -164,9 +212,10 @@ async function save() {
 
     <section class="panel">
       <h2><Icon name="ph:image-duotone" /> Hình ảnh chính</h2>
+      <HeroSlidesEditor v-model="s.heroSlides" v-model:seconds="s.heroSlideSeconds" />
+      <hr class="hs-divider">
       <div class="form-grid form-grid--2">
         <ImagePicker v-model="s.logoUrl" label="Logo" round hint="Hiện ở đầu trang và làm biểu tượng tab trình duyệt. Nên dùng ảnh vuông." />
-        <ImagePicker v-model="s.heroImageUrl" label="Ảnh bìa trang chủ" hint="Ảnh ngang, rõ nét. Chữ sẽ nằm ở bên trái ảnh." />
         <ImagePicker v-model="s.shareImageUrl" label="Ảnh khi chia sẻ link" hint="Hiện khi gửi link trang qua Zalo / Facebook. Nên dùng tỉ lệ 1.91:1 (vd. 1200×630)." />
       </div>
     </section>
@@ -185,9 +234,29 @@ async function save() {
         <AdminField label="Xem điểm hiện tại" hint="Mở Google Maps, đọc điểm và số lượt rồi nhập vào hai ô bên trên.">
           <a :href="s.googleMapsUrl" target="_blank" rel="noopener" class="maps-link"><Icon name="simple-icons:google" /> Mở trang Google Maps của phòng tập</a>
         </AdminField>
-        <AdminField label="Tên của chủ / nhân viên trên Google, Facebook" hint="Đánh giá do những tên này viết sẽ không hiện trên trang. Cách nhau bằng dấu phẩy." class="span-all">
-          <PInputText v-model="ownerNames" fluid />
-        </AdminField>
+      </div>
+
+      <div class="adv-section">
+        <div class="adv-head">
+          <h3><Icon name="ph:user-minus-duotone" /> Lọc đánh giá của chủ & nhân viên</h3>
+          <PButton :label="showOwnerFilter ? 'Thu gọn' : 'Tùy chỉnh thêm'" size="small" severity="secondary" outlined @click="showOwnerFilter = !showOwnerFilter">
+            <template #icon><Icon :name="showOwnerFilter ? 'ph:caret-up' : 'ph:sliders-horizontal'" /></template>
+          </PButton>
+        </div>
+        <ul class="summary-list">
+          <li>
+            <Icon name="ph:eye-slash-duotone" />
+            <div>
+              <strong>Lọc đánh giá nội bộ:</strong>
+              {{ s.ownerReviewerNames.length ? `Đang ẩn đánh giá từ ${s.ownerReviewerNames.length} tên (${s.ownerReviewerNames.join(', ')}).` : 'Chưa ẩn tên nhân viên nào.' }}
+            </div>
+          </li>
+        </ul>
+        <div v-if="showOwnerFilter" class="adv-body">
+          <AdminField label="Tên của chủ / nhân viên trên Google, Facebook" hint="Đánh giá do những tên này viết sẽ không hiện trên trang. Cách nhau bằng dấu phẩy.">
+            <PInputText v-model="ownerNames" fluid />
+          </AdminField>
+        </div>
       </div>
     </section>
 
@@ -202,6 +271,8 @@ async function save() {
 
 <style scoped>
 .date-row { display: flex; gap: 0.5rem; align-items: center; }
+.hs-divider { border: 0; border-top: 1px dashed var(--line); margin: 1.25rem 0; }
+.date-row .p-button { white-space: nowrap; flex-shrink: 0; }
 .confirm-banner { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 1rem; border-radius: 8px; background: color-mix(in srgb, #b7791f 10%, var(--surface)); border: 1px solid color-mix(in srgb, #b7791f 40%, var(--line)); }
 .confirm-banner > .iconify { font-size: 1.6rem; color: #b7791f; flex-shrink: 0; }
 .confirm-banner p { flex: 1; font-size: 0.92rem; }

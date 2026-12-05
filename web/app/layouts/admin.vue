@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Admin frame, IDE-style: fixed navigation on the left, the page in the middle,
 // an inspector panel on the right (hideable), and a status line at the bottom.
+import type { AdminMe } from '~/types/admin'
 import '~/assets/css/admin.css'
 const route = useRoute()
 const api = useAdminApi()
-const me = useState<{ email: string, name: string } | null>('admin-me')
+const me = useState<AdminMe | null>('admin-me')
 const inspector = useInspector()
 const menuOpen = ref(false)
 // Wide screens dock the inspector beside the page and remember the choice.
@@ -19,12 +20,25 @@ const panelOpen = computed({
 const { summary, refresh } = useAdminCounts()
 const reporting = ref(false)
 
-const groups = [
+const isSystemAdmin = computed(() => {
+  const roles = me.value?.roles ?? ['Owner']
+  return roles.includes('Owner') || roles.includes('Developer')
+})
+
+const roleLabels: Record<string, string> = {
+  Owner: 'Chủ phòng tập',
+  Developer: 'Người phát triển',
+  Staff: 'Quản lý nội dung',
+}
+const myRoleLabel = computed(() => roleLabels[me.value?.roles?.[0] ?? ''] ?? '')
+
+interface NavItem { to: string, label: string, icon: string, badge?: string, systemOnly?: boolean }
+const allGroups: { label: string, items: NavItem[] }[] = [
   {
     label: '',
     items: [
       { to: '/admin', label: 'Tổng quan', icon: 'ph:squares-four-duotone' },
-      { to: '/admin/thong-bao', label: 'Thông báo', icon: 'ph:bell-simple-duotone', badge: 'alerts' },
+      { to: '/admin/thong-bao', label: 'Thông báo', icon: 'ph:bell-simple-duotone', badge: 'alerts', systemOnly: true },
     ],
   },
   {
@@ -49,11 +63,17 @@ const groups = [
   {
     label: 'Hệ thống',
     items: [
-      { to: '/admin/email', label: 'Email', icon: 'ph:envelope-simple-duotone' },
-      { to: '/admin/tai-khoan', label: 'Tài khoản', icon: 'ph:shield-check-duotone' },
+      { to: '/admin/email', label: 'Email', icon: 'ph:envelope-simple-duotone', systemOnly: true },
+      { to: '/admin/bao-mat', label: 'Bảo mật', icon: 'ph:shield-warning-duotone', systemOnly: true },
+      { to: '/admin/tai-khoan', label: 'Tài khoản', icon: 'ph:user-gear-duotone' },
     ],
   },
 ]
+
+const groups = computed(() =>
+  allGroups
+    .map(g => ({ ...g, items: g.items.filter(i => !i.systemOnly || isSystemAdmin.value) }))
+    .filter(g => g.items.length > 0))
 
 // Each page fills the inspector; start clean on every page.
 watch(() => route.path, () => {
@@ -112,7 +132,13 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
         </template>
       </nav>
       <div class="admin__account">
-        <p v-if="me" class="admin__who"><Icon name="ph:user-duotone" /> {{ me.name || me.email }}</p>
+        <div v-if="me" class="admin__who">
+          <Icon name="ph:user-duotone" />
+          <div class="admin__who-text">
+            <strong>{{ me.name || me.email }}</strong>
+            <small v-if="myRoleLabel">{{ myRoleLabel }}</small>
+          </div>
+        </div>
         <a href="/" target="_blank" class="admin__link"><Icon name="ph:arrow-square-out" /> Xem trang web</a>
         <button type="button" class="admin__link" @click="logout"><Icon name="ph:sign-out" /> Đăng xuất</button>
       </div>
@@ -163,7 +189,10 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 .admin__report:hover { background: var(--surface); }
 .admin__badge { margin-left: auto; min-width: 1.3rem; padding: 0 0.35rem; border-radius: 999px; background: #c0392b; color: #fff; font-size: 0.72rem; text-align: center; line-height: 1.3rem; }
 .admin__account { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--line); display: grid; gap: 0.1rem; }
-.admin__who { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; color: var(--muted); font-size: 0.85rem; }
+.admin__who { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.6rem; color: var(--text); font-size: 0.85rem; }
+.admin__who-text { display: grid; line-height: 1.25; min-width: 0; }
+.admin__who-text strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin__who-text small { font-size: 0.72rem; color: var(--muted); }
 
 .admin__content { margin-left: var(--side); display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - var(--status)); padding-bottom: var(--status); }
 .admin__main { position: relative; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; min-width: 0; }

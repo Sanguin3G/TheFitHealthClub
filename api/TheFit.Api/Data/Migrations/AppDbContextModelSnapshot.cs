@@ -184,6 +184,9 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<DateTimeOffset>("LastAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("LastEmailedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Level")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -227,6 +230,9 @@ namespace TheFit.Api.Data.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -509,6 +515,9 @@ namespace TheFit.Api.Data.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<DateTimeOffset?>("EmailedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasMaxLength(5)
@@ -561,6 +570,13 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("integer");
 
+                    b.Property<string>("AccountActivityEmails")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Developer");
+
                     b.PrimitiveCollection<List<string>>("AlertEmails")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -572,6 +588,26 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("DefaultsBootstrapped")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("DevAlertCooldownHours")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(6);
+
+                    b.Property<int>("EnquiryDailyInstantCap")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(5);
+
+                    b.Property<string>("EnquiryEmailMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Immediate");
+
                     b.PrimitiveCollection<List<string>>("ForwardEmails")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -581,9 +617,62 @@ namespace TheFit.Api.Data.Migrations
                         .HasColumnType("integer")
                         .HasDefaultValue(50);
 
+                    b.Property<DateTimeOffset?>("LastReviewReminderAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.PrimitiveCollection<List<string>>("NotifyEmails")
                         .IsRequired()
                         .HasColumnType("text[]");
+
+                    b.Property<int>("QuietEndHour")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(7);
+
+                    b.Property<bool>("QuietHoursEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("QuietStartHour")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(21);
+
+                    b.Property<int>("RateLimitAlertThreshold")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(20);
+
+                    b.Property<int>("ReviewCooldownDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(7);
+
+                    b.Property<int>("ReviewMinCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(5);
+
+                    b.Property<bool>("ReviewReminderEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("ReviewWaitDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(7);
+
+                    b.Property<bool>("SecurityNotifyDeveloper")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("SecurityNotifyOwner")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("SenderName")
                         .HasMaxLength(60)
@@ -591,6 +680,11 @@ namespace TheFit.Api.Data.Migrations
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("WrongPasswordAlertThreshold")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(3);
 
                     b.HasKey("Id");
 
@@ -1045,6 +1139,52 @@ namespace TheFit.Api.Data.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("TheFit.Api.Domain.SecurityEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActorEmail")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
+
+                    b.Property<string>("ActorName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Device")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Ip")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("At");
+
+                    b.ToTable("SecurityEvents");
+                });
+
             modelBuilder.Entity("TheFit.Api.Domain.Service", b =>
                 {
                     b.Property<int>("Id")
@@ -1126,9 +1266,10 @@ namespace TheFit.Api.Data.Migrations
                     b.Property<int?>("GoogleReviewCount")
                         .HasColumnType("integer");
 
-                    b.Property<string>("HeroImageUrl")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
+                    b.Property<int>("HeroSlideSeconds")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(6);
 
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
@@ -1974,6 +2115,31 @@ namespace TheFit.Api.Data.Migrations
                             b1.Navigation("Label");
                         });
 
+                    b.OwnsMany("TheFit.Api.Domain.HeroSlide", "HeroSlides", b1 =>
+                        {
+                            b1.Property<int>("SiteSettingsId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Focus")
+                                .IsRequired();
+
+                            b1.Property<string>("Url")
+                                .IsRequired();
+
+                            b1.HasKey("SiteSettingsId", "__synthesizedOrdinal");
+
+                            b1.ToTable("SiteSettings");
+
+                            b1
+                                .ToJson("HeroSlides")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteSettingsId");
+                        });
+
                     b.OwnsMany("TheFit.Api.Domain.OpeningHours", "OpeningHours", b1 =>
                         {
                             b1.Property<int>("SiteSettingsId");
@@ -2221,6 +2387,8 @@ namespace TheFit.Api.Data.Migrations
                     b.Navigation("CtaText");
 
                     b.Navigation("FacilitiesNote");
+
+                    b.Navigation("HeroSlides");
 
                     b.Navigation("OpeningHours");
 

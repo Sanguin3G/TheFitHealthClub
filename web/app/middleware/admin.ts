@@ -1,12 +1,21 @@
-// Admin pages need a signed-in owner; everyone else goes to the login page.
+import type { AdminMe } from '~/types/admin'
+
+const systemOnlyPaths = ['/admin/thong-bao', '/admin/email', '/admin/bao-mat']
+
+// Admin pages need a signed-in account; Staff accounts cannot open system/security screens.
 export default defineNuxtRouteMiddleware(async (to) => {
   if (to.path === '/admin/login') return
-  const me = useState<{ email: string, name: string, twoFactorEnabled: boolean } | null>('admin-me', () => null)
-  if (me.value) return
-  try {
-    me.value = await $fetch('/api/admin/auth/me')
+  const me = useState<AdminMe | null>('admin-me', () => null)
+  if (!me.value) {
+    try {
+      me.value = await $fetch<AdminMe>('/api/admin/auth/me')
+    }
+    catch {
+      return navigateTo({ path: '/admin/login', query: { next: to.fullPath } })
+    }
   }
-  catch {
-    return navigateTo({ path: '/admin/login', query: { next: to.fullPath } })
+  const isSystemAdmin = me.value.roles.includes('Owner') || me.value.roles.includes('Developer')
+  if (!isSystemAdmin && systemOnlyPaths.some(p => to.path.startsWith(p))) {
+    return navigateTo('/admin')
   }
 })

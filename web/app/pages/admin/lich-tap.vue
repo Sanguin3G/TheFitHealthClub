@@ -363,7 +363,7 @@ watchEffect(() => {
             <td class="num">
               <div class="row-actions">
                 <PButton label="Sửa" severity="secondary" text @click="openSpecial(s)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton severity="danger" text aria-label="Xoá" @click="special.remove(s, fmtDate(s.date))"><Icon name="ph:trash" /></PButton>
+                <PButton severity="danger" text aria-label="Xóa" @click="special.remove(s, fmtDate(s.date))"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>
@@ -417,7 +417,7 @@ watchEffect(() => {
                 <PButton severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="types.move(types.items.value, t, -1)"><Icon name="ph:arrow-up" /></PButton>
                 <PButton severity="secondary" text :disabled="i === types.items.value.length - 1" aria-label="Xuống" @click="types.move(types.items.value, t, 1)"><Icon name="ph:arrow-down" /></PButton>
                 <PButton label="Sửa" severity="secondary" text @click="openType(t)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton severity="danger" text aria-label="Xoá" @click="types.remove(t, `${t.name.vi} (và mọi lớp hằng tuần của loại này)`)"><Icon name="ph:trash" /></PButton>
+                <PButton severity="danger" text aria-label="Xóa" @click="types.remove(t, `${t.name.vi} (và mọi lớp hằng tuần của loại này)`)"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>
@@ -448,7 +448,7 @@ watchEffect(() => {
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
           <PButton label="Huỷ" severity="secondary" outlined @click="slot = null" />
-          <PButton v-if="slot.id" label="Xoá lớp này" severity="danger" text class="push-right" @click="slots.remove(slot, slotLabel(slot)).then(ok => { if (ok) slot = null })" />
+          <PButton v-if="slot.id" label="Xóa lớp này" severity="danger" text class="push-right" @click="slots.remove(slot, slotLabel(slot)).then(ok => { if (ok) slot = null })" />
         </div>
       </form>
     </PDialog>

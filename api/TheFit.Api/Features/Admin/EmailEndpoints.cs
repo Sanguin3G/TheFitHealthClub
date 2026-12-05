@@ -6,7 +6,7 @@ using TheFit.Api.Features.Public;
 
 namespace TheFit.Api.Features.Admin;
 
-/// <summary>The admin's Email page: is sending working, who gets which emails, the sender name, and a test email.</summary>
+/// <summary>The admin's Email page: is sending working, who receives which email, delivery rules, and test email.</summary>
 public static class EmailEndpoints
 {
     public sealed record EmailSettingsDto(
@@ -16,18 +16,45 @@ public static class EmailEndpoints
         string? DefaultSenderName,
         List<string> NotifyEmails,
         List<string> AlertEmails,
-        string? DefaultNotify,
-        string? DefaultAlert,
         List<string> ForwardEmails,
         List<string> BlockedSenders,
         int InboundDailyLimit,
         bool InboundReady,
         DateTimeOffset? LastInboundAt,
-        int ForwardedThisMonth);
+        int ForwardedThisMonth,
+        EnquiryEmailMode EnquiryEmailMode,
+        bool QuietHoursEnabled,
+        int QuietStartHour,
+        int QuietEndHour,
+        int EnquiryDailyInstantCap,
+        bool ReviewReminderEnabled,
+        int ReviewMinCount,
+        int ReviewWaitDays,
+        int ReviewCooldownDays,
+        int DevAlertCooldownHours,
+        bool SecurityNotifyOwner,
+        bool SecurityNotifyDeveloper);
 
     public sealed record EmailSettingsRequest(
-        string? SenderName, List<string>? NotifyEmails, List<string>? AlertEmails,
-        List<string>? ForwardEmails = null, List<string>? BlockedSenders = null, int? InboundDailyLimit = null);
+        string? SenderName,
+        List<string>? NotifyEmails,
+        List<string>? AlertEmails,
+        List<string>? ForwardEmails = null,
+        List<string>? BlockedSenders = null,
+        int? InboundDailyLimit = null,
+        EnquiryEmailMode? EnquiryEmailMode = null,
+        bool? QuietHoursEnabled = null,
+        int? QuietStartHour = null,
+        int? QuietEndHour = null,
+        int? EnquiryDailyInstantCap = null,
+        bool? ReviewReminderEnabled = null,
+        int? ReviewMinCount = null,
+        int? ReviewWaitDays = null,
+        int? ReviewCooldownDays = null,
+        int? DevAlertCooldownHours = null,
+        bool? SecurityNotifyOwner = null,
+        bool? SecurityNotifyDeveloper = null);
+
     public sealed record TestRequest(string? Group);
 
     private const int MaxPerList = 10;
@@ -45,7 +72,7 @@ public static class EmailEndpoints
     {
         var existing = await db.EmailSettings.OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
         if (existing is not null) return existing;
-        existing = new EmailSettings { Id = 1 };
+        existing = new EmailSettings { Id = 1, DefaultsBootstrapped = true };
         db.EmailSettings.Add(existing);
         await db.SaveChangesAsync(ct);
         return existing;
@@ -60,8 +87,11 @@ public static class EmailEndpoints
         var month = await db.InboundEmails.CountAsync(x => x.ForwardedAt >= monthStart, ct);
         return new EmailSettingsDto(
             mailer.Provider, setup.SenderAddress, s.SenderName, mailer.DefaultSenderName,
-            s.NotifyEmails, s.AlertEmails, mailer.DefaultOwner, mailer.DefaultDeveloper,
-            s.ForwardEmails, s.BlockedSenders, s.InboundDailyLimit, inbound.IsReady, last, month);
+            s.NotifyEmails, s.AlertEmails, s.ForwardEmails, s.BlockedSenders,
+            s.InboundDailyLimit, inbound.IsReady, last, month,
+            s.EnquiryEmailMode, s.QuietHoursEnabled, s.QuietStartHour, s.QuietEndHour, s.EnquiryDailyInstantCap,
+            s.ReviewReminderEnabled, s.ReviewMinCount, s.ReviewWaitDays, s.ReviewCooldownDays,
+            s.DevAlertCooldownHours, s.SecurityNotifyOwner, s.SecurityNotifyDeveloper);
     }
 
     private static async Task<IResult> Get(AppDbContext db, Mailer mailer, InboundMail inbound, TimeProvider clock, CancellationToken ct) =>
@@ -96,9 +126,59 @@ public static class EmailEndpoints
                 return Results.ValidationProblem(ContentEndpoints.Error("inboundDailyLimit", "Giới hạn mỗi ngày từ 1 đến 500 email."));
             settings.InboundDailyLimit = limit;
         }
+        if (req.QuietStartHour is { } qStart)
+        {
+            if (qStart is < 0 or > 23)
+                return Results.ValidationProblem(ContentEndpoints.Error("quietStartHour", "Giờ bắt đầu nghỉ đêm từ 0 đến 23."));
+            settings.QuietStartHour = qStart;
+        }
+        if (req.QuietEndHour is { } qEnd)
+        {
+            if (qEnd is < 0 or > 23)
+                return Results.ValidationProblem(ContentEndpoints.Error("quietEndHour", "Giờ kết thúc nghỉ đêm từ 0 đến 23."));
+            settings.QuietEndHour = qEnd;
+        }
+        if (req.EnquiryDailyInstantCap is { } cap)
+        {
+            if (cap is < 1 or > 100)
+                return Results.ValidationProblem(ContentEndpoints.Error("enquiryDailyInstantCap", "Số email gửi ngay mỗi ngày từ 1 đến 100."));
+            settings.EnquiryDailyInstantCap = cap;
+        }
+        if (req.ReviewMinCount is { } minRev)
+        {
+            if (minRev is < 1 or > 100)
+                return Results.ValidationProblem(ContentEndpoints.Error("reviewMinCount", "Số đánh giá chờ tối thiểu từ 1 đến 100."));
+            settings.ReviewMinCount = minRev;
+        }
+        if (req.ReviewWaitDays is { } waitDays)
+        {
+            if (waitDays is < 1 or > 90)
+                return Results.ValidationProblem(ContentEndpoints.Error("reviewWaitDays", "Số ngày chờ đánh giá từ 1 đến 90."));
+            settings.ReviewWaitDays = waitDays;
+        }
+        if (req.ReviewCooldownDays is { } revCooldown)
+        {
+            if (revCooldown is < 1 or > 90)
+                return Results.ValidationProblem(ContentEndpoints.Error("reviewCooldownDays", "Khoảng cách giữa các email nhắc đánh giá từ 1 đến 90 ngày."));
+            settings.ReviewCooldownDays = revCooldown;
+        }
+        if (req.DevAlertCooldownHours is { } devCooldown)
+        {
+            if (devCooldown is < 0 or > 168)
+                return Results.ValidationProblem(ContentEndpoints.Error("devAlertCooldownHours", "Khoảng cách giữa các email cảnh báo từ 0 đến 168 giờ."));
+            settings.DevAlertCooldownHours = devCooldown;
+        }
+
+        if (req.EnquiryEmailMode is { } mode) settings.EnquiryEmailMode = mode;
+        if (req.QuietHoursEnabled is { } quietOn) settings.QuietHoursEnabled = quietOn;
+        if (req.ReviewReminderEnabled is { } revOn) settings.ReviewReminderEnabled = revOn;
+        if (req.SecurityNotifyOwner is { } secOwner) settings.SecurityNotifyOwner = secOwner;
+        if (req.SecurityNotifyDeveloper is { } secDev) settings.SecurityNotifyDeveloper = secDev;
+
         settings.SenderName = name;
         settings.NotifyEmails = notify;
         settings.AlertEmails = alerts;
+        settings.DefaultsBootstrapped = true;
         ChangeLog.Add(db, "email", "updated", "Cài đặt email");
         await db.SaveChangesAsync(ct);
         return Results.Ok(await ToDtoAsync(settings, db, mailer, inbound, clock, ct));
@@ -152,7 +232,7 @@ public static class EmailEndpoints
             return Results.ValidationProblem(ContentEndpoints.Error("test", "Danh sách này chưa có email nào. Thêm email rồi bấm Lưu trước khi gửi thử."));
 
         var what = group == MailGroup.Owner
-            ? "khi có khách mới hỏi tư vấn hoặc đánh giá mới"
+            ? "khi có khách mới hỏi tư vấn hoặc nhắc duyệt đánh giá"
             : "khi có báo lỗi từ khách hoặc cảnh báo quan trọng (đăng nhập lạ, lỗi máy chủ)";
         var text = $"""
             Email thử từ trang quản trị The Fit.

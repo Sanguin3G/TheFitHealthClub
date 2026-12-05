@@ -29,14 +29,14 @@ export function useCrud<T extends { id: number }>(path: string) {
   function remove(item: T, label: string): Promise<boolean> {
     return new Promise((resolve) => {
       confirm.require({
-        header: 'Xoá mục này?',
-        message: `"${label}" sẽ bị xoá khỏi trang web. Không thể hoàn tác.`,
-        acceptProps: { label: 'Xoá', severity: 'danger' },
+        header: 'Xóa mục này?',
+        message: `"${label}" sẽ bị xóa khỏi trang web. Không thể hoàn tác.`,
+        acceptProps: { label: 'Xóa', severity: 'danger' },
         rejectProps: { label: 'Huỷ', severity: 'secondary', outlined: true },
         accept: async () => {
           await api.del(`${path}/${item.id}`)
           items.value = items.value.filter(x => x.id !== item.id)
-          toast.add({ severity: 'success', summary: 'Đã xoá', life: 2500 })
+          toast.add({ severity: 'success', summary: 'Đã xóa', life: 2500 })
           resolve(true)
         },
         reject: () => resolve(false),

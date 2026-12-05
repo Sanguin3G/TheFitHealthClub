@@ -42,8 +42,9 @@ http://localhost:3100/admin. There is no sign-up: the owner account is created o
 
 - Local: stored in .NET user-secrets (outside the repo). See it with `dotnet user-secrets list --project api/TheFit.Api`.
 - Production: set `Admin__Email`, `Admin__Password` (and `Media__Root=/data/media` on a volume) on the API service.
-- Sign-in locks for 15 minutes after 5 wrong passwords; 2-step verification can be turned on under *Tài khoản*.
-- *Thông báo* lists sign-ins, blocked spam, rate limits and server errors (each with a reference code that is also in the API log). Serious ones are emailed to the developer.
+- Sign-in locks for 15 minutes after 5 wrong passwords; each user can update their display name, password, and 2-step verification under *Tài khoản*.
+- *Bảo mật* (Owner & Developer) tracks the 90-day sign-in & security event log, manages additional admin accounts/roles (`Owner`, `Developer`, `Staff`), and configures anti-spam alert thresholds.
+- *Thông báo* stays clean for urgent security or technical failures only (3+ wrong passwords, lockouts, 2FA/reset events, sustained ≥ 20 rate-limit floods, forward failures and server errors, grouped per 24 hours). Routine sign-ins, enquiries, pending reviews and blocked spam stay in *Bảo mật*, *Hộp thư*, *Đánh giá* and *Báo cáo*.
 - *Báo cáo & Xuất file* previews weekly/monthly stats, exports Excel (`.xlsx`) / CSV files, and schedules automated email summaries to configured owner/manager addresses when email sending is set up (below).
 
 ## Visitor forms and email
@@ -57,8 +58,8 @@ Contact, review and problem-report forms use [Cloudflare Turnstile](https://deve
 | `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (free: 3,000 emails a month, 100 a day). Used on Railway because the Hobby plan blocks SMTP. `Mail__From` must be on a domain verified in Resend, e.g. `The Fit <lienhe@thefit.com.vn>` |
 | `Mail__ResendWebhookSecret` | API | Signing secret (`whsec_…`) of the Resend webhook for `email.received` → `https://www.thefit.com.vn/api/public/inbound-email`. Turns on receiving mail at `lienhe@`: each email is checked (blocked senders, SPF/DKIM/DMARC, auto-replies, daily limit) and forwarded to the list on the admin *Email* page, with Reply going to the sender. Needs Receiving enabled on the domain in Resend (its MX record) and a **Full access** API key |
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Any SMTP server instead of Resend (Mailpit locally, or Railway Pro) |
-| `Mail__To` | API | Default recipient of new enquiries and reviews, used until addresses are added on the admin's *Email* page |
-| `Mail__DevTo` | API | Default recipient of problem reports and critical alerts (same: the *Email* page overrides it) |
+| `Mail__To` | API | Initial owner recipient copied once into the admin *Email* page on first startup. After that, leaving the admin list empty means nobody receives it |
+| `Mail__DevTo` | API | Initial developer recipient copied once into the admin *Email* page on first startup (empty admin list = nobody). Default rules on the *Email* page keep alerts quiet (daytime enquiry cap & night quiet hours, batched pending-review reminders, and developer cooldowns — all customizable under *"Tùy chỉnh thêm"*) |
 
 Review photos are public under `/media`; problem-report screenshots are kept in `private-media` next to the media folder (same volume) and are only readable in the admin. Visitor phone numbers and emails are never public and are masked in emails and in the admin until "Hiện" is pressed.
 

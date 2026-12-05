@@ -6,8 +6,8 @@ namespace TheFit.Api.Features.Public;
 
 /// <summary>
 /// POST /api/public/stat {kind, key}: counts a page view or a contact click for the owner's reports.
+/// Also records blocked spam totals (kind = "spam", key = "form" | "email") without noisy alerts.
 /// Anonymous by design: no cookies, no IP, no visitor id; only daily totals per page / channel.
-/// Keys come from fixed lists, so the table can't be flooded with junk, and obvious bots are ignored.
 /// </summary>
 public static class StatEndpoint
 {
@@ -26,12 +26,24 @@ public static class StatEndpoint
         var valid = (kind == "view" && Pages.Contains(key)) || (kind == "click" && Channels.Contains(key));
         if (!valid || LooksLikeBot(http.Request.Headers.UserAgent.ToString())) return Results.NoContent();
 
+        await IncrementAsync(db, clock, kind!, key!, ct);
+        return Results.NoContent();
+    }
+
+    public static Task RecordSpamAsync(AppDbContext db, TimeProvider clock, string source, CancellationToken ct = default) =>
+        IncrementAsync(db, clock, "spam", source, ct);
+
+    /// <summary>Daily security counters for Bảo mật ("login-failed", "rate-limited"): every event, not just the ones that raised an alert.</summary>
+    public static Task RecordSecurityAsync(AppDbContext db, TimeProvider clock, string what, CancellationToken ct = default) =>
+        IncrementAsync(db, clock, "security", what, ct);
+
+    private static Task IncrementAsync(AppDbContext db, TimeProvider clock, string kind, string key, CancellationToken ct)
+    {
         var today = VietnamTime.Today(clock);
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
+        return db.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO "SiteStats" ("Date", "Kind", "Key", "Count") VALUES ({today}, {kind}, {key}, 1)
             ON CONFLICT ("Date", "Kind", "Key") DO UPDATE SET "Count" = "SiteStats"."Count" + 1
             """, ct);
-        return Results.NoContent();
     }
 
     private static bool LooksLikeBot(string ua) =>

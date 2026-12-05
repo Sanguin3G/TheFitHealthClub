@@ -22,6 +22,9 @@ builder.Services.AddHttpClient<ITurnstile, CloudflareTurnstile>(c => c.Timeout =
 builder.Services.AddHttpClient(Mailer.ResendClient, c => c.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.AddSingleton<Mailer>();
 builder.Services.AddSingleton<AlertLog>();
+builder.Services.AddSingleton<SecurityLog>();
+builder.Services.AddSingleton<RateLimitTracker>();
+builder.Services.AddSingleton<LoginAttemptTracker>();
 builder.Services.AddSingleton<InboundMail>();
 if (!builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddHostedService<ReportScheduler>();
@@ -90,10 +93,10 @@ builder.Services.AddRateLimiter(o =>
     {
         var http = ctx.HttpContext;
         if (http.Request.Path.StartsWithSegments("/api/public/stat")) return ValueTask.CompletedTask; // dropped counts aren't news
-        http.RequestServices.GetRequiredService<AlertLog>().Raise("rate-limited", AlertLevel.Warning,
-            "Một máy gửi quá nhiều yêu cầu trong thời gian ngắn và đã bị chặn tạm",
-            "Thường là bot hoặc ai đó bấm liên tục; trang tự chặn rồi tự mở lại sau vài phút. Nếu thấy lặp lại nhiều ngày, báo cho người phát triển.",
-            $"{http.Request.Method} {http.Request.Path} · {AlertLog.Who(http)}");
+        var now = http.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow();
+        var hits = http.RequestServices.GetRequiredService<RateLimitTracker>().RecordHit(now);
+        http.RequestServices.GetRequiredService<AlertLog>().RaiseOnRateLimitFlood(
+            hits, http.Request.Method, http.Request.Path, AlertLog.Who(http));
         return ValueTask.CompletedTask;
     };
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
@@ -145,6 +148,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     await db.Database.MigrateAsync();
     var seedPath = Path.Combine(app.Environment.ContentRootPath, app.Configuration["Seed:Path"] ?? "seed/content.json");
     await DbSeeder.SeedAsync(db, seedPath, mediaRoot, app.Logger);
+    await scope.ServiceProvider.GetRequiredService<Mailer>().BootstrapDefaultsAsync(db);
     await AdminEndpoints.SeedOwnerAsync(scope.ServiceProvider, app.Configuration, app.Logger);
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Site } from '~/types/site'
+import type { HeroFocus, Site } from '~/types/site'
 
 const props = defineProps<{ site: Site }>()
 const { t } = useI18n()
@@ -18,11 +18,66 @@ const ratingText = computed(() =>
   props.site.googleRating
     ? t('hero.rating', { rating: props.site.googleRating.toFixed(1), count: props.site.googleReviewCount ?? 0 })
     : '')
+
+// Cover photos: one photo stays still; two or more crossfade slowly. The text never moves.
+const slides = computed(() => (props.site.heroSlides ?? []).filter(s => s.url))
+const many = computed(() => slides.value.length > 1)
+const seconds = computed(() => Math.min(15, Math.max(4, props.site.heroSlideSeconds || 6)))
+const focusPosition: Record<HeroFocus, string> = { left: '35% 30%', center: '50% 30%', right: '65% 30%' }
+
+const current = ref(0)
+const loadRest = ref(false) // the first photo loads first; the others follow once the page is up
+const paused = ref(false) // pointer on the dots, or keyboard focus inside the hero
+const hidden = ref(false)
+const reducedMotion = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+
+function schedule() {
+  clearTimeout(timer)
+  if (!many.value || paused.value || hidden.value || reducedMotion.value) return
+  timer = setTimeout(() => { current.value = (current.value + 1) % slides.value.length }, seconds.value * 1000)
+}
+watch([current, paused, hidden, reducedMotion, many, seconds], schedule)
+watch(() => slides.value.length, n => { if (current.value >= n) current.value = 0 })
+
+// Keyboard users get a still hero while they tab through it; a mouse click on a dot doesn't stop the show.
+const onFocusIn = (e: FocusEvent) => { paused.value = (e.target as HTMLElement).matches(':focus-visible') }
+const onVisibility = () => { hidden.value = document.hidden }
+onMounted(() => {
+  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.addEventListener('visibilitychange', onVisibility)
+  setTimeout(() => { loadRest.value = true }, 1200)
+  schedule()
+})
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  document.removeEventListener('visibilitychange', onVisibility)
+})
 </script>
 
 <template>
-  <section class="hero" :class="{ 'hero--photo': site.heroImageUrl }">
-    <img v-if="site.heroImageUrl" :src="site.heroImageUrl" alt="" class="hero__photo" fetchpriority="high" decoding="async">
+  <section
+    class="hero"
+    :class="{ 'hero--photo': slides.length, 'hero--still': !many || reducedMotion }"
+    :style="{ '--hero-seconds': `${seconds + 2}s` }"
+    @focusin="onFocusIn"
+    @focusout="paused = false"
+  >
+    <div v-if="slides.length" class="hero__slides" aria-hidden="true">
+      <template v-for="(slide, i) in slides" :key="slide.url">
+        <img
+          v-if="i === 0 || loadRest"
+          :src="slide.url"
+          alt=""
+          class="hero__photo"
+          :class="{ 'is-on': i === current }"
+          :style="{ objectPosition: focusPosition[slide.focus] ?? focusPosition.center }"
+          :fetchpriority="i === 0 ? 'high' : 'low'"
+          :loading="i === 0 ? 'eager' : 'lazy'"
+          decoding="async"
+        >
+      </template>
+    </div>
     <div class="wrap hero__inner">
       <p class="hero__brand">{{ site.brandName }}</p>
       <h1 class="hero__title">
@@ -37,6 +92,18 @@ const ratingText = computed(() =>
           <Icon name="ph:chat-circle-dots-duotone" size="1.25em" /> {{ localized(site.ctaText) || t('hero.cta') }}
         </button>
         <NuxtLink :to="localePath({ name: 'pricing' })" class="hero__link">{{ t('hero.secondary') }} <Icon name="ph:arrow-right" /></NuxtLink>
+      </div>
+      <div v-if="many" class="hero__dots" @pointerenter="paused = true" @pointerleave="paused = false">
+        <button
+          v-for="(slide, i) in slides"
+          :key="slide.url"
+          type="button"
+          class="hero__dot"
+          :class="{ 'is-on': i === current }"
+          :aria-label="t('hero.photo', { n: i + 1, total: slides.length })"
+          :aria-current="i === current ? 'true' : undefined"
+          @click="current = i"
+        />
       </div>
     </div>
   </section>
@@ -58,9 +125,17 @@ const ratingText = computed(() =>
 .hero__actions .btn { font: inherit; cursor: pointer; }
 .hero__link { display: inline-flex; align-items: center; gap: 0.35rem; }
 
-/* Over the real gym floor: photo darkened toward the text, cove glow on top, fading into the page. */
+/* Over the real gym photos: darkened toward the text, cove glow on top, fading into the page. */
 .hero--photo { color: #f1ece3; min-height: min(72vh, 40rem); display: grid; align-items: end; }
-.hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 35% 30%; z-index: -2; }
+.hero__slides { position: absolute; inset: 0; z-index: -2; }
+.hero__photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 1.4s ease;
+}
+.hero__photo.is-on { opacity: 1; }
+/* A slow push-in while a photo is showing; off for a single photo and for "reduce motion". */
+.hero:not(.hero--still) .hero__photo.is-on { animation: hero-drift var(--hero-seconds) linear both; }
+@keyframes hero-drift { from { transform: scale(1.06); } to { transform: scale(1); } }
 .hero--photo::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
   background:
@@ -71,5 +146,18 @@ const ratingText = computed(() =>
 .hero--photo .hero__brand, .hero--photo .hero__accent, .hero--photo .hero__stars { color: #d0ab70; }
 .hero--photo .hero__rating { color: rgb(241 236 227 / 0.85); }
 .hero--photo .hero__link { color: #f1ece3; text-decoration-color: #d0ab70; }
+
+/* Small dots only: they say "there's more" without pulling the eye off the headline. */
+.hero__dots { display: flex; gap: 0.15rem; margin-top: 0.5rem; margin-left: -0.45rem; }
+.hero__dot { width: 1.75rem; height: 1.75rem; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.hero__dot::after {
+  content: ''; width: 0.45rem; height: 0.45rem; border-radius: 999px;
+  background: rgb(241 236 227 / 0.4); transition: width 0.3s ease, background 0.3s ease;
+}
+.hero__dot.is-on::after { width: 1.2rem; background: #d0ab70; }
+.hero__dot:hover::after { background: rgb(241 236 227 / 0.75); }
+.hero__dot.is-on:hover::after { background: #d0ab70; }
+
 @media (min-width: 768px) { .hero--photo { min-height: min(84vh, 44rem); } }
+@media (prefers-reduced-motion: reduce) { .hero__photo { transition: none; } }
 </style>
