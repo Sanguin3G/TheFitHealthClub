@@ -1,5 +1,3 @@
-using System.Net;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using TheFit.Api.Data;
 using TheFit.Api.Domain;
@@ -73,7 +71,7 @@ public sealed class ReportScheduler(
 
     private async Task SendPeriodAsync(AppDbContext db, ReportSettings settings, string period, DateOnly today, CancellationToken ct)
     {
-        var built = await ReportBuilder.BuildAsync(db, clock, period, settings, mailer.IsConfigured, ct);
+        var built = await ReportBuilder.BuildAsync(db, clock, period, settings, mailer.IsConfigured, ct, mailer.SiteUrl);
         var attachment = settings.AttachSpreadsheet
             ? (built.WorkbookFileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", built.WorkbookBytes)
             : ((string, string, byte[])?)null;
@@ -101,51 +99,22 @@ public sealed class ReportScheduler(
             .ToListAsync(ct);
         if (waiting.Count == 0) return;
 
+        var brand = await mailer.LoadBrandAsync(ct);
+        string subject;
+        EmailContent content;
         if (waiting.Count == 1)
         {
-            var r = waiting[0];
-            var (sentSingle, errSingle) = await mailer.SendReportAsync(
-                setup.Owner,
-                $"Khách hỏi tư vấn: {r.Name}{(r.Topic is null ? "" : $" · {r.Topic}")}",
-                ContactEndpoint.FormatSingleEmail(r),
-                $"<pre style=\"font:14px/1.6 Arial,sans-serif;white-space:pre-wrap\">{WebUtility.HtmlEncode(ContactEndpoint.FormatSingleEmail(r))}</pre>",
-                ct: ct);
-            if (!sentSingle) { logger.LogWarning("Could not send enquiry digest: {Error}", errSingle); return; }
+            subject = ContactEndpoint.EnquirySubject(waiting[0]);
+            content = ContactEndpoint.EnquiryEmail(waiting[0], brand);
         }
         else
         {
-            var plain = new StringBuilder();
-            var html = new StringBuilder();
-            plain.AppendLine($"Có {waiting.Count} khách hỏi tư vấn đang chờ liên hệ:");
-            plain.AppendLine();
-            html.Append($"<p>Có <strong>{waiting.Count} khách hỏi tư vấn</strong> đang chờ liên hệ:</p><ul style=\"padding-left:18px;font:14px/1.6 Arial,sans-serif\">");
-
-            var vnOffset = TimeSpan.FromHours(7);
-            foreach (var r in waiting)
-            {
-                var at = r.CreatedAt.ToOffset(vnOffset).ToString("dd/MM HH:mm");
-                var phone = Redact.Phone(r.Phone);
-                var channel = r.PreferredContact == "zalo" ? "Zalo" : "Gọi";
-                var topic = r.Topic ?? r.Discipline ?? "Tư vấn chung";
-                plain.AppendLine($"• {r.Name} ({phone} · {channel}) — {topic} · lúc {at}");
-                if (!string.IsNullOrWhiteSpace(r.Message)) plain.AppendLine($"  \"{r.Message}\"");
-                html.Append($"<li style=\"margin-bottom:8px\"><strong>{WebUtility.HtmlEncode(r.Name)}</strong> ({WebUtility.HtmlEncode(phone)} · {channel}) — {WebUtility.HtmlEncode(topic)} <span style=\"color:#666\">({at})</span>");
-                if (!string.IsNullOrWhiteSpace(r.Message))
-                    html.Append($"<br/><span style=\"color:#444\">\"{WebUtility.HtmlEncode(r.Message)}\"</span>");
-                html.Append("</li>");
-            }
-            plain.AppendLine();
-            plain.AppendLine("Mở trang quản trị → Hộp thư để xem số đầy đủ và đánh dấu đã liên hệ.");
-            html.Append("</ul><p style=\"color:#555;font-size:13px\">Mở trang quản trị → Hộp thư để xem số đầy đủ và đánh dấu đã liên hệ.</p>");
-
-            var (sent, error) = await mailer.SendReportAsync(
-                setup.Owner,
-                $"[The Fit] {waiting.Count} khách hỏi tư vấn đang chờ liên hệ",
-                plain.ToString(),
-                html.ToString(),
-                ct: ct);
-            if (!sent) { logger.LogWarning("Could not send enquiry digest: {Error}", error); return; }
+            subject = $"[The Fit] {waiting.Count} khách hỏi tư vấn đang chờ liên hệ";
+            content = EnquiryDigestEmail(waiting, brand);
         }
+
+        var (sent, error) = await mailer.SendReportAsync(setup.Owner, subject, content.Text, content.Html, ct: ct);
+        if (!sent) { logger.LogWarning("Could not send enquiry digest: {Error}", error); return; }
 
         var now = clock.GetUtcNow();
         foreach (var r in waiting) r.EmailedAt = now > r.CreatedAt ? now : r.CreatedAt.AddMicroseconds(1);
@@ -178,27 +147,65 @@ public sealed class ReportScheduler(
 
         var ageDays = Math.Max(1, (int)Math.Floor(oldestAge.TotalDays));
         var subject = $"[The Fit] Có {pending.Count} đánh giá đang chờ duyệt";
-        var plain = new StringBuilder();
-        plain.AppendLine($"Hiện có {pending.Count} đánh giá của khách đang chờ duyệt trên trang web (lâu nhất đã chờ {ageDays} ngày).");
-        plain.AppendLine();
-        foreach (var r in pending.Take(5))
-            plain.AppendLine($"• {r.AuthorName} ({new string('★', r.Rating)}): \"{(r.Text.Length > 100 ? r.Text[..100] + "…" : r.Text)}\"");
-        plain.AppendLine();
-        plain.AppendLine("Mở trang quản trị → Đánh giá để duyệt hiển thị hoặc xóa.");
-
-        var html = new StringBuilder();
-        html.Append($"<p>Hiện có <strong>{pending.Count} đánh giá</strong> đang chờ duyệt trên trang web (lâu nhất đã chờ <strong>{ageDays} ngày</strong>).</p><ul style=\"padding-left:18px;font:14px/1.6 Arial,sans-serif\">");
-        foreach (var r in pending.Take(5))
-        {
-            var snippet = r.Text.Length > 100 ? r.Text[..100] + "…" : r.Text;
-            html.Append($"<li><strong>{WebUtility.HtmlEncode(r.AuthorName)}</strong> ({new string('★', r.Rating)}): \"{WebUtility.HtmlEncode(snippet)}\"</li>");
-        }
-        html.Append("</ul><p style=\"color:#555;font-size:13px\">Mở trang quản trị → Đánh giá để duyệt hiển thị hoặc xóa.</p>");
-
-        var (sent, error) = await mailer.SendReportAsync(setup.Owner, subject, plain.ToString(), html.ToString(), ct: ct);
+        var content = ReviewReminderEmail(pending, ageDays, await mailer.LoadBrandAsync(ct));
+        var (sent, error) = await mailer.SendReportAsync(setup.Owner, subject, content.Text, content.Html, ct: ct);
         if (!sent) { logger.LogWarning("Could not send review reminder: {Error}", error); return; }
 
         settings.LastReviewReminderAt = now;
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Several enquiries held overnight (or past the daily limit), in one email.</summary>
+    public static EmailContent EnquiryDigestEmail(IReadOnlyList<ContactRequest> waiting, EmailBrand brand)
+    {
+        var vn = TimeSpan.FromHours(7);
+        var items = waiting.Select(r =>
+        {
+            var interest = r.Topic ?? ContactEndpoint.DisciplineLabel(r.Discipline);
+            var meta = string.Join(" · ", new[]
+            {
+                $"{Redact.Phone(r.Phone)} · qua {(r.PreferredContact == "zalo" ? "Zalo" : "gọi điện")}",
+                interest.Length > 0 ? interest : null,
+                r.PreferredTime is null ? null : ReportBuilder.PreferredTimeLabel(r.PreferredTime),
+                $"gửi lúc {r.CreatedAt.ToOffset(vn):HH:mm dd/MM}",
+            }.Where(x => !string.IsNullOrEmpty(x)));
+            var message = r.Message is { Length: > 220 } m ? m[..220] + "…" : r.Message;
+            return new EmailComposer.Item(r.Name, meta, message, r.Language == "vi" ? null : r.Language.ToUpperInvariant());
+        });
+
+        return new EmailComposer(brand, "Khách hỏi tư vấn", $"{string.Join(", ", waiting.Take(3).Select(r => r.Name))}{(waiting.Count > 3 ? "…" : "")} đang chờ được liên hệ")
+            .Title($"{waiting.Count} khách đang chờ được liên hệ")
+            .Lead("Những khách này gửi form trong giờ nghỉ đêm (hoặc sau khi đã đủ số email trong ngày), nên được gom lại thành một email cho đỡ phiền.")
+            .Items(items)
+            .Button("Mở Hộp thư để liên hệ", "/admin/hop-thu", "Quản trị → Hộp thư")
+            .Note("Số điện thoại đầy đủ nằm trong Hộp thư. Liên hệ xong, chọn “Đã liên hệ” để khỏi gọi trùng.")
+            .FooterNote("Đổi giờ nghỉ đêm hoặc người nhận ở Quản trị → Email.")
+            .Build();
+    }
+
+    private static string Stars(int rating)
+    {
+        var n = Math.Clamp(rating, 0, 5);
+        return new string('★', n) + new string('☆', 5 - n);
+    }
+
+    /// <summary>Calm reminder that website reviews are waiting to be shown or deleted.</summary>
+    public static EmailContent ReviewReminderEmail(IReadOnlyList<Review> pending, int ageDays, EmailBrand brand)
+    {
+        var items = pending.Take(5).Select(r => new EmailComposer.Item(
+            $"{r.AuthorName}  {Stars(r.Rating)}",
+            $"Gửi ngày {r.CreatedAt.ToOffset(TimeSpan.FromHours(7)):dd/MM}",
+            r.Text.Length > 160 ? r.Text[..160] + "…" : r.Text));
+
+        var c = new EmailComposer(brand, "Đánh giá chờ duyệt", $"Lâu nhất đã chờ {ageDays} ngày")
+            .Title(pending.Count == 1 ? "1 đánh giá đang chờ bạn duyệt" : $"{pending.Count} đánh giá đang chờ bạn duyệt")
+            .Lead($"Khách đã viết đánh giá trên trang web; đánh giá chỉ hiện lên sau khi bạn duyệt. Lâu nhất đã chờ {ageDays} ngày.")
+            .Items(items);
+        if (pending.Count > 5) c.Note($"…và {pending.Count - 5} đánh giá khác.");
+        return c
+            .Button("Xem và duyệt đánh giá", "/admin/danh-gia", "Quản trị → Đánh giá")
+            .Note("Đánh giá thật thì bấm “Duyệt, hiện lên trang”; tin rác thì Xóa.")
+            .FooterNote("Không muốn nhận lời nhắc này? Tắt ở Quản trị → Email.")
+            .Build();
     }
 }

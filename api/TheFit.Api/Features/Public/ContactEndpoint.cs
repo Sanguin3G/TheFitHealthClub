@@ -80,43 +80,51 @@ public static partial class ContactEndpoint
 
         if (sendNow)
         {
-            mailer.SendInBackground(MailGroup.Owner,
-                $"Khách hỏi tư vấn: {request.Name}{(request.Topic is null ? "" : $" · {request.Topic}")}",
-                FormatSingleEmail(request));
+            mailer.SendInBackground(MailGroup.Owner, EnquirySubject(request), brand => EnquiryEmail(request, brand));
         }
         return Results.Ok();
     }
 
-    public static string FormatSingleEmail(ContactRequest r)
+    public static string EnquirySubject(ContactRequest r) =>
+        $"Khách hỏi tư vấn: {r.Name}{(r.Topic is null ? "" : $" · {r.Topic}")}";
+
+    public static string DisciplineLabel(string? discipline) => discipline switch
     {
-        var timeLabel = r.PreferredTime switch
-        {
-            "morning" => "Sáng (8:00–12:00)",
-            "afternoon" => "Trưa – Chiều (12:00–17:00)",
-            "evening" => "Tối (17:00–21:00)",
-            "any" => "Bất kỳ lúc nào",
-            _ => "Không ghi chú",
-        };
-        var disciplineLabel = r.Discipline switch
-        {
-            "pilates-1-1" => "Pilates 1:1",
-            "gym-1-1" => "Gym 1:1",
-            "group" => "Lớp nhóm / Khác",
-            _ => "—",
-        };
-        return $"""
-            Tên: {r.Name}
-            Điện thoại: {Redact.Phone(r.Phone)} (muốn liên hệ qua {(r.PreferredContact == "zalo" ? "Zalo" : "điện thoại")} — xem số đầy đủ trong trang quản trị)
-            Địa chỉ: {r.Address ?? "—"}
-            Bộ môn: {disciplineLabel}
-            Khung giờ tiện liên hệ: {timeLabel}
-            Quan tâm: {r.Topic ?? "—"}
-            Ngôn ngữ: {r.Language}
+        "pilates-1-1" => "Pilates 1:1",
+        "gym-1-1" => "Gym 1:1",
+        "group" => "Lớp nhóm / Khác",
+        _ => "",
+    };
 
-            {r.Message ?? "(không có lời nhắn)"}
+    public static string LanguageLabel(string language) => language switch
+    {
+        "en" => "Tiếng Anh (khách nước ngoài)",
+        "zh" => "Tiếng Trung (khách nước ngoài)",
+        _ => "Tiếng Việt",
+    };
 
-            Xem và đánh dấu đã liên hệ trong trang quản trị → Hộp thư.
-            """;
+    /// <summary>One new enquiry, sent right away or as the morning email when only one was waiting.</summary>
+    public static EmailContent EnquiryEmail(ContactRequest r, EmailBrand brand)
+    {
+        var at = r.CreatedAt.ToOffset(TimeSpan.FromHours(7));
+        var channel = r.PreferredContact == "zalo" ? "Zalo" : "gọi điện";
+        var interest = r.Topic ?? DisciplineLabel(r.Discipline);
+        var time = r.PreferredTime is null ? null : Admin.ReportBuilder.PreferredTimeLabel(r.PreferredTime);
+        return new EmailComposer(brand, "Khách hỏi tư vấn",
+                $"{r.Name}{(interest.Length > 0 ? $" · {interest}" : "")} · muốn liên hệ qua {channel}")
+            .Title($"{r.Name} muốn được tư vấn")
+            .Lead($"Khách vừa gửi form trên trang web lúc {at:HH:mm}, ngày {at:dd/MM}. Khách muốn được liên hệ qua {channel}{(time is null ? "" : $", {time.ToLowerInvariant()}")}.")
+            .Details(
+                ("Điện thoại", $"{Redact.Phone(r.Phone)} · qua {channel}"),
+                ("Quan tâm", r.Topic),
+                ("Bộ môn", DisciplineLabel(r.Discipline)),
+                ("Giờ tiện liên hệ", time),
+                ("Khu vực", r.Address),
+                ("Ngôn ngữ", r.Language == "vi" ? null : LanguageLabel(r.Language)))
+            .Quote(r.Message, "Lời nhắn của khách")
+            .Button("Mở Hộp thư để liên hệ", "/admin/hop-thu", "Quản trị → Hộp thư")
+            .Note("Số điện thoại đầy đủ nằm trong Hộp thư (email chỉ hiện một phần để giữ kín thông tin của khách). Liên hệ xong, chọn “Đã liên hệ” để khỏi gọi trùng.")
+            .Build($"Khách hỏi tư vấn: {r.Name}");
     }
 
     private static string? Clip(string? value, int max) =>

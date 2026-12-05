@@ -80,7 +80,7 @@ const status = computed(() =>
     </div>
 
     <details class="hs__tips">
-      <summary><Icon name="ph:lightbulb-duotone" /> Cách chọn ảnh bìa đẹp</summary>
+      <summary><Icon name="ph:lightbulb-duotone" /> Cách chọn ảnh bìa đẹp <span class="hs__more"><span class="hs__show">Xem gợi ý</span><span class="hs__hide">Thu gọn</span> <Icon name="ph:caret-down" class="hs__caret" /></span></summary>
       <ul>
         <li><strong>Ảnh ngang, rõ nét</strong>, rộng từ 1600px trở lên (ảnh chụp bằng điện thoại đời mới là đủ).</li>
         <li><strong>Bên trái ảnh nên thoáng</strong> (tường, sàn, khoảng trống) vì chữ và nút nằm ở đó.</li>
@@ -168,7 +168,22 @@ const status = computed(() =>
 <style scoped>
 .hs { display: grid; gap: 0.9rem; }
 .hs__head h3 { margin: 0 0 0.2rem; font-size: 1rem; }
-.hs__tips summary { cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent-ink, var(--text)); font-weight: 600; font-size: 0.92rem; }
+.hs__tips summary {
+  cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; list-style: none;
+  color: var(--accent-ink, var(--text)); font-weight: 600; font-size: 0.92rem;
+}
+.hs__tips summary::-webkit-details-marker { display: none; }
+/* The tips start closed: a "Xem gợi ý ▾" pill makes it obvious the line opens. */
+.hs__more {
+  display: inline-flex; align-items: center; gap: 0.2rem; margin-left: 0.3rem; padding: 0.1rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 600; font-size: 0.8rem; color: var(--accent);
+}
+.hs__tips summary:hover .hs__more { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.hs__caret { transition: transform 0.15s ease; }
+.hs__tips[open] .hs__caret { transform: rotate(180deg); }
+.hs__hide, .hs__tips[open] .hs__show { display: none; }
+.hs__tips[open] .hs__hide { display: inline; }
 .hs__tips ul { margin: 0.5rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.9rem; }
 .hs__list { list-style: none; margin: 0; padding: 0; }
 .hs__item { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--line); }
