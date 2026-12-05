@@ -44,6 +44,7 @@ const remove = (i: number) => { model.value = model.value.filter((_, k) => k !==
 <style scoped>
 .elist { display: grid; gap: 0.5rem; }
 .elist__add { display: flex; gap: 0.5rem; align-items: center; max-width: 28rem; }
+.elist__add .p-button { white-space: nowrap; flex-shrink: 0; }
 .elist__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .elist__x { background: none; border: 0; padding: 0; margin-left: 0.2rem; cursor: pointer; color: inherit; display: inline-flex; align-items: center; }
 </style>

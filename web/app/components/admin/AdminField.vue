@@ -12,7 +12,7 @@ defineProps<{ label: string, hint?: string, required?: boolean }>()
 </template>
 
 <style scoped>
-.afield { display: grid; gap: 0.35rem; }
+.afield { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; min-width: 0; }
 .afield__label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 .afield__req { color: #c0392b; }
 .afield__hint { color: var(--muted); font-size: 0.78rem; line-height: 1.4; }

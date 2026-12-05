@@ -17,6 +17,16 @@ const saving = ref(false)
 const sending = ref<'weekly' | 'monthly' | null>(null)
 const exportFrom = ref('')
 const exportTo = ref('')
+const showReportContent = ref(false)
+
+const reportIncludedCount = computed(() => {
+  const s = settings.value
+  if (!s) return 0
+  return [
+    s.includeVisits, s.includeEnquiries, s.includeReviews,
+    s.includeSchedule, s.includeAlertsAndReports, s.includeContentChecklist, s.attachSpreadsheet,
+  ].filter(Boolean).length
+})
 
 async function loadPreview() {
   preview.value = await api.get<AdminReportPreview>(`reports/preview?period=${period.value}`)
@@ -92,6 +102,21 @@ const deltaText = computed(() => {
   return diff > 0 ? `tăng ${diff} so với kỳ trước` : `giảm ${Math.abs(diff)} so với kỳ trước`
 })
 
+const statusSegments = computed(() => {
+  const p = preview.value
+  if (!p) return []
+  const items = [
+    { label: 'Mới', count: p.newEnquiries, color: '#d97706' },
+    { label: 'Đã liên hệ', count: p.contactedEnquiries, color: '#2563eb' },
+    { label: 'Đã đăng ký tập', count: p.joinedEnquiries, color: '#2d634d' },
+    { label: 'Đóng', count: p.closedEnquiries, color: '#6b7280' },
+  ]
+  const total = Math.max(items.reduce((n, x) => n + x.count, 0), 1)
+  return items.map(x => ({ ...x, pct: Math.round((x.count / total) * 100) }))
+})
+
+const maxTopPage = computed(() => Math.max(...(preview.value?.topPages.map(p => p.count) ?? [1]), 1))
+
 const inspector = useInspector()
 watchEffect(() => {
   const p = preview.value
@@ -132,44 +157,107 @@ watchEffect(() => {
       </div>
 
       <template v-if="preview">
-        <p class="muted">{{ preview.periodLabel }}</p>
-        <ul class="totals">
-          <li><strong>{{ preview.pageViews }}</strong> lượt xem trang (kỳ trước {{ preview.previousPageViews }}) · <strong>{{ preview.contactClicks }}</strong> lần bấm liên hệ</li>
-          <li><strong>{{ preview.totalEnquiries }}</strong> yêu cầu tư vấn ({{ deltaText }})</li>
-          <li><strong>{{ preview.joinedEnquiries }}</strong> đã đăng ký tập</li>
-          <li><strong>{{ preview.totalReviewsInPeriod }}</strong> đánh giá mới<template v-if="preview.averageReviewRating"> ({{ preview.averageReviewRating }}★)</template></li>
-          <li><strong>{{ preview.spamBlockedInPeriod }}</strong> tin rác đã chặn</li>
-          <li><strong>{{ preview.contentCompletionPercent }}%</strong> nội dung đã kiểm tra</li>
-        </ul>
+        <div class="ov-meta">
+          <span class="muted">{{ preview.periodLabel }}</span>
+          <span class="chip">{{ preview.activeWeeklySlots }} lớp/tuần</span>
+        </div>
 
-        <table class="list">
-          <tbody>
-            <tr>
-              <td><strong>Trạng thái tư vấn</strong></td>
-              <td>Mới: {{ preview.newEnquiries }} · Đã liên hệ: {{ preview.contactedEnquiries }} · Đã đăng ký tập: {{ preview.joinedEnquiries }} · Đóng: {{ preview.closedEnquiries }}</td>
-            </tr>
-            <tr>
-              <td><strong>Ngôn ngữ khách hỏi</strong></td>
-              <td>Tiếng Việt: {{ preview.enquiriesByLanguage.vi ?? 0 }} · English: {{ preview.enquiriesByLanguage.en ?? 0 }} · 中文: {{ preview.enquiriesByLanguage.zh ?? 0 }}</td>
-            </tr>
-            <tr v-if="preview.topPages.length">
-              <th>Trang xem nhiều</th>
-              <td>{{ preview.topPages.map(t => `${t.name} (${t.count})`).join(' · ') }}</td>
-            </tr>
-            <tr v-if="preview.clicksByChannel.length">
-              <th>Khách bấm liên hệ qua</th>
-              <td>{{ preview.clicksByChannel.map(t => `${t.name} (${t.count})`).join(' · ') }}</td>
-            </tr>
-            <tr v-if="preview.topTopics.length">
-              <td><strong>Gói được hỏi nhiều</strong></td>
-              <td>{{ preview.topTopics.map(t => `${t.name} (${t.count})`).join(' · ') }}</td>
-            </tr>
-            <tr>
-              <td><strong>Lịch tập & đánh giá chờ duyệt</strong></td>
-              <td>{{ preview.activeWeeklySlots }} lớp/tuần · 14 ngày tới có {{ preview.upcomingChanges }} thay đổi, {{ preview.upcomingClosures }} ngày nghỉ · {{ preview.pendingReviews }} đánh giá chờ duyệt</td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- 4 KPI highlight cards -->
+        <div class="ov-kpis">
+          <div class="ov-kpi">
+            <div class="ov-kpi__top">
+              <span class="ov-kpi__label"><Icon name="ph:eye-duotone" /> Lượt xem trang</span>
+              <span class="chip">{{ preview.previousPageViews ? `Kỳ trước ${preview.previousPageViews}` : 'Kỳ đầu' }}</span>
+            </div>
+            <strong class="ov-kpi__val">{{ preview.pageViews }}</strong>
+            <span class="muted ov-kpi__sub">{{ preview.contactClicks }} lần bấm liên hệ (Zalo / Gọi)</span>
+          </div>
+
+          <div class="ov-kpi">
+            <div class="ov-kpi__top">
+              <span class="ov-kpi__label"><Icon name="ph:chat-circle-text-duotone" /> Yêu cầu tư vấn</span>
+              <span class="chip" :class="preview.totalEnquiries > preview.previousEnquiries ? 'chip--good' : ''">{{ deltaText }}</span>
+            </div>
+            <strong class="ov-kpi__val">{{ preview.totalEnquiries }}</strong>
+            <span class="muted ov-kpi__sub">{{ preview.joinedEnquiries }} đã đăng ký tập</span>
+          </div>
+
+          <div class="ov-kpi">
+            <div class="ov-kpi__top">
+              <span class="ov-kpi__label"><Icon name="ph:star-duotone" /> Đánh giá mới</span>
+              <span v-if="preview.averageReviewRating" class="chip chip--good">{{ preview.averageReviewRating }}★</span>
+            </div>
+            <strong class="ov-kpi__val">{{ preview.totalReviewsInPeriod }}</strong>
+            <span class="muted ov-kpi__sub">{{ preview.pendingReviews }} đánh giá đang chờ duyệt</span>
+          </div>
+
+          <div class="ov-kpi">
+            <div class="ov-kpi__top">
+              <span class="ov-kpi__label"><Icon name="ph:list-checks-duotone" /> Nội dung đã kiểm tra</span>
+            </div>
+            <strong class="ov-kpi__val">{{ preview.contentCompletionPercent }}%</strong>
+            <div class="ov-bar" role="progressbar" :aria-valuenow="preview.contentCompletionPercent" aria-valuemin="0" aria-valuemax="100">
+              <i :style="{ width: `${preview.contentCompletionPercent}%` }" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-column visual breakdown -->
+        <div class="ov-split">
+          <div class="ov-card">
+            <h3><Icon name="ph:funnel-duotone" /> Trạng thái tư vấn & ngôn ngữ</h3>
+            <div v-if="statusSegments.some(s => s.count > 0)" class="ov-segbar" aria-label="Tỷ lệ trạng thái tư vấn">
+              <i
+                v-for="seg in statusSegments.filter(s => s.count > 0)"
+                :key="seg.label"
+                :style="{ width: `${seg.pct}%`, background: seg.color }"
+                :title="`${seg.label}: ${seg.count}`"
+              />
+            </div>
+            <div class="ov-pills">
+              <span v-for="seg in statusSegments" :key="seg.label" class="ov-pill">
+                <i class="ov-dot" :style="{ background: seg.color }" /> {{ seg.label }}: <strong>{{ seg.count }}</strong>
+              </span>
+            </div>
+            <div class="ov-langs">
+              <span class="muted">Ngôn ngữ:</span>
+              <span class="chip">Tiếng Việt: {{ preview.enquiriesByLanguage.vi ?? 0 }}</span>
+              <span class="chip">English: {{ preview.enquiriesByLanguage.en ?? 0 }}</span>
+              <span class="chip">中文: {{ preview.enquiriesByLanguage.zh ?? 0 }}</span>
+            </div>
+          </div>
+
+          <div class="ov-card">
+            <h3><Icon name="ph:chart-bar-duotone" /> Trang xem nhiều nhất</h3>
+            <ul v-if="preview.topPages.length" class="ov-bars">
+              <li v-for="tp in preview.topPages" :key="tp.name">
+                <div class="ov-bars__row">
+                  <span>{{ tp.name }}</span>
+                  <strong>{{ tp.count }}</strong>
+                </div>
+                <div class="ov-bars__track"><i :style="{ width: `${Math.round((tp.count / maxTopPage) * 100)}%` }" /></div>
+              </li>
+            </ul>
+            <p v-else class="muted ov-empty">Chưa có lượt xem trang nào trong kỳ này.</p>
+            <div v-if="preview.clicksByChannel.length || preview.topTopics.length" class="ov-langs">
+              <span v-for="ch in preview.clicksByChannel" :key="ch.name" class="chip">{{ ch.name }}: {{ ch.count }}</span>
+              <span v-for="tp in preview.topTopics" :key="tp.name" class="chip chip--good">{{ tp.name }} ({{ tp.count }})</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact operations strip -->
+        <div class="ov-ops">
+          <span>
+            <Icon name="ph:calendar-dots-duotone" />
+            14 ngày tới: <strong>{{ preview.upcomingChanges }}</strong> đổi lịch, <strong>{{ preview.upcomingClosures }}</strong> ngày nghỉ
+          </span>
+          <span><Icon name="ph:shield-check-duotone" /> Đã chặn <strong>{{ preview.spamBlockedInPeriod }}</strong> tin rác</span>
+          <div class="ov-ops__links">
+            <NuxtLink to="/admin/lich-tap">Mở lịch tập →</NuxtLink>
+            <NuxtLink to="/admin/danh-gia">Duyệt đánh giá ({{ preview.pendingReviews }}) →</NuxtLink>
+          </div>
+        </div>
       </template>
     </section>
 
@@ -231,21 +319,48 @@ watchEffect(() => {
         </div>
       </div>
 
-      <AdminField label="Giờ gửi (giờ Việt Nam)" class="hour-field">
-        <PSelect v-model="settings.sendHour" :options="hours" option-label="label" option-value="value" fluid />
-      </AdminField>
-
-      <AdminField label="Nội dung có trong email">
-        <div class="flag-row">
-          <label><PCheckbox v-model="settings.includeVisits" binary /> Lượt xem trang & lần bấm liên hệ</label>
-          <label><PCheckbox v-model="settings.includeEnquiries" binary /> Yêu cầu tư vấn & tỷ lệ đăng ký</label>
-          <label><PCheckbox v-model="settings.includeReviews" binary /> Đánh giá mới & điểm Google</label>
-          <label><PCheckbox v-model="settings.includeSchedule" binary /> Lịch lớp nhóm & ngày nghỉ</label>
-          <label><PCheckbox v-model="settings.includeAlertsAndReports" binary /> Chặn tin rác & báo lỗi</label>
-          <label><PCheckbox v-model="settings.includeContentChecklist" binary /> Tiến độ kiểm tra nội dung</label>
-          <label><PCheckbox v-model="settings.attachSpreadsheet" binary /> Đính kèm file Excel (.xlsx)</label>
+      <div class="adv-section">
+        <div class="adv-head">
+          <h3><Icon name="ph:sliders-horizontal-duotone" /> Giờ gửi & nội dung trong email</h3>
+          <PButton
+            :label="showReportContent ? 'Thu gọn' : 'Tùy chỉnh thêm'"
+            size="small"
+            severity="secondary"
+            outlined
+            @click="showReportContent = !showReportContent"
+          >
+            <template #icon><Icon :name="showReportContent ? 'ph:caret-up' : 'ph:sliders-horizontal'" /></template>
+          </PButton>
         </div>
-      </AdminField>
+
+        <ul class="summary-list">
+          <li>
+            <Icon name="ph:list-checks-duotone" />
+            <div>
+              <strong>Cài đặt hiện tại:</strong>
+              Gửi lúc <strong>{{ String(settings.sendHour).padStart(2, '0') }}:00</strong> (giờ Việt Nam) · Gồm <strong>{{ reportIncludedCount }}/7</strong> mục ({{ settings.attachSpreadsheet ? 'có đính kèm file Excel' : 'không kèm Excel' }}).
+            </div>
+          </li>
+        </ul>
+
+        <div v-if="showReportContent" class="adv-body">
+          <AdminField label="Giờ gửi (giờ Việt Nam)" class="hour-field">
+            <PSelect v-model="settings.sendHour" :options="hours" option-label="label" option-value="value" fluid />
+          </AdminField>
+
+          <AdminField label="Nội dung có trong email">
+            <div class="flag-row">
+              <label><PCheckbox v-model="settings.includeVisits" binary /> Lượt xem trang & lần bấm liên hệ</label>
+              <label><PCheckbox v-model="settings.includeEnquiries" binary /> Yêu cầu tư vấn & tỷ lệ đăng ký</label>
+              <label><PCheckbox v-model="settings.includeReviews" binary /> Đánh giá mới & điểm Google</label>
+              <label><PCheckbox v-model="settings.includeSchedule" binary /> Lịch lớp nhóm & ngày nghỉ</label>
+              <label><PCheckbox v-model="settings.includeAlertsAndReports" binary /> Chặn tin rác & báo lỗi</label>
+              <label><PCheckbox v-model="settings.includeContentChecklist" binary /> Tiến độ kiểm tra nội dung</label>
+              <label><PCheckbox v-model="settings.attachSpreadsheet" binary /> Đính kèm file Excel (.xlsx)</label>
+            </div>
+          </AdminField>
+        </div>
+      </div>
 
       <div class="page__actions">
         <PButton label="Lưu cài đặt" :loading="saving" @click="saveSettings"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
@@ -258,15 +373,55 @@ watchEffect(() => {
 
 <style scoped>
 .sub { font-size: 0.85rem; }
+.ov-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ov-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1rem; }
+@media (max-width: 1050px) { .ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-kpi:nth-child(odd) { border-left: 0; padding-left: 0; } }
+@media (max-width: 540px) { .ov-kpis { grid-template-columns: minmax(0, 1fr); } .ov-kpi { border-left: 0; padding-left: 0; } }
+.ov-kpi { display: grid; gap: 0.35rem; align-content: start; padding: 0.1rem 1rem; border-left: 1px solid var(--line); min-width: 0; }
+.ov-kpi:first-child { border-left: 0; padding-left: 0; }
+.ov-kpi__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem; }
+.ov-kpi__label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+.ov-kpi__val { font-size: 1.7rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ov-kpi__val small { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.ov-kpi__sub { font-size: 0.8rem; }
+.ov-bar { height: 0.45rem; border-radius: 999px; background: var(--bg-alt); border: 1px solid var(--line); overflow: hidden; margin-top: 0.25rem; }
+.ov-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand-hi), var(--accent)); transition: width 0.5s ease; }
+
+.ov-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }
+@media (max-width: 820px) { .ov-split { grid-template-columns: minmax(0, 1fr); } }
+.ov-card { display: grid; gap: 0.75rem; align-content: start; padding-top: 0.9rem; border-top: 1px solid var(--line); min-width: 0; }
+.ov-card h3 { display: flex; align-items: center; gap: 0.4rem; font-size: 0.96rem; }
+.ov-segbar { display: flex; height: 0.55rem; border-radius: 999px; overflow: hidden; background: var(--bg-alt); gap: 2px; }
+.ov-segbar i { display: block; height: 100%; min-width: 6px; }
+.ov-pills { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; font-size: 0.86rem; }
+.ov-pill { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ov-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; display: inline-block; }
+.ov-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-top: 0.25rem; border-top: 1px dashed var(--line); font-size: 0.82rem; }
+
+.ov-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.ov-bars__row { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.86rem; margin-bottom: 0.2rem; }
+.ov-bars__track { height: 0.42rem; border-radius: 999px; background: var(--bg-alt); overflow: hidden; }
+.ov-bars__track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand-hi), var(--accent)); }
+.ov-empty { font-size: 0.85rem; }
+
+.ov-ops {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem 1rem;
+  padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 0.88rem;
+}
+.ov-ops > span { display: inline-flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.ov-ops__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-weight: 500; }
+
 .dates { display: flex; flex-wrap: wrap; gap: 0.65rem 1rem; font-size: 0.85rem; color: var(--muted); }
 .dates label { display: inline-flex; align-items: center; gap: 0.4rem; }
 .dinput { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.28rem 0.5rem; }
 .dl-btn {
-  display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem;
-  padding: 0.35rem 0.7rem; border: 1px solid var(--line); border-radius: 6px;
-  background: var(--bg); color: var(--text); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; font-weight: 500;
+  padding: 0.38rem 0.75rem; border: 1px solid color-mix(in srgb, var(--text) 22%, var(--line)); border-radius: 6px;
+  background: color-mix(in srgb, var(--bg-alt) 58%, var(--surface)); color: var(--text); text-decoration: none;
+  box-shadow: 0 1px 2px rgb(25 20 12 / 0.08); transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
 }
-.dl-btn:hover { border-color: var(--accent); }
-.sched-box { display: grid; gap: 0.65rem; padding: 0.85rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.dl-btn:hover { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); }
+.dl-btn:active { transform: translateY(1px); }
+.sched-box { display: grid; gap: 0.65rem; padding: 0.85rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); min-width: 0; }
 .hour-field { max-width: 12rem; }
 </style>

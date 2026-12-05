@@ -108,7 +108,7 @@ async function saveEdit() {
                 <PButton v-tooltip.top="'Lên'" severity="secondary" text :disabled="i === 0" aria-label="Lên" @click="crud.move(byCategory(c.value), m, -1)"><Icon name="ph:arrow-up" /></PButton>
                 <PButton v-tooltip.top="'Xuống'" severity="secondary" text :disabled="i === byCategory(c.value).length - 1" aria-label="Xuống" @click="crud.move(byCategory(c.value), m, 1)"><Icon name="ph:arrow-down" /></PButton>
                 <PButton label="Sửa" severity="secondary" text @click="open(m)"><template #icon><Icon name="ph:pencil-simple" /></template></PButton>
-                <PButton v-tooltip.top="'Xoá'" severity="danger" text aria-label="Xoá" @click="crud.remove(m, m.alt.vi || 'ảnh')"><Icon name="ph:trash" /></PButton>
+                <PButton v-tooltip.top="'Xóa'" severity="danger" text aria-label="Xóa" @click="crud.remove(m, m.alt.vi || 'ảnh')"><Icon name="ph:trash" /></PButton>
               </div>
             </td>
           </tr>

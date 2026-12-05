@@ -34,7 +34,6 @@ public static partial class ContentEndpoints
 
         admin.MapGet("/changes", async (AppDbContext db) => await db.ChangeLog.AsNoTracking().OrderByDescending(x => x.At).Take(15).ToListAsync());
         admin.MapRequestEndpoints();
-        admin.MapAlertEndpoints();
         admin.MapReportAndExportEndpoints();
     }
 
@@ -216,6 +215,8 @@ public static partial class ContentEndpoints
 
     // ───────────────────────────── Settings, uploads, summary ─────────────────────────────
 
+    private const int MaxHeroSlides = 8;
+
     private static async Task<IResult> UpdateSettings(SiteSettings f, AppDbContext db)
     {
         var contactError = f.Contacts.Any(c => c.Kind == ContactKind.Phone && !string.IsNullOrWhiteSpace(c.Value)) ? null : Error("contacts", "Cần ít nhất một số điện thoại trong phần Liên hệ (nút Gọi trên trang dùng số này).");
@@ -233,7 +234,15 @@ public static partial class ContentEndpoints
         t.OpeningHours = f.OpeningHours;
         t.AnnouncementEnabled = f.AnnouncementEnabled; t.Announcement = f.Announcement;
         t.AnnouncementFrom = f.AnnouncementFrom; t.AnnouncementUntil = f.AnnouncementUntil;
-        t.LogoUrl = f.LogoUrl; t.HeroImageUrl = f.HeroImageUrl; t.ShareImageUrl = f.ShareImageUrl;
+        t.LogoUrl = f.LogoUrl; t.ShareImageUrl = f.ShareImageUrl;
+        // Only our own uploads, at most 8 (each one is a full-screen photo to download), focus from the fixed list.
+        t.HeroSlides = (f.HeroSlides ?? [])
+            .Where(s => !string.IsNullOrWhiteSpace(s.Url) && s.Url.StartsWith("/media/", StringComparison.Ordinal))
+            .DistinctBy(s => s.Url)
+            .Take(MaxHeroSlides)
+            .Select(s => new HeroSlide { Url = s.Url.Trim(), Focus = s.Focus is "left" or "right" ? s.Focus : "center" })
+            .ToList();
+        t.HeroSlideSeconds = Math.Clamp(f.HeroSlideSeconds, 4, 15);
         t.GoogleRating = f.GoogleRating; t.GoogleReviewCount = f.GoogleReviewCount; t.GoogleRatingUpdatedOn = f.GoogleRatingUpdatedOn;
         t.PricingNote = string.IsNullOrWhiteSpace(f.PricingNote?.Vi) ? null : f.PricingNote;
         t.FoundedYear = f.FoundedYear;
@@ -265,9 +274,10 @@ public static partial class ContentEndpoints
     }
 
     /// <summary>What still needs the owner's attention, for the admin home screen.</summary>
-    private static async Task<IResult> Summary(AppDbContext db)
+    private static async Task<IResult> Summary(AppDbContext db, HttpContext http)
     {
         var settings = await db.SiteSettings.AsNoTracking().OrderBy(x => x.Id).FirstAsync();
+        var canSeeAlerts = http.User.IsInRole(Roles.Owner) || http.User.IsInRole(Roles.Developer);
         return Results.Ok(new
         {
             toConfirm = new
@@ -289,8 +299,8 @@ public static partial class ContentEndpoints
             // Emails to lienhe@ that were held back or failed to forward: the owner decides.
             newInbound = await db.InboundEmails.CountAsync(x => x.Status == InboundStatus.Held || x.Status == InboundStatus.Failed),
             pendingReviews = await db.Reviews.CountAsync(x => x.Source == ReviewSource.Website && !x.IsVisible && x.NeedsConfirmation),
-            unreadAlerts = await db.Alerts.CountAsync(x => !x.IsRead),
-            urgentAlerts = await db.Alerts.CountAsync(x => !x.IsRead && x.Level == AlertLevel.Critical),
+            unreadAlerts = canSeeAlerts ? await db.Alerts.CountAsync(x => !x.IsRead) : 0,
+            urgentAlerts = canSeeAlerts ? await db.Alerts.CountAsync(x => !x.IsRead && x.Level == AlertLevel.Critical) : 0,
             // Same keys as toConfirm, so the dashboard can show "x% confirmed".
             totals = new
             {

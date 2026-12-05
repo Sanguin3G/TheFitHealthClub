@@ -15,7 +15,8 @@
   "hero": {
     "cta": "Đăng ký tập trải nghiệm miễn phí",
     "secondary": "Xem bảng giá",
-    "rating": "{rating} · {count} đánh giá trên Google"
+    "rating": "{rating} · {count} đánh giá trên Google",
+    "photo": "Ảnh {n} / {total}"
   },
   "home": {
     "more": "Xem chi tiết",
@@ -379,8 +380,8 @@
         "body": "Thông tin GPS/EXIF trong ảnh tải lên được xóa tự động ngay khi máy chủ tiếp nhận."
       },
       "fastDelete": {
-        "title": "Xoá khi bạn yêu cầu",
-        "body": "Bạn có thể yêu cầu xem, sửa hoặc xoá dữ liệu bất cứ lúc nào; phòng tập xử lý sớm nhất có thể, trong thời hạn luật định."
+        "title": "Xóa khi bạn yêu cầu",
+        "body": "Bạn có thể yêu cầu xem, sửa hoặc xóa dữ liệu bất cứ lúc nào; phòng tập xử lý sớm nhất có thể, trong thời hạn luật định."
       }
     },
     "collectedTitle": "Thông tin thu thập & mục đích sử dụng",
@@ -406,7 +407,7 @@
       "statsPurpose": "Giúp phòng tập biết trang web có ích không (báo cáo tuần / tháng)."
     },
     "securityTitle": "Bảo mật & thời gian lưu trữ",
-    "securityBody": "Số điện thoại và email của khách luôn được che bớt trong email thông báo và trang quản trị (chỉ hiện khi người quản lý bấm \"Hiện\"). Dữ liệu được lưu trên máy chủ thuê của dịch vụ Railway tại Singapore; bước chống tin rác do Cloudflare Turnstile thực hiện. Dữ liệu chỉ được giữ trong thời gian cần cho việc tư vấn và vận hành trang web, và được xoá sớm hơn khi bạn yêu cầu.",
+    "securityBody": "Số điện thoại và email của khách luôn được che bớt trong email thông báo và trang quản trị (chỉ hiện khi người quản lý bấm \"Hiện\"). Dữ liệu được lưu trên máy chủ thuê của dịch vụ Railway tại Singapore; bước chống tin rác do Cloudflare Turnstile thực hiện, và việc gửi / nhận chuyển tiếp email qua địa chỉ lienhe{'@'} sử dụng dịch vụ Resend (bản gốc email gửi tới lienhe{'@'} chỉ giữ tối đa 30 ngày, thông tin tiêu đề tối đa 180 ngày). Dữ liệu chỉ được giữ trong thời gian cần cho việc tư vấn và vận hành trang web, và được xóa sớm hơn khi bạn yêu cầu.",
     "rightsTitle": "Quyền của bạn theo Luật 91/2025/QH15",
     "rightsIntro": "Theo Điều 4 Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP, bạn luôn có đầy đủ các quyền sau:",
     "rights": {
@@ -424,7 +425,7 @@
       },
       "delete": {
         "title": "Yêu cầu xóa dữ liệu",
-        "body": "Yêu cầu xoá dữ liệu của bạn; phòng tập xử lý sớm nhất có thể, trong thời hạn luật định."
+        "body": "Yêu cầu xóa dữ liệu của bạn; phòng tập xử lý sớm nhất có thể, trong thời hạn luật định."
       },
       "restrict": {
         "title": "Hạn chế & phản đối xử lý",

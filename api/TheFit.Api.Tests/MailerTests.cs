@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
@@ -18,7 +18,7 @@ public sealed class MailerTests
         var mailer = Mailer(resend);
 
         var (sent, error) = await mailer.SendReportAsync(
-            ["owner@example.com", " Owner@Example.com ", ""], "Báo cáo tháng", "Nội dung", "<p>Nội dung</p>",
+            ["owner@example.com", " Owner@Example.com ", ""], "BÃ¡o cÃ¡o thÃ¡ng", "Ná»™i dung", "<p>Ná»™i dung</p>",
             ("bao-cao.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", [1, 2, 3]));
 
         Assert.True(sent, error);
@@ -29,8 +29,8 @@ public sealed class MailerTests
         var body = JsonDocument.Parse(resend.Body!).RootElement;
         Assert.Equal("The Fit <lienhe@thefit.com.vn>", body.GetProperty("from").GetString());
         Assert.Equal(["owner@example.com"], body.GetProperty("to").EnumerateArray().Select(e => e.GetString()));
-        Assert.Equal("Báo cáo tháng", body.GetProperty("subject").GetString());
-        Assert.Equal("<p>Nội dung</p>", body.GetProperty("html").GetString());
+        Assert.Equal("BÃ¡o cÃ¡o thÃ¡ng", body.GetProperty("subject").GetString());
+        Assert.Equal("<p>Ná»™i dung</p>", body.GetProperty("html").GetString());
         var file = body.GetProperty("attachments")[0];
         Assert.Equal("bao-cao.xlsx", file.GetProperty("filename").GetString());
         Assert.Equal(Convert.ToBase64String([1, 2, 3]), file.GetProperty("content").GetString());
@@ -42,7 +42,7 @@ public sealed class MailerTests
         var mailer = Mailer(new FakeResend(HttpStatusCode.Forbidden,
             """{"statusCode":403,"message":"The thefit.com.vn domain is not verified.","name":"validation_error"}"""));
 
-        var (sent, error) = await mailer.SendReportAsync(["owner@example.com"], "Báo cáo", "x", "<p>x</p>");
+        var (sent, error) = await mailer.SendReportAsync(["owner@example.com"], "BÃ¡o cÃ¡o", "x", "<p>x</p>");
 
         Assert.False(sent);
         Assert.Contains("The thefit.com.vn domain is not verified.", error);
@@ -50,11 +50,11 @@ public sealed class MailerTests
 
     [Theory]
     [InlineData("The Fit", "The Fit <lienhe@thefit.com.vn>")]
-    [InlineData("Phòng tập The Fit", "Phòng tập The Fit <lienhe@thefit.com.vn>")]
-    [InlineData("The Fit, Hạ Long", "\"The Fit, Hạ Long\" <lienhe@thefit.com.vn>")]
+    [InlineData("PhÃ²ng táº­p The Fit", "PhÃ²ng táº­p The Fit <lienhe@thefit.com.vn>")]
+    [InlineData("The Fit, Háº¡ Long", "\"The Fit, Háº¡ Long\" <lienhe@thefit.com.vn>")]
     [InlineData(null, "lienhe@thefit.com.vn")]
     public void Sender_is_written_the_way_Resend_documents(string? name, string expected) =>
-        Assert.Equal(expected, new MailSetup(name, "lienhe@thefit.com.vn", [], []).FromHeader);
+        Assert.Equal(expected, new MailSetup(name, "lienhe@thefit.com.vn", [], [], [], []).FromHeader);
 
     private static Mailer Mailer(FakeResend resend) => new(
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>

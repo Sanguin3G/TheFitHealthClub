@@ -15,7 +15,8 @@
   "hero": {
     "cta": "预约免费体验课",
     "secondary": "查看价格",
-    "rating": "{rating} · Google 上 {count} 条评价"
+    "rating": "{rating} · Google 上 {count} 条评价",
+    "photo": "第 {n} 张，共 {total} 张"
   },
   "home": {
     "more": "查看详情",
@@ -406,7 +407,7 @@
       "statsPurpose": "让健身房了解网站是否有帮助（周报 / 月报）。"
     },
     "securityTitle": "存储、脱敏与保存期限",
-    "securityBody": "访客的电话和邮箱在通知邮件和管理后台中始终部分隐藏（管理员点击“显示”后才完整显示）。数据存放在新加坡的 Railway 租用服务器上；防垃圾验证由 Cloudflare Turnstile 完成。数据仅在咨询和网站运营所需期间保存，您提出要求时会提前删除。",
+    "securityBody": "访客的电话和邮箱在通知邮件和管理后台中始终部分隐藏（管理员点击“显示”后才完整显示）。数据存放在新加坡的 Railway 租用服务器上；防垃圾验证由 Cloudflare Turnstile 完成，通过 lienhe{'@'} 收发与转发邮件由 Resend 处理（收到的原始邮件最多保存 30 天，列表摘要最多 180 天）。数据仅在咨询和网站运营所需期间保存，您提出要求时会提前删除。",
     "rightsTitle": "您在第 91/2025/QH15 号法律下的权利",
     "rightsIntro": "依据《个人数据保护法》第4条及第 356/2025/ND-CP 号法令，您对个人数据享有以下完整权利：",
     "rights": {

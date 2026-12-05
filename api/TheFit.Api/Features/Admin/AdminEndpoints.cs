@@ -13,14 +13,20 @@ public static class AdminEndpoints
     public static void MapAdminEndpoints(this IEndpointRouteBuilder app)
     {
         var admin = app.MapGroup("/api/admin")
-            .RequireAuthorization(p => p.RequireRole(Roles.Owner))
+            .RequireAuthorization(p => p.RequireRole(Roles.All))
             .AddEndpointFilter(RequireCsrfHeader)
             .AddEndpointFilter(EvictPublicCacheOnChange);
 
         admin.MapAuthEndpoints();
         admin.MapContentEndpoints();
-        admin.MapEmailEndpoints();
         admin.MapInboundEndpoints();
+
+        // System configuration, security hub, account management, and alerts: Owner & Developer only.
+        var system = admin.MapGroup("")
+            .RequireAuthorization(p => p.RequireRole(Roles.SystemAdmins));
+        system.MapEmailEndpoints();
+        system.MapAlertEndpoints();
+        system.MapSecurityEndpoints();
     }
 
     private static async ValueTask<object?> RequireCsrfHeader(EndpointFilterInvocationContext ctx, EndpointFilterDelegate next)
@@ -49,7 +55,9 @@ public static class AdminEndpoints
         var users = services.GetRequiredService<UserManager<AppUser>>();
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-        if (!await roles.RoleExistsAsync(Roles.Owner)) await roles.CreateAsync(new IdentityRole(Roles.Owner));
+        foreach (var role in Roles.All)
+            if (!await roles.RoleExistsAsync(role))
+                await roles.CreateAsync(new IdentityRole(role));
 
         var email = config["Admin:Email"];
         var reset = config["Admin:ResetPassword"];
@@ -111,7 +119,9 @@ public static class AdminEndpoints
 
         await services.GetRequiredService<AlertLog>().RaiseAsync("password-reset", AlertLevel.Critical,
             "Mật khẩu quản trị đã được đặt lại khẩn cấp từ Railway",
-            "Xác minh 2 bước đã tắt và mọi thiết bị đã bị đăng xuất. Việc cần làm: xoá biến Admin__ResetPassword trên Railway, đổi sang mật khẩu mới của riêng bạn rồi bật lại Xác minh 2 bước. Nếu bạn không yêu cầu việc này, có người đang giữ tài khoản Railway: đổi mật khẩu Railway ngay.",
+            "Xác minh 2 bước đã tắt và mọi thiết bị đã bị đăng xuất. Việc cần làm: xóa biến Admin__ResetPassword trên Railway, đổi sang mật khẩu mới của riêng bạn rồi bật lại Xác minh 2 bước. Nếu bạn không yêu cầu việc này, có người đang giữ tài khoản Railway: đổi mật khẩu Railway ngay.",
             user.Email);
+        await services.GetRequiredService<SecurityLog>().RecordAsync(
+            "password-reset", user.Email ?? "", user.DisplayName, "Đặt lại mật khẩu khẩn cấp qua biến môi trường Railway");
     }
 }

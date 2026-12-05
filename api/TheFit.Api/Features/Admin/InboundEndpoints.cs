@@ -29,11 +29,14 @@ public static class InboundEndpoints
 
     private static async Task<IResult> List(AppDbContext db, CancellationToken ct)
     {
-        // Never send the originals to the browser; just say whether one is still kept.
+        // Never fetch the Raw blobs from Postgres; project directly into InboundDto.
         var rows = await db.InboundEmails.AsNoTracking().OrderByDescending(x => x.CreatedAt).Take(300)
-            .Select(x => new { Email = x, HasRaw = x.Raw != null })
+            .Select(x => new InboundDto(
+                x.Id, x.FromAddress, x.FromName, x.ToAddress, x.Subject, x.Preview,
+                x.AttachmentNames, x.Checks, x.Status, x.Reason, x.ForwardedTo, x.ForwardedAt,
+                x.Raw != null, x.CreatedAt))
             .ToListAsync(ct);
-        return Results.Ok(rows.Select(r => ToDto(r.Email, r.HasRaw)));
+        return Results.Ok(rows);
     }
 
     private static async Task<IResult> Forward(int id, AppDbContext db, InboundMail inbound, CancellationToken ct)
@@ -69,7 +72,7 @@ public static class InboundEndpoints
             settings.BlockedSenders = [.. settings.BlockedSenders, address];
 
         var waiting = await db.InboundEmails
-            .Where(x => x.FromAddress == email.FromAddress && x.Status != InboundStatus.Forwarded)
+            .Where(x => x.FromAddress.ToLower() == address && x.Status != InboundStatus.Forwarded)
             .ToListAsync(ct);
         foreach (var w in waiting)
         {

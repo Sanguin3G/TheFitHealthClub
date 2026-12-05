@@ -10,7 +10,8 @@ definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 
 const api = useAdminApi()
 const { summary, refresh } = useAdminCounts()
-const me = useState<{ email: string, name: string } | null>('admin-me')
+const me = useState<{ email: string, name: string, roles?: string[] } | null>('admin-me')
+const canSeeAlerts = computed(() => !me.value?.roles || me.value.roles.includes('Owner') || me.value.roles.includes('Developer'))
 const today = vnToday()
 const site = ref<Site>()
 const week = ref<ScheduleWeek>()
@@ -67,7 +68,7 @@ const tasks = computed<Task[]>(() => {
   if (s.pendingReviews) list.push({ icon: 'ph:star-duotone', text: `${s.pendingReviews} đánh giá mới đang chờ bạn duyệt`, to: '/admin/danh-gia', action: 'Duyệt' })
   if (s.newInbound) list.push({ icon: 'ph:envelope-simple-duotone', text: `${s.newInbound} email gửi tới lienhe@ đang chờ bạn xem (chưa chuyển tiếp)`, to: '/admin/hop-thu?tab=email', action: 'Xem' })
   if (s.newReports) list.push({ icon: 'ph:bug-beetle-duotone', text: `${s.newReports} báo lỗi trang web từ khách`, to: '/admin/hop-thu?tab=bao-loi', action: 'Xem' })
-  if (stats.value && !stats.value.mailConfigured)
+  if (canSeeAlerts.value && stats.value && !stats.value.mailConfigured)
     list.push({ icon: 'ph:envelope-simple-open-duotone', text: 'Email chưa được cài: chưa gửi được thông báo khách mới và báo cáo tuần', to: '/admin/email', action: 'Xem' })
   return list
 })
@@ -126,8 +127,9 @@ const areaLabels: Record<string, string> = {
   'settings': 'Thông tin chung', 'coaches': 'Huấn luyện viên', 'services': 'Dịch vụ', 'plans': 'Bảng giá', 'goals': 'Mục tiêu',
   'faqs': 'Câu hỏi', 'class-types': 'Loại lớp', 'class-slots': 'Lịch tập', 'class-exceptions': 'Lịch tập', 'special-hours': 'Ngày đặc biệt',
   'reviews': 'Đánh giá', 'media': 'Ảnh', 'social-posts': 'Bài đăng & mạng XH', 'reports': 'Báo cáo email',
+  'email': 'Cài đặt email', 'inbound-email': 'Email đến', 'security': 'Bảo mật', 'accounts': 'Tài khoản',
 }
-const actionLabels: Record<string, string> = { added: 'Thêm', updated: 'Sửa', deleted: 'Xoá', reordered: 'Đổi thứ tự' }
+const actionLabels: Record<string, string> = { added: 'Thêm', updated: 'Sửa', deleted: 'Xóa', reordered: 'Đổi thứ tự', forwarded: 'Chuyển tiếp' }
 const ago = (iso: string) => {
   const m = (Date.now() - new Date(iso).getTime()) / 60_000
   return m < 1 ? 'vừa xong' : m < 60 ? `${Math.floor(m)} phút trước` : m < 1440 ? `${Math.floor(m / 60)} giờ trước` : `${Math.floor(m / 1440)} ngày trước`
@@ -210,6 +212,7 @@ watchEffect(() => {
                 <div><dt>Khách hỏi tư vấn</dt><dd>{{ stats.totalEnquiries }}</dd><small class="muted">{{ stats.joinedEnquiries }} đã đăng ký tập</small></div>
               </dl>
               <p v-if="stats.topPages.length" class="muted top">Xem nhiều: {{ stats.topPages.slice(0, 3).map(p => `${p.name} (${p.count})`).join(' · ') }}</p>
+              <p v-if="stats.spamBlockedInPeriod" class="muted top"><Icon name="ph:shield-check-duotone" /> Đã chặn {{ stats.spamBlockedInPeriod }} tin rác trong 7 ngày qua.</p>
             </template>
             <AdminEmpty v-else icon="ph:chart-line-duotone" title="Chưa có lượt xem nào trong 7 ngày qua" text="Số liệu tự đếm mỗi khi có người mở trang web: không dùng cookie, không lưu tên hay số điện thoại của khách." />
           </template>

@@ -51,7 +51,10 @@ public sealed class SiteSettings : ITimestamped
     public DateOnly? AnnouncementUntil { get; set; }
     /// <summary>Paths under /media, swappable by the owner.</summary>
     public string? LogoUrl { get; set; }
-    public string? HeroImageUrl { get; set; }
+    /// <summary>Homepage cover photos, in order. One photo: a still cover. Two or more: a slow crossfade slideshow.</summary>
+    public List<HeroSlide> HeroSlides { get; set; } = [];
+    /// <summary>How long each cover photo stays before fading to the next (slideshow only).</summary>
+    public int HeroSlideSeconds { get; set; } = 6;
     /// <summary>Preview image when the site is shared on Zalo / Facebook.</summary>
     public string? ShareImageUrl { get; set; }
     public double? GoogleRating { get; set; }
@@ -229,6 +232,13 @@ public sealed class ClassException : ITimestamped, IHasId
 
 public enum MediaCategory { Gym, Pilates, Space, Team, Promo }
 
+/// <summary>One homepage cover photo. Focus is the part kept when a phone crops it to a tall screen: "left", "center" or "right".</summary>
+public sealed class HeroSlide
+{
+    public string Url { get; set; } = "";
+    public string Focus { get; set; } = "center";
+}
+
 /// <summary>A photo in the gallery. Files live under the media root and are served at /media.</summary>
 public sealed class MediaItem : ContentItem
 {
@@ -266,6 +276,8 @@ public sealed class ContactRequest : ITimestamped, IHasId
     public RequestStatus Status { get; set; } = RequestStatus.New;
     /// <summary>Owner's private note.</summary>
     public string? AdminNote { get; set; }
+    /// <summary>When this enquiry was included in an instant email or digest to the owner; null = still waiting.</summary>
+    public DateTimeOffset? EmailedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
@@ -316,6 +328,8 @@ public sealed class AdminAlert
     public string? Technical { get; set; }
     public int Count { get; set; } = 1;
     public bool IsRead { get; set; }
+    /// <summary>When an email was last sent for this alert kind, used for cooldown throttling.</summary>
+    public DateTimeOffset? LastEmailedAt { get; set; }
 }
 
 /// <summary>One line of "recent changes" on the admin home screen.</summary>
@@ -392,27 +406,85 @@ public sealed class SocialPost : ContentItem
     public DateOnly? EventEndDate { get; set; }
 }
 
+/// <summary>Who is emailed about routine-but-worth-knowing account activity (new-device sign-ins, account changes).</summary>
+public enum AccountActivityEmails
+{
+    /// <summary>Only the developer list: the owner isn't bothered by every new phone or browser (default).</summary>
+    Developer,
+    /// <summary>The same people as urgent security emails.</summary>
+    SecurityList,
+    /// <summary>No email; shown only in Thông báo and Bảo mật.</summary>
+    Off,
+}
+
+public enum EnquiryEmailMode
+{
+    /// <summary>Send immediately during daytime up to the daily cap; hold night/overflow for the morning combined email.</summary>
+    Immediate,
+    /// <summary>Always combine enquiries into one morning digest email.</summary>
+    DailyDigest,
+    /// <summary>Never email new enquiries; view them in Hộp thư.</summary>
+    Off,
+}
+
 /// <summary>
-/// Single-row: who gets the instant emails and the sender name, editable in the admin (Email page).
-/// An empty list falls back to the server's Mail:To / Mail:DevTo; the sender address itself stays Mail:From
-/// because it must be on the domain verified with the email provider.
+/// Single-row: who gets which emails, delivery rules and sender name, editable in the admin (Email page).
+/// Server variables (Mail:To / Mail:DevTo) are copied once on first start when DefaultsBootstrapped is false;
+/// after that, an empty list means nobody receives that email.
 /// </summary>
 public sealed class EmailSettings : ITimestamped
 {
     public int Id { get; set; } = 1;
+    public bool DefaultsBootstrapped { get; set; }
     public string? SenderName { get; set; }
-    /// <summary>New enquiries and new reviews.</summary>
+    /// <summary>New enquiries (subject to enquiry rules) and pending review reminders.</summary>
     public List<string> NotifyEmails { get; set; } = [];
-    /// <summary>Problem reports from visitors and urgent alerts (unusual sign-ins, server errors).</summary>
+    /// <summary>Problem reports from visitors and technical alerts (server errors, forward failures).</summary>
     public List<string> AlertEmails { get; set; } = [];
-    /// <summary>Where mail sent to the site's address (lienhe@) is forwarded. Empty: the NotifyEmails list.</summary>
+    /// <summary>Where mail sent to the site's address (lienhe@) is forwarded. Empty: kept in Hộp thư → Email.</summary>
     public List<string> ForwardEmails { get; set; } = [];
     /// <summary>Senders whose mail is never forwarded: a full address or a whole domain ("@spam.com").</summary>
     public List<string> BlockedSenders { get; set; } = [];
     /// <summary>At most this many emails forwarded a day; the rest wait in the admin (stops a flood from using up the email quota).</summary>
     public int InboundDailyLimit { get; set; } = 50;
+
+    // ── Quieter notification rules (all with sensible defaults; customizable on admin Email page) ──
+    public EnquiryEmailMode EnquiryEmailMode { get; set; } = EnquiryEmailMode.Immediate;
+    public bool QuietHoursEnabled { get; set; } = true;
+    public int QuietStartHour { get; set; } = 21;
+    public int QuietEndHour { get; set; } = 7;
+    public int EnquiryDailyInstantCap { get; set; } = 5;
+
+    public bool ReviewReminderEnabled { get; set; } = true;
+    public int ReviewMinCount { get; set; } = 5;
+    public int ReviewWaitDays { get; set; } = 7;
+    public int ReviewCooldownDays { get; set; } = 7;
+    public DateTimeOffset? LastReviewReminderAt { get; set; }
+
+    public int DevAlertCooldownHours { get; set; } = 6;
+    public bool SecurityNotifyOwner { get; set; } = true;
+    public bool SecurityNotifyDeveloper { get; set; } = true;
+    /// <summary>Sign-ins from a new device and changes to admin accounts: who gets an email (always listed in Thông báo).</summary>
+    public AccountActivityEmails AccountActivityEmails { get; set; } = AccountActivityEmails.Developer;
+    public int WrongPasswordAlertThreshold { get; set; } = 3;
+    public int RateLimitAlertThreshold { get; set; } = 20;
+
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>Routine account & security activity log (logins, password/2FA changes, account edits) shown on Bảo mật.</summary>
+public sealed class SecurityEvent
+{
+    public long Id { get; set; }
+    public DateTimeOffset At { get; set; }
+    /// <summary>login, login-new-device, password-changed, 2fa-enabled, 2fa-disabled, sign-out-others, password-reset, account-created, account-updated, account-deleted.</summary>
+    public string Kind { get; set; } = "";
+    public string ActorEmail { get; set; } = "";
+    public string ActorName { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public string? Device { get; set; }
+    public string? Ip { get; set; }
 }
 
 public enum InboundStatus

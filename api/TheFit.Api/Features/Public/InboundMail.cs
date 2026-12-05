@@ -13,16 +13,16 @@ namespace TheFit.Api.Features.Public;
 
 /// <summary>
 /// Mail sent to the site's address (lienhe@…) is received by Resend (the domain's MX points there), which calls
-/// POST /api/public/inbound-email. The email is checked and forwarded to the owner's own mailbox with "Reply" going
-/// straight back to the sender, so nobody has to log in to a separate mailbox. Everything is listed in the admin
-/// (Hộp thư → Email), where held or spam emails can still be forwarded.
-/// Needs Mail:ResendWebhookSecret (the webhook's signing secret) and a Resend API key allowed to read received emails.
+/// POST /api/public/inbound-email. The email is checked and forwarded to the ForwardEmails list with "Reply" going
+/// straight back to the sender. When ForwardEmails is empty, emails are kept safely in Hộp thư → Email without forwarding.
+/// Held/spam alerts are omitted so notifications stay quiet; blocked inbound spam increments SiteStats.
 /// </summary>
 public sealed partial class InboundMail(
     IConfiguration config, IHttpClientFactory http, Mailer mailer, AlertLog alerts, TimeProvider clock, ILogger<InboundMail> logger)
 {
     /// <summary>Larger originals are forwarded without the files that don't fit (Resend takes 40 MB, base64 included).</summary>
     public const int MaxAttachmentBytes = 25 * 1024 * 1024;
+    private const int MaxWebhookBytes = 1_000_000;
     private const int MaxRawBytes = 30 * 1024 * 1024;
     private const int PerSenderPerHour = 5;
 
@@ -37,9 +37,11 @@ public sealed partial class InboundMail(
             var secret = inbound.WebhookSecret;
             if (string.IsNullOrWhiteSpace(secret)) return Results.NotFound();
 
-            if (ctx.Request.ContentLength > 1_000_000) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
-            using var reader = new StreamReader(ctx.Request.Body, Encoding.UTF8);
-            var body = await reader.ReadToEndAsync(ct);
+            if (ctx.Request.ContentLength > MaxWebhookBytes) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+            var bodyBytes = await ReadUpToAsync(ctx.Request.Body, MaxWebhookBytes, ct);
+            if (bodyBytes is null) return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+
+            var body = Encoding.UTF8.GetString(bodyBytes);
             var h = ctx.Request.Headers;
             if (!WebhookSignature.IsValid(secret, h["svix-id"], h["svix-timestamp"], h["svix-signature"], body, inbound.Now))
                 return Results.Unauthorized();
@@ -85,11 +87,20 @@ public sealed partial class InboundMail(
         email.Reason = reason;
         email.Raw = raw is { Length: <= MaxRawBytes } ? raw : null; // dropped once forwarded
         db.InboundEmails.Add(email);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            if (await db.InboundEmails.AsNoTracking().AnyAsync(x => x.ResendId == resendId, ct))
+                return Results.Ok();
+            throw;
+        }
 
         if (status == InboundStatus.Forwarded)
         {
-            var (sent, error) = await ForwardAsync(email, message, settings, setup, ct);
+            var (sent, error) = await ForwardAsync(email, message, settings, ct);
             if (sent) email.Raw = null;
             else
             {
@@ -101,15 +112,9 @@ public sealed partial class InboundMail(
             }
             await db.SaveChangesAsync(ct);
         }
-        else if (status == InboundStatus.Held)
-        {
-            await alerts.RaiseAsync("inbound-held", AlertLevel.Warning, $"Có email gửi tới {email.ToAddress} đang chờ bạn xem",
-                $"Email chưa được chuyển tiếp vì: {reason} Xem ở Hộp thư → Email, bấm \"Chuyển tiếp\" nếu cần.", email.FromAddress);
-        }
         else if (status == InboundStatus.Spam)
         {
-            await alerts.RaiseAsync("inbound-spam", AlertLevel.Info, $"Đã chặn email rác gửi tới {email.ToAddress}",
-                "Không cần làm gì. Email rác được giữ 30 ngày ở Hộp thư → Email, phòng khi chặn nhầm.", email.FromAddress);
+            await StatEndpoint.RecordSpamAsync(db, clock, "email", ct);
         }
 
         await CleanUpAsync(db, ct);
@@ -124,7 +129,7 @@ public sealed partial class InboundMail(
         try { message = await MimeMessage.LoadAsync(new MemoryStream(email.Raw), ct); }
         catch (FormatException) { return "Bản gốc của email này bị hỏng nên không chuyển tiếp được. Hãy nhờ người gửi gửi lại."; }
         var settings = await db.EmailSettings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct) ?? new EmailSettings();
-        var (sent, error) = await ForwardAsync(email, message, settings, await mailer.LoadSetupAsync(ct), ct);
+        var (sent, error) = await ForwardAsync(email, message, settings, ct);
         if (!sent) return error;
         email.Status = InboundStatus.Forwarded;
         email.Reason = null;
@@ -132,14 +137,13 @@ public sealed partial class InboundMail(
         return null;
     }
 
-    /// <summary>Forward list from the admin; empty means the "new customer" list.</summary>
-    public static IReadOnlyList<string> ForwardList(EmailSettings settings, MailSetup setup) =>
-        settings.ForwardEmails is { Count: > 0 } list ? list : setup.Owner;
+    /// <summary>Forward list from the admin Email page; empty means nobody (emails stay held in Inbox).</summary>
+    public static IReadOnlyList<string> ForwardList(EmailSettings settings) => settings.ForwardEmails;
 
     private async Task<(InboundStatus, string?)> DecideAsync(InboundEmail email, MimeMessage message, IReadOnlyList<string> recipients,
         string ownAddress, EmailSettings settings, AppDbContext db, CancellationToken ct)
     {
-        var from = email.FromAddress.ToLowerInvariant();
+        var from = email.FromAddress.Trim().ToLowerInvariant();
         if (IsBlocked(from, settings.BlockedSenders)) return (InboundStatus.Spam, "Người gửi nằm trong danh sách chặn.");
 
         var verdict = ParseChecks(email.Checks);
@@ -158,13 +162,16 @@ public sealed partial class InboundMail(
             return (InboundStatus.Held, $"Gửi tới {email.ToAddress}, không phải {ownAddress}.");
 
         var hourAgo = clock.GetUtcNow().AddHours(-1);
-        if (await db.InboundEmails.CountAsync(x => x.FromAddress == email.FromAddress && x.CreatedAt > hourAgo, ct) >= PerSenderPerHour)
+        if (await db.InboundEmails.CountAsync(x => x.FromAddress.ToLower() == from && x.CreatedAt > hourAgo, ct) >= PerSenderPerHour)
             return (InboundStatus.Held, $"Người gửi này đã gửi hơn {PerSenderPerHour} email trong 1 giờ.");
 
         var todayStart = TodayStartUtc();
         var forwardedToday = await db.InboundEmails.CountAsync(x => x.Status == InboundStatus.Forwarded && x.ForwardedAt >= todayStart, ct);
         if (forwardedToday >= Math.Max(1, settings.InboundDailyLimit))
             return (InboundStatus.Held, $"Đã chuyển tiếp đủ {settings.InboundDailyLimit} email hôm nay (giới hạn mỗi ngày).");
+
+        if (ForwardList(settings).Count == 0)
+            return (InboundStatus.Held, "Chưa cài email nhận chuyển tiếp. Thêm địa chỉ nhận ở trang Email.");
 
         return (InboundStatus.Forwarded, null);
     }
@@ -176,9 +183,9 @@ public sealed partial class InboundMail(
         return new DateTimeOffset(local.Date, local.Offset).ToUniversalTime();
     }
 
-    private async Task<(bool, string?)> ForwardAsync(InboundEmail email, MimeMessage message, EmailSettings settings, MailSetup setup, CancellationToken ct)
+    private async Task<(bool, string?)> ForwardAsync(InboundEmail email, MimeMessage message, EmailSettings settings, CancellationToken ct)
     {
-        var to = ForwardList(settings, setup);
+        var to = ForwardList(settings);
         if (to.Count == 0) return (false, "Chưa có email nhận chuyển tiếp. Thêm ở trang Email.");
 
         var files = new List<MailAttachment>();
@@ -234,7 +241,7 @@ public sealed partial class InboundMail(
             var noAccess = response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden;
             logger.LogWarning("Could not read received email {Id} from Resend: {Status} {Reason}", id, (int)response.StatusCode, reason);
             await alerts.RaiseAsync("inbound-fetch", AlertLevel.Critical,
-                noAccess ? "Trang web chưa đọc được email gửi tới lienhe@ (khoá Resend thiếu quyền)" : "Trang web chưa đọc được email gửi tới lienhe@",
+                noAccess ? "Trang web chưa đọc được email gửi tới lienhe@ (khóa Resend thiếu quyền)" : "Trang web chưa đọc được email gửi tới lienhe@",
                 noAccess
                     ? "Trong Resend, tạo API key loại \"Full access\" rồi thay biến Mail__ResendApiKey trên Railway. Resend tự gửi lại email trong vài giờ tới, không mất email."
                     : "Resend sẽ tự thử lại trong vài giờ tới. Nếu thông báo này lặp lại, báo người làm web.",
@@ -256,7 +263,10 @@ public sealed partial class InboundMail(
             {
                 using var file = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
                 if (file.IsSuccessStatusCode && file.Content.Headers.ContentLength is null or <= MaxRawBytes)
-                    raw = await file.Content.ReadAsByteArrayAsync(ct);
+                {
+                    await using var stream = await file.Content.ReadAsStreamAsync(ct);
+                    raw = await ReadUpToAsync(stream, MaxRawBytes, ct);
+                }
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             {
@@ -277,6 +287,19 @@ public sealed partial class InboundMail(
         using var rebuilt = new MemoryStream();
         await built.WriteToAsync(rebuilt, ct);
         return (built, rebuilt.ToArray(), checks);
+    }
+
+    private static async Task<byte[]?> ReadUpToAsync(Stream stream, int maxBytes, CancellationToken ct)
+    {
+        using var ms = new MemoryStream();
+        var buffer = new byte[Math.Min(81920, maxBytes)];
+        int read;
+        while ((read = await stream.ReadAsync(buffer.AsMemory(0, Math.Min(buffer.Length, maxBytes - (int)ms.Length + 1)), ct)) > 0)
+        {
+            if (ms.Length + read > maxBytes) return null;
+            ms.Write(buffer, 0, read);
+        }
+        return ms.ToArray();
     }
 
     /// <summary>Files and inline images. Forwarded emails (message/rfc822) are attached as .eml.</summary>

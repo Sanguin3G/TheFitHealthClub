@@ -8,6 +8,8 @@ namespace TheFit.Api.Features.Public;
 /// POST /api/public/review (multipart form): a member writes a review on the website, optionally with up to 3 photos
 /// and an email / phone the owner can use to check it's genuine (never shown publicly, masked in emails).
 /// Behind Turnstile, a honeypot and a per-IP limit; hidden until the owner approves it.
+/// Per-review emails and alerts are suppressed to keep noise down; ReportScheduler sends a calm reminder when enough
+/// reviews accumulate or wait too long.
 /// </summary>
 public static class ReviewEndpoint
 {
@@ -20,12 +22,12 @@ public static class ReviewEndpoint
 
     private static async Task<IResult> Submit(
         IFormCollection fields, HttpContext http, AppDbContext db, ITurnstile turnstile,
-        Mailer mailer, AlertLog alerts, MediaPaths media, TimeProvider clock, CancellationToken ct)
+        MediaPaths media, TimeProvider clock, CancellationToken ct)
     {
         var form = new ReviewForm(fields["authorName"], int.TryParse(fields["rating"], out var stars) ? stars : 0, fields["text"],
             fields["language"], fields["email"], fields["phone"], fields["shortName"] == "true", fields["website"], fields["token"]);
         var photos = fields.Files;
-        if (!string.IsNullOrEmpty(form.Website)) { await VisitorForms.SpamAsync(alerts, http); return Results.Ok(); } // honeypot
+        if (!string.IsNullOrEmpty(form.Website)) { await VisitorForms.SpamAsync(db, clock, ct); return Results.Ok(); } // honeypot
 
         var errors = new Dictionary<string, string[]>();
         var name = form.AuthorName?.Trim() ?? "";
@@ -40,7 +42,7 @@ public static class ReviewEndpoint
         if (errors.Count > 0) return Results.ValidationProblem(errors);
 
         if (!await turnstile.VerifyAsync(form.Token, http.Connection.RemoteIpAddress?.ToString(), ct))
-            return await VisitorForms.RejectBotAsync(alerts, http);
+            return await VisitorForms.RejectBotAsync(db, clock, ct);
 
         // Photos only after the visitor proved to be a person.
         var (urls, photoError) = media.SaveVisitorPhotos(photos, isPrivate: false);
@@ -57,19 +59,6 @@ public static class ReviewEndpoint
         db.Reviews.Add(review);
         await db.SaveChangesAsync(ct);
 
-        await alerts.RaiseAsync("new-review", AlertLevel.Info, "Có đánh giá mới đang chờ duyệt",
-            "Mở Đánh giá, đọc rồi bấm Duyệt để hiện lên trang, hoặc xoá nếu là spam.", $"{review.Rating} sao · {review.PhotoUrls.Count} ảnh");
-        mailer.SendInBackground(MailGroup.Owner,
-            $"Đánh giá mới chờ duyệt: {review.AuthorName} · {new string('★', review.Rating)}",
-            $"""
-            {review.AuthorName} vừa viết đánh giá {review.Rating}/5 sao trên trang web{(review.PhotoUrls.Count > 0 ? $", kèm {review.PhotoUrls.Count} ảnh" : "")}:
-
-            "{review.Text}"
-
-            Liên hệ (đã che bớt, xem đầy đủ trong trang quản trị): {Redact.Email(email) ?? "—"} · {Redact.Phone(phone) ?? "—"}
-
-            Đánh giá đang ẩn. Vào trang quản trị → Đánh giá để duyệt (hiện lên trang) hoặc xoá.
-            """);
         return Results.Ok();
     }
 }
@@ -77,14 +66,12 @@ public static class ReviewEndpoint
 /// <summary>Shared bits of the visitor forms (review, problem report).</summary>
 public static class VisitorForms
 {
-    public static Task SpamAsync(AlertLog alerts, HttpContext http) =>
-        alerts.RaiseAsync("spam-blocked", AlertLevel.Info, "Đã tự động chặn tin rác từ máy (bot)",
-            "Không cần làm gì. Đây là các lần gửi biểu mẫu bị chặn vì không qua bước kiểm tra chống spam.",
-            $"{http.Request.Path} · {AlertLog.Who(http)}");
+    public static Task SpamAsync(AppDbContext db, TimeProvider clock, CancellationToken ct = default) =>
+        StatEndpoint.RecordSpamAsync(db, clock, "form", ct);
 
-    public static async Task<IResult> RejectBotAsync(AlertLog alerts, HttpContext http)
+    public static async Task<IResult> RejectBotAsync(AppDbContext db, TimeProvider clock, CancellationToken ct = default)
     {
-        await SpamAsync(alerts, http);
+        await SpamAsync(db, clock, ct);
         return Results.ValidationProblem(new Dictionary<string, string[]> { ["token"] = ["Verification failed. Please try again."] });
     }
 

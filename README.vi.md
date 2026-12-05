@@ -33,7 +33,7 @@ cd web && npm install && npm run dev
 ```
 
 WSL sẽ tắt Debian (và các container) khi không còn gì kết nối: giữ một terminal mở với `wsl -d Debian`.
-Lần chạy API đầu tiên sẽ tạo database và nạp `seed/content.json`; muốn nạp lại seed thì xoá database (`dotnet ef database drop -f` trong `api/TheFit.Api`) rồi chạy lại API.
+Lần chạy API đầu tiên sẽ tạo database và nạp `seed/content.json`; muốn nạp lại seed thì xóa database (`dotnet ef database drop -f` trong `api/TheFit.Api`) rồi chạy lại API.
 Chạy bản production thay thế: `docker compose --profile full up -d --build` → http://localhost:3101.
 
 ## Trang quản trị
@@ -42,13 +42,14 @@ http://localhost:3100/admin. Không có đăng ký: tài khoản chủ được 
 
 - Trên máy: lưu trong .NET user-secrets (ngoài repo). Xem bằng `dotnet user-secrets list --project api/TheFit.Api`.
 - Production: đặt `Admin__Email`, `Admin__Password` (và `Media__Root=/data/media` trên volume) cho service API.
-- Sai mật khẩu 5 lần sẽ khoá 15 phút; có thể bật xác thực 2 bước ở mục *Tài khoản*.
-- Mục *Thông báo* ghi lại đăng nhập, tin rác bị chặn, truy cập dồn dập và lỗi máy chủ (kèm mã lỗi, cũng có trong log API). Lỗi nghiêm trọng được gửi email cho người phát triển.
+- Sai mật khẩu 5 lần sẽ khóa 15 phút; mỗi tài khoản có thể tự đổi tên hiển thị, mật khẩu và bật xác thực 2 bước ở mục *Tài khoản*.
+- Mục *Bảo mật* (Chủ phòng tập & Người phát triển) xem tổng quan an toàn, nhật ký đăng nhập 90 ngày, thêm/sửa tài khoản quản trị với phân quyền (`Owner`, `Developer`, `Staff`) và chỉnh ngưỡng cảnh báo chống spam.
+- Mục *Thông báo* chỉ giữ những cảnh báo thực sự khẩn cấp hoặc cần xử lý (sai mật khẩu nhiều lần, khóa tài khoản, tắt 2 bước, chặn quét tốc độ cao ≥ 20 lượt/24h, lỗi chuyển tiếp email và lỗi máy chủ, tự gộp theo 24 giờ). Đăng nhập bình thường, khách hỏi, đánh giá và tin rác được gom gọn ở *Bảo mật*, *Hộp thư*, *Đánh giá* và *Báo cáo*.
 - Mục *Báo cáo & Xuất file* xem thống kê tuần/tháng, tải file Excel (`.xlsx`) / CSV và hẹn giờ gửi báo cáo định kỳ tới các email đã cấu hình khi đã cài gửi email (xem bên dưới).
 
 ## Biểu mẫu của khách và email
 
-Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (miễn phí), một ô bẫy ẩn và giới hạn theo IP (5 lần / 10 phút). Trên máy dùng khoá thử của Cloudflare và Mailpit (http://localhost:8026). Trang *Chính sách bảo mật* (`/chinh-sach-bao-mat`) giải thích dữ liệu thu thập theo Nghị định 13/2023/NĐ-CP, và bài đăng mạng xã hội ở `/tin-tuc` chỉ tải trình phát bên thứ ba khi khách bấm xem.
+Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) (miễn phí), một ô bẫy ẩn và giới hạn theo IP (5 lần / 10 phút). Trên máy dùng khóa thử của Cloudflare và Mailpit (http://localhost:8026). Trang *Chính sách bảo mật* (`/chinh-sach-bao-mat`) giải thích dữ liệu thu thập theo Nghị định 13/2023/NĐ-CP, và bài đăng mạng xã hội ở `/tin-tuc` chỉ tải trình phát bên thứ ba khi khách bấm xem.
 
 | Cấu hình production | Service | Giá trị |
 | --- | --- | --- |
@@ -57,8 +58,8 @@ Biểu mẫu hỏi tư vấn, đánh giá và báo lỗi dùng [Cloudflare Turns
 | `Mail__ResendApiKey`, `Mail__From` | API | [Resend](https://resend.com) (miễn phí: 3.000 email/tháng, 100 email/ngày). Dùng trên Railway vì gói Hobby chặn SMTP. `Mail__From` phải thuộc tên miền đã xác minh trong Resend, ví dụ `The Fit <lienhe@thefit.com.vn>` |
 | `Mail__ResendWebhookSecret` | API | Mã ký (`whsec_…`) của webhook Resend cho sự kiện `email.received` → `https://www.thefit.com.vn/api/public/inbound-email`. Bật việc nhận email gửi tới `lienhe@`: mỗi email được kiểm tra (người gửi bị chặn, SPF/DKIM/DMARC, thư tự động, giới hạn mỗi ngày) rồi chuyển tiếp tới danh sách ở trang *Email* trong quản trị; bấm Trả lời là trả lời thẳng cho người gửi. Cần bật Receiving cho tên miền trong Resend (bản ghi MX của nó) và API key loại **Full access** |
 | `Mail__Host`, `Mail__Port`, `Mail__User`, `Mail__Password` | API | Máy chủ SMTP bất kỳ thay cho Resend (Mailpit trên máy, hoặc Railway Pro) |
-| `Mail__To` | API | Email mặc định nhận khách hỏi tư vấn, đánh giá mới, cho tới khi thêm email ở trang *Email* trong trang quản trị |
-| `Mail__DevTo` | API | Email mặc định nhận báo lỗi và cảnh báo nghiêm trọng (trang *Email* cũng thay được) |
+| `Mail__To` | API | Email nhận gợi ý ban đầu (tự chép một lần vào trang *Email* khi khởi động lần đầu; sau đó để trống danh sách nghĩa là không gửi cho ai) |
+| `Mail__DevTo` | API | Email nhận báo lỗi gợi ý ban đầu (chép một lần tương tự; để trống = không gửi cho ai). Quy tắc mặc định trên trang *Email* tự giảm làm phiền (giữ tin ban đêm, gộp nhắc đánh giá, giãn cách cảnh báo lỗi — có thể mở *"Tùy chỉnh thêm"* để chỉnh) |
 
 Ảnh kèm đánh giá công khai dưới `/media`; ảnh chụp màn hình báo lỗi nằm ở `private-media` cạnh thư mục media (cùng volume) và chỉ xem được trong trang quản trị. Số điện thoại, email của khách không bao giờ công khai, và được che trong email và trang quản trị cho tới khi bấm "Hiện".
 
@@ -85,9 +86,9 @@ Dự án `the-fit`, môi trường `production`, đặt tại Singapore, tự tr
 | `Postgres` | template của Railway | chỉ mạng nội bộ |
 
 `web`: `NUXT_API_BASE=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_PUBLIC_SITE_URL`, `NUXT_PUBLIC_TURNSTILE_SITE_KEY`, `NUXT_SITE_ENV` (`staging` để Google không lập chỉ mục khi còn dùng địa chỉ `*.up.railway.app`; đổi sang `production` khi có tên miền thật).
-`api`: `ConnectionStrings__Default` (ghép từ biến của Postgres), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Mật khẩu và khoá chỉ nằm trong biến của Railway, không bao giờ nằm trong repo.
+`api`: `ConnectionStrings__Default` (ghép từ biến của Postgres), `Media__Root=/data/media`, `Admin__*`, `Turnstile__SecretKey`, `Mail__*`. Mật khẩu và khóa chỉ nằm trong biến của Railway, không bao giờ nằm trong repo.
 
-**Không vào được trang quản trị** (quên mật khẩu, mất cả điện thoại Xác minh 2 bước lẫn mã khôi phục): trên service `api` đặt `Admin__ResetPassword` là mật khẩu mới (`Admin__Email` đúng tài khoản) rồi deploy lại. Khi khởi động, API đặt mật khẩu mới cho tài khoản đó, tắt Xác minh 2 bước, gỡ khoá đăng nhập, đăng xuất mọi thiết bị và báo trong mục Thông báo. Việc này chỉ chạy một lần; sau đó xoá biến, đăng nhập, đổi mật khẩu và bật lại Xác minh 2 bước.
+**Không vào được trang quản trị** (quên mật khẩu, mất cả điện thoại Xác minh 2 bước lẫn mã khôi phục): trên service `api` đặt `Admin__ResetPassword` là mật khẩu mới (`Admin__Email` đúng tài khoản) rồi deploy lại. Khi khởi động, API đặt mật khẩu mới cho tài khoản đó, tắt Xác minh 2 bước, gỡ khóa đăng nhập, đăng xuất mọi thiết bị và báo trong mục Thông báo. Việc này chỉ chạy một lần; sau đó xóa biến, đăng nhập, đổi mật khẩu và bật lại Xác minh 2 bước.
 
 **Kiểm tra tự động:** mỗi pull request vào `develop` hoặc `main` chạy test của API (trên một Postgres tạm) và kiểm tra kiểu + build trang web (`.github/workflows/checks.yml`).
 
@@ -102,7 +103,7 @@ Môi trường `staging` trong cùng dự án tự triển khai `develop` mỗi 
 | `api-staging` | `develop`, `api/Dockerfile` | chỉ mạng nội bộ (`api-staging.railway.internal`); volume `api-staging-media` ở `/data` |
 | `Postgres-zDEl` | template của Railway | cơ sở dữ liệu riêng, tách khỏi bản thật |
 
-`web-staging`: `NUXT_API_BASE=http://${{api-staging.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_SITE_ENV=staging` (không cho Google lập chỉ mục), khoá thử Turnstile luôn qua của Cloudflare.
-`api-staging`: khoá bí mật Turnstile thử tương ứng, tài khoản `Admin__*` riêng và không có `Mail__*`, nên khi thử không gửi email cho khách thật.
+`web-staging`: `NUXT_API_BASE=http://${{api-staging.RAILWAY_PRIVATE_DOMAIN}}:8080`, `NUXT_SITE_ENV=staging` (không cho Google lập chỉ mục), khóa thử Turnstile luôn qua của Cloudflare.
+`api-staging`: khóa bí mật Turnstile thử tương ứng, tài khoản `Admin__*` riêng và không có `Mail__*`, nên khi thử không gửi email cho khách thật.
 
 Tự triển khai cần **cài đặt Railway GitHub App** cho repo (GitHub → Settings → Applications → Installed GitHub Apps → Railway), không chỉ cấp quyền. Nếu thiếu, Railway vẫn build khi được yêu cầu nhưng không tự chạy khi merge.

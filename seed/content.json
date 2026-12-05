@@ -73,7 +73,7 @@
     "longitude": 107.0077779,
     "googleMapsUrl": "https://maps.google.com/?cid=17417658999600818406",
     "logoUrl": "/media/logo.webp",
-    "heroImageUrl": "/media/gym-floor.webp",
+    "heroSlides": [{ "url": "/media/gym-floor.webp", "focus": "left" }],
     "shareImageUrl": "/media/share-cover.webp",
     "openingHours": [
       {
