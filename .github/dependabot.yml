@@ -1,0 +1,35 @@
+# Monthly update proposals as pull requests into develop (staging first, like any other change).
+# Mostly for security patches: Microsoft ships them on the second Tuesday of each month.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /api
+    target-branch: develop
+    schedule: { interval: monthly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: nuget
+    directory: /api
+    target-branch: develop
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
+    groups:
+      dotnet:
+        patterns: ["*"]
+        update-types: ["patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: npm
+    directory: /web
+    target-branch: develop
+    schedule: { interval: monthly }
+    open-pull-requests-limit: 3
+    groups:
+      web-patches:
+        patterns: ["*"]
+        update-types: ["patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
