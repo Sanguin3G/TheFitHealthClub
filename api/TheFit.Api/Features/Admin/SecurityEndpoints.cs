@@ -30,7 +30,9 @@ public static class SecurityEndpoints
         int BlockedSendersCount,
         int UnreadCriticalAlerts,
         SecuritySettingsDto Settings,
-        List<SecurityEvent> Events);
+        List<SecurityEvent> Events,
+        DateTimeOffset? LastBackupAt = null,
+        string? LastBackupBy = null);
 
     public sealed record UpdateSecuritySettingsRequest(
         int WrongPasswordAlertThreshold,
@@ -62,6 +64,7 @@ public static class SecurityEndpoints
         g.MapPost("/accounts", CreateAccount);
         g.MapPut("/accounts/{id}", UpdateAccount);
         g.MapDelete("/accounts/{id}", DeleteAccount);
+        g.MapBackupEndpoint();
     }
 
     private static async Task<IResult> GetOverview(AppDbContext db, UserManager<AppUser> users, TimeProvider clock, CancellationToken ct)
@@ -81,6 +84,8 @@ public static class SecurityEndpoints
         var lockedCount = allUsers.Count(u => u.LockoutEnabled && u.LockoutEnd > now);
         var twoFactorCount = allUsers.Count(u => u.TwoFactorEnabled);
         var events = await db.SecurityEvents.AsNoTracking().OrderByDescending(e => e.At).Take(60).ToListAsync(ct);
+        var lastBackup = await db.SecurityEvents.AsNoTracking().Where(e => e.Kind == BackupEndpoint.EventKind)
+            .OrderByDescending(e => e.At).FirstOrDefaultAsync(ct);
 
         return Results.Ok(new SecurityOverviewDto(
             formSpam7d,
@@ -98,7 +103,9 @@ public static class SecurityEndpoints
                 settings.SecurityNotifyOwner,
                 settings.SecurityNotifyDeveloper,
                 settings.AccountActivityEmails),
-            events));
+            events,
+            lastBackup?.At,
+            lastBackup?.ActorName));
     }
 
     private static async Task<IResult> UpdateSettings(

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace TheFit.Api.Tests;
 
-public sealed class SecurityAndAccountsTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed partial class SecurityAndAccountsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private async Task<HttpClient> SignedInAsync(string email, string password, int ipOctet = 10)
     {
@@ -124,8 +124,7 @@ public sealed class OwnerGuardTests(NotificationsApiFactory factory) : IClassFix
             notifyEmails = new[] { "owner@gmail.test" },
             alertEmails = new[] { "dev@gmail.test" },
         })).EnsureSuccessStatusCode();
-        var count = -1; // let the sign-in email (new device) land, then start from an empty outbox
-        while (count != factory.Resend.Sent.Count) { count = factory.Resend.Sent.Count; await Task.Delay(300); }
+        await factory.MailSettledAsync(); // let the sign-in email (new device) land, then start from an empty outbox
         while (factory.Resend.Sent.TryDequeue(out _)) { }
 
         // A new admin account shows in Thông báo and is emailed to the developer only (recommended default).
