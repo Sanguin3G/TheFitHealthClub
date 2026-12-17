@@ -44,6 +44,7 @@ http://localhost:3100/admin. Không có đăng ký: tài khoản chủ được 
 - Production: đặt `Admin__Email`, `Admin__Password` (và `Media__Root=/data/media` trên volume) cho service API.
 - Sai mật khẩu 5 lần sẽ khóa 15 phút; mỗi tài khoản có thể tự đổi tên hiển thị, mật khẩu và bật xác thực 2 bước ở mục *Tài khoản*.
 - Mục *Bảo mật* (Chủ phòng tập & Người phát triển) xem tổng quan an toàn, nhật ký đăng nhập 90 ngày, thêm/sửa tài khoản quản trị với phân quyền (`Owner`, `Developer`, `Staff`) và chỉnh ngưỡng cảnh báo chống spam.
+- *Bảo mật → Sao lưu dữ liệu* tải một file `.zip` gồm toàn bộ dữ liệu (JSON) và mọi ảnh (không gồm mật khẩu quản trị và khóa đăng nhập). Gói Railway Hobby không có sao lưu tự động, nên chủ phòng tập cất bản sao mỗi tháng vào Google Drive riêng; email báo cáo sẽ nhắc khi bản gần nhất quá 30 ngày. Khôi phục cần người phát triển: nạp `du-lieu/*.json` và chép `anh/` vào `Media__Root`.
 - Mục *Thông báo* chỉ giữ những cảnh báo thực sự khẩn cấp hoặc cần xử lý (sai mật khẩu nhiều lần, khóa tài khoản, tắt 2 bước, chặn quét tốc độ cao ≥ 20 lượt/24h, lỗi chuyển tiếp email và lỗi máy chủ, tự gộp theo 24 giờ). Đăng nhập bình thường, khách hỏi, đánh giá và tin rác được gom gọn ở *Bảo mật*, *Hộp thư*, *Đánh giá* và *Báo cáo*.
 - Mục *Báo cáo & Xuất file* xem thống kê tuần/tháng, tải file Excel (`.xlsx`) / CSV và hẹn giờ gửi báo cáo định kỳ tới các email đã cấu hình khi đã cài gửi email (xem bên dưới).
 

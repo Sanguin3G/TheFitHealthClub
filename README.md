@@ -44,6 +44,7 @@ http://localhost:3100/admin. There is no sign-up: the owner account is created o
 - Production: set `Admin__Email`, `Admin__Password` (and `Media__Root=/data/media` on a volume) on the API service.
 - Sign-in locks for 15 minutes after 5 wrong passwords; each user can update their display name, password, and 2-step verification under *Tài khoản*.
 - *Bảo mật* (Owner & Developer) tracks the 90-day sign-in & security event log, manages additional admin accounts/roles (`Owner`, `Developer`, `Staff`), and configures anti-spam alert thresholds.
+- *Bảo mật → Sao lưu dữ liệu* downloads one `.zip` with every table as JSON plus all photos (no admin passwords or sign-in keys). The Railway Hobby plan has no automatic volume backups, so the owner keeps monthly copies in their own Google Drive; the báo cáo email adds a to-do when the last copy is over 30 days old. Restoring is a developer job: import `du-lieu/*.json` and copy `anh/` to `Media__Root`.
 - *Thông báo* stays clean for urgent security or technical failures only (3+ wrong passwords, lockouts, 2FA/reset events, sustained ≥ 20 rate-limit floods, forward failures and server errors, grouped per 24 hours). Routine sign-ins, enquiries, pending reviews and blocked spam stay in *Bảo mật*, *Hộp thư*, *Đánh giá* and *Báo cáo*.
 - *Báo cáo & Xuất file* previews weekly/monthly stats, exports Excel (`.xlsx`) / CSV files, and schedules automated email summaries to configured owner/manager addresses when email sending is set up (below).
 

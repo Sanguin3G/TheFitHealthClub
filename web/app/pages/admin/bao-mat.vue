@@ -65,7 +65,40 @@ async function load() {
   }
   finally { loading.value = false }
 }
-onMounted(load)
+onMounted(async () => {
+  await load()
+  // The báo cáo reminder links straight to the backup section; jump there once the page has its content.
+  if (useRoute().hash === '#sao-luu') document.getElementById('sao-luu')?.scrollIntoView({ block: 'start' })
+})
+
+// ── Backup: one .zip with all data and photos, for the owner's Google Drive (no automatic backups on the hosting plan) ──
+const BACKUP_REMIND_DAYS = 30
+const backingUp = ref(false)
+const backupDue = computed(() => {
+  const at = overview.value?.lastBackupAt
+  return !at || Date.now() - new Date(at).getTime() > BACKUP_REMIND_DAYS * 86_400_000
+})
+
+async function downloadBackup() {
+  backingUp.value = true
+  try {
+    const blob = await $fetch<Blob>('/api/admin/security/backup', { responseType: 'blob' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `thefit-sao-luu-${new Date().toLocaleDateString('sv-SE')}.zip`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    toast.add({ severity: 'success', summary: 'Đã tải bản sao lưu', detail: 'Hãy cất file vào Google Drive (thư mục riêng, không chia sẻ).', life: 6000 })
+    await load()
+  }
+  catch (e) {
+    if ((e as { statusCode?: number }).statusCode === 401) return navigateTo('/admin/login')
+    const x = explain(e)
+    toast.add({ severity: 'error', summary: 'Chưa tải được bản sao lưu', detail: `${x.title}. ${x.detail}${x.code ? ` (mã ${x.code})` : ''}`, life: 8000 })
+  }
+  finally { backingUp.value = false }
+}
 
 async function saveSettings() {
   savingSettings.value = true
@@ -190,6 +223,7 @@ const eventIcon = (kind: string) => {
   if (kind === 'login') return 'ph:sign-in-duotone'
   if (kind.startsWith('2fa')) return 'ph:shield-check-duotone'
   if (kind.startsWith('account')) return 'ph:users-three-duotone'
+  if (kind === 'backup-downloaded') return 'ph:cloud-arrow-down-duotone'
   return 'ph:key-duotone'
 }
 
@@ -242,6 +276,20 @@ watchEffect(() => {
           <dd>{{ overview.lockedAccountsCount }}</dd>
         </div>
       </dl>
+    </section>
+
+    <!-- Backup download -->
+    <section id="sao-luu" class="panel">
+      <div class="panel__head">
+        <h2><Icon name="ph:cloud-arrow-down-duotone" /> Sao lưu dữ liệu</h2>
+        <PButton label="Tải bản sao lưu" size="small" :loading="backingUp" @click="downloadBackup"><template #icon><Icon name="ph:download-simple" /></template></PButton>
+      </div>
+      <p v-if="overview" class="backup-status">
+        <span class="chip" :class="backupDue ? 'chip--warn' : 'chip--good'">{{ backupDue ? 'Nên tải bản mới' : 'Đã sao lưu' }}</span>
+        <template v-if="overview.lastBackupAt">Bản gần nhất: {{ when(overview.lastBackupAt) }}<template v-if="overview.lastBackupBy"> · {{ overview.lastBackupBy }}</template></template>
+        <template v-else>Chưa tải bản sao lưu nào.</template>
+      </p>
+      <p class="muted">Một file .zip gồm yêu cầu tư vấn, đánh giá, nội dung trang web, hộp thư và toàn bộ ảnh (không gồm mật khẩu). Cất vào Google Drive riêng và tải bản mới mỗi tháng; báo cáo email sẽ nhắc khi đến hạn.</p>
     </section>
 
     <!-- 2. Admin Accounts & Roles -->
@@ -387,6 +435,8 @@ watchEffect(() => {
 .acc-row__meta { font-size: 0.82rem; word-break: break-word; }
 .chip--danger { background: color-mix(in srgb, #c0392b 16%, var(--surface)); color: #b42318; }
 html.dark .chip--danger { color: #f87171; }
+
+.backup-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.92rem; margin-bottom: 0.35rem; }
 
 .sec-flags { display: grid; gap: 0.45rem; }
 .flag-row { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.92rem; }
