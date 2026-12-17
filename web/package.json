@@ -19,7 +19,7 @@
     "@nuxt/icon": "^2.6.4",
     "@nuxt/image": "^2.2.1",
     "@nuxtjs/color-mode": "^4.1.0",
-    "@nuxtjs/i18n": "^10.7.0",
+    "@nuxtjs/i18n": "^10.8.0",
     "@nuxtjs/robots": "^7.1.0",
     "@nuxtjs/sitemap": "^9.2.0",
     "@primeuix/themes": "^1.2.5",
