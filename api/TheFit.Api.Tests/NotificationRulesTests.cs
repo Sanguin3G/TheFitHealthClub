@@ -59,7 +59,8 @@ public sealed class NotificationRulesTests(NotificationsApiFactory factory) : IC
         return client;
     }
 
-    private async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 2500)
+    // Generous: background emails can take a few seconds under a busy full run; returns as soon as the condition holds.
+    private async Task WaitUntilAsync(Func<bool> condition, int timeoutMs = 10_000)
     {
         var deadline = Environment.TickCount64 + timeoutMs;
         while (!condition() && Environment.TickCount64 < deadline) await Task.Delay(25);
@@ -265,11 +266,14 @@ public sealed class NotificationRulesTests(NotificationsApiFactory factory) : IC
         // Account activity emails back on the recommended default: the developer only.
         await using (var db = factory.CreateDbContext())
             await db.EmailSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.AccountActivityEmails, AccountActivityEmails.Developer));
+        // Let the sign-in's own background email land, then start from an empty outbox.
+        await factory.MailSettledAsync();
+        while (factory.Resend.Sent.TryDequeue(out _)) { }
 
         // Known device (admin already has the thefit_device cookie): signs in quietly, no alert, no email.
         (await admin.PostAsJsonAsync("/api/admin/auth/login", new { email = ApiFactory.AdminEmail, password = ApiFactory.AdminPassword, remember = false })).EnsureSuccessStatusCode();
-        await Task.Delay(150);
-        Assert.Empty(factory.Resend.Sent);
+        await factory.MailSettledAsync();
+        Assert.True(factory.Resend.Sent.IsEmpty, "Unexpected email: " + string.Join(" | ", factory.Resend.Sent.Select(m => (string?)m["subject"])));
         await using (var db = factory.CreateDbContext())
             Assert.DoesNotContain(db.Alerts, a => a.Kind == "login-new-device");
 

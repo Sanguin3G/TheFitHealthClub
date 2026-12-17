@@ -37,7 +37,9 @@ public sealed record ReportSummaryDto(
     int PreviousPageViews,
     int ContactClicks,
     List<NamedCount> TopPages,
-    List<NamedCount> ClicksByChannel);
+    List<NamedCount> ClicksByChannel,
+    DateTimeOffset? LastBackupAt = null,
+    bool BackupDue = false);
 
 public sealed record NamedCount(string Name, int Count);
 
@@ -128,6 +130,10 @@ public static class ReportBuilder
         var byChannel = clicks.GroupBy(x => x.Key).Select(g => new NamedCount(ChannelLabel(g.Key), g.Sum(x => x.Count)))
             .OrderByDescending(x => x.Count).ToList();
 
+        // No automatic backups on the hosting plan: nudge for a fresh download on Bảo mật once a month.
+        var lastBackup = await BackupEndpoint.LastBackupAtAsync(db, ct);
+        var backupDue = lastBackup is null || lastBackup < clock.GetUtcNow().AddDays(-BackupEndpoint.RemindAfterDays);
+
         var summary = new ReportSummaryDto(
             isMonthly ? "monthly" : "weekly",
             periodLabel,
@@ -160,7 +166,9 @@ public static class ReportBuilder
             stats.Where(x => x.Kind == "view" && x.Date < from).Sum(x => x.Count),
             clicks.Sum(x => x.Count),
             topPages,
-            byChannel);
+            byChannel,
+            lastBackup,
+            backupDue);
 
         var mailBrand = EmailBrand.From(site, siteUrl);
         var subject = $"[{mailBrand.Name}] {periodLabel}";
@@ -284,6 +292,10 @@ public static class ReportBuilder
         if (cfg.IncludeAlertsAndReports && s.OpenProblemReports > 0) todos.Add(new($"Xem {s.OpenProblemReports} báo lỗi chưa xử lý", "/admin/hop-thu?tab=bao-loi"));
         if (cfg.IncludeAlertsAndReports && s.UnreadCriticalAlerts > 0) todos.Add(new($"Xem {s.UnreadCriticalAlerts} cảnh báo khẩn", "/admin/thong-bao"));
         if (cfg.IncludeContentChecklist && s.UnconfirmedItems > 0) todos.Add(new($"Kiểm tra {s.UnconfirmedItems} mục còn nhãn Cần kiểm tra", "/admin"));
+        if (s.BackupDue)
+            todos.Add(new(s.LastBackupAt is { } last
+                ? $"Tải bản sao lưu mới (bản gần nhất: {last.ToOffset(TimeSpan.FromHours(7)):dd/MM/yyyy})"
+                : "Tải bản sao lưu dữ liệu để cất vào Google Drive", "/admin/bao-mat#sao-luu"));
 
         var c = new EmailComposer(brand, monthly ? "Báo cáo tháng" : "Báo cáo tuần", Headline(s, cfg, unit))
             .Title($"{(monthly ? "Tháng" : "Tuần")} qua ở {brand.Name}")

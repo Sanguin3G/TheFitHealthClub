@@ -21,6 +21,14 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly string _mediaRoot = Path.Combine(Path.GetTempPath(), $"thefit_media_{Guid.NewGuid():N}");
 
+    /// <summary>Waits until every background email has been composed and handed over, so outbox checks never race a late send.</summary>
+    public async Task MailSettledAsync(int timeoutMs = 15_000)
+    {
+        var mailer = Services.GetRequiredService<Mailer>();
+        var deadline = Environment.TickCount64 + timeoutMs;
+        while (mailer.InFlight > 0 && Environment.TickCount64 < deadline) await Task.Delay(25);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");

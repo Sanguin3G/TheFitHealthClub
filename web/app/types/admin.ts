@@ -276,6 +276,8 @@ export interface AdminSecurityOverview {
   unreadCriticalAlerts: number
   settings: SecuritySettings
   events: SecurityEvent[]
+  lastBackupAt: string | null
+  lastBackupBy: string | null
 }
 
 export interface AdminAccount {

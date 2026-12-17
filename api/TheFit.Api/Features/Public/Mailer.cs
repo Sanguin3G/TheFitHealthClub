@@ -211,7 +211,22 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
     }
 
     /// <summary>Doesn't hold up the visitor's request; a failed email is only logged.</summary>
-    public void SendInBackground(MailGroup group, string subject, string body, string? html = null) => _ = Task.Run(async () =>
+    private int _inFlight;
+
+    /// <summary>Background emails still being prepared or sent. Tests wait for zero instead of guessing with delays.</summary>
+    public int InFlight => Volatile.Read(ref _inFlight);
+
+    private void Background(Func<Task> work)
+    {
+        Interlocked.Increment(ref _inFlight);
+        _ = Task.Run(async () =>
+        {
+            try { await work(); }
+            finally { Interlocked.Decrement(ref _inFlight); }
+        });
+    }
+
+    public void SendInBackground(MailGroup group, string subject, string body, string? html = null) => Background(async () =>
     {
         if (!IsConfigured) return;
         try
@@ -227,7 +242,7 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
     });
 
     /// <summary>Same, for emails in the shared layout: the site's name, logo and contact details are read in the background too.</summary>
-    public void SendInBackground(MailGroup group, string subject, Func<EmailBrand, EmailContent> compose) => _ = Task.Run(async () =>
+    public void SendInBackground(MailGroup group, string subject, Func<EmailBrand, EmailContent> compose) => Background(async () =>
     {
         if (!IsConfigured) return;
         try
