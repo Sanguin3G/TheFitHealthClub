@@ -137,7 +137,7 @@ public sealed class OwnerGuardTests(NotificationsApiFactory factory) : IClassFix
             Assert.Contains(db.Alerts, a => a.Kind == "account-changed" && a.Title.Contains("Dev Bảo Trì"));
         // Matched by subject: the owner's own sign-in email (new device) may still be on its way.
         bool IsAccountMail(System.Text.Json.Nodes.JsonObject m) => ((string?)m["subject"])?.Contains("Dev Bảo Trì") == true;
-        var deadline = Environment.TickCount64 + 2500;
+        var deadline = Environment.TickCount64 + 10_000; // background email; generous under a busy full test run
         while (!factory.Resend.Sent.Any(IsAccountMail) && Environment.TickCount64 < deadline) await Task.Delay(25);
         var mail = Assert.Single(factory.Resend.Sent, IsAccountMail);
         Assert.Equal(["dev@gmail.test"], mail["to"]!.AsArray().Select(x => (string?)x));
