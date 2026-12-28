@@ -1,5 +1,7 @@
 # The Fit Gym & Pilates
 
+**Visit the site: [thefit.com.vn](https://thefit.com.vn)**
+
 **English** · [Tiếng Việt](README.vi.md)
 
 Website for a private gym and Pilates studio at Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
@@ -109,3 +111,7 @@ Address: https://web-staging-staging-0d68f7e3.up.railway.app (admin at `/admin`)
 `api-staging`: the matching Turnstile test secret, its own `Admin__*` sign-in and no `Mail__*`, so testing never emails real customers.
 
 Auto-deploy needs the **Railway GitHub App installed** on the repository (GitHub → Settings → Applications → Installed GitHub Apps → Railway), not only authorized. Without it Railway can still build on request but never reacts to a merge.
+
+## License
+
+The source is public to read, but no license is granted: all rights reserved. The name, logo and photos belong to The Fit.
