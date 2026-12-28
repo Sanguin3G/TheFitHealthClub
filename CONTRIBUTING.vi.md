@@ -5,7 +5,7 @@
 ## Nhánh
 
 ```
-main      ← bản chạy thật (thefit.vn). Chỉ nhận merge từ develop.
+main      ← bản chạy thật (thefit.com.vn). Chỉ nhận merge từ develop.
 develop   ← staging. Mọi thay đổi vào đây trước.
 feat/…  fix/…  chore/…  docs/…   ← nhánh ngắn hạn, tách từ develop
 hotfix/…  ← sửa gấp bản thật, tách từ main, merge vào cả main và develop
