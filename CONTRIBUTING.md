@@ -5,7 +5,7 @@
 ## Branches
 
 ```
-main      ← live site (thefit.vn). Merges from develop only.
+main      ← live site (thefit.com.vn). Merges from develop only.
 develop   ← staging. All work lands here first.
 feat/…  fix/…  chore/…  docs/…   ← short-lived, branched from develop
 hotfix/…  ← urgent live fix, from main, merged into main and develop

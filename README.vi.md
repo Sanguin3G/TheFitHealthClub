@@ -1,5 +1,7 @@
 # The Fit Gym & Pilates
 
+**Xem trang web: [thefit.com.vn](https://thefit.com.vn)**
+
 [English](README.md) · **Tiếng Việt**
 
 Website cho phòng tập gym và Pilates riêng tư tại Shop House K8, Green Bay Premium, Bãi Cháy, Hạ Long.
@@ -109,3 +111,7 @@ Môi trường `staging` trong cùng dự án tự triển khai `develop` mỗi 
 `api-staging`: khóa bí mật Turnstile thử tương ứng, tài khoản `Admin__*` riêng và không có `Mail__*`, nên khi thử không gửi email cho khách thật.
 
 Tự triển khai cần **cài đặt Railway GitHub App** cho repo (GitHub → Settings → Applications → Installed GitHub Apps → Railway), không chỉ cấp quyền. Nếu thiếu, Railway vẫn build khi được yêu cầu nhưng không tự chạy khi merge.
+
+## Giấy phép
+
+Mã nguồn công khai để xem, nhưng không kèm giấy phép sử dụng: giữ mọi quyền. Tên, logo và hình ảnh thuộc về The Fit.
