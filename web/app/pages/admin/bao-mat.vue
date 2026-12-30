@@ -25,12 +25,19 @@ const SECURITY_DEFAULTS = {
 }
 
 const settingsForm = ref({ ...SECURITY_DEFAULTS })
-const savingSettings = ref(false)
 const showSecurityRules = ref(false)
+
+const { dirty, mark } = useUnsaved(settingsForm, async () => {
+  const saved = await api.put<AdminSecurityOverview['settings']>('security/settings', settingsForm.value)
+  if (overview.value) overview.value.settings = saved
+  toast.add({ severity: 'success', summary: 'Đã lưu quy tắc bảo mật', life: 2500 })
+  void load() // the history below gains a line
+  return { ...saved }
+})
 
 function resetSecurityDefaults() {
   Object.assign(settingsForm.value, SECURITY_DEFAULTS)
-  toast.add({ severity: 'info', summary: 'Đã đặt lại theo mặc định gợi ý', detail: 'Bấm Lưu quy tắc bảo mật để áp dụng.', life: 3000 })
+  toast.add({ severity: 'info', summary: 'Đã đặt lại theo mặc định gợi ý', detail: 'Bấm Lưu để áp dụng.', life: 3000 })
 }
 
 const activityOptions: { value: AccountActivityEmails, label: string }[] = [
@@ -40,7 +47,7 @@ const activityOptions: { value: AccountActivityEmails, label: string }[] = [
 ]
 const activitySummary = computed(() => ({
   Developer: 'Email cho người phát triển.',
-  SecurityList: `Email cho .`,
+  SecurityList: 'Email cho cùng người nhận email khẩn cấp.',
   Off: 'Không gửi email.',
 })[settingsForm.value.accountActivityEmails])
 
@@ -60,7 +67,11 @@ async function load() {
       api.get<AdminAccount[]>('security/accounts'),
     ])
     overview.value = ov
-    settingsForm.value = { ...ov.settings }
+    // Also runs after an account change; rules being edited stay as they are.
+    if (!dirty.value) {
+      settingsForm.value = { ...ov.settings }
+      mark()
+    }
     accounts.value = acc
   }
   finally { loading.value = false }
@@ -100,18 +111,6 @@ async function downloadBackup() {
   finally { backingUp.value = false }
 }
 
-async function saveSettings() {
-  savingSettings.value = true
-  try {
-    const saved = await api.put<AdminSecurityOverview['settings']>('security/settings', settingsForm.value)
-    if (overview.value) overview.value.settings = saved
-    settingsForm.value = { ...saved }
-    toast.add({ severity: 'success', summary: 'Đã lưu quy tắc bảo mật', life: 2500 })
-    await load()
-  }
-  finally { savingSettings.value = false }
-}
-
 const roles: { value: AdminRole, label: string, hint: string }[] = [
   { value: 'Owner', label: 'Chủ phòng tập', hint: 'Toàn quyền mọi trang quản trị, bảo mật và tài khoản.' },
   { value: 'Developer', label: 'Người phát triển', hint: 'Toàn quyền kỹ thuật & nội dung; hiện rõ vai trò trong nhật ký bảo mật.' },
@@ -125,6 +124,7 @@ const dialogOpen = ref(false)
 const editing = ref<AdminAccount | null>(null)
 const form = ref({ name: '', email: '', role: 'Developer' as AdminRole, password: '', unlock: false })
 const accountBusy = ref(false)
+const closeAccount = useDraft(computed({ get: () => (dialogOpen.value ? form.value : null), set: (v) => { if (!v) dialogOpen.value = false } }))
 
 function openAdd() {
   editing.value = null
@@ -302,6 +302,7 @@ watchEffect(() => {
 
       <div v-if="accounts.length" class="acc-list">
         <div v-for="a in accounts" :key="a.id" class="acc-row">
+          <UserAvatar :avatar="a.avatar" />
           <div class="acc-row__info">
             <p class="acc-row__name">
               <strong>{{ a.name || a.email }}</strong>
@@ -361,7 +362,6 @@ watchEffect(() => {
           <PSelect v-model="settingsForm.accountActivityEmails" :options="activityOptions" option-label="label" option-value="value" fluid class="activity-select" />
         </AdminField>
         <div class="page__actions">
-          <PButton label="Lưu quy tắc bảo mật" :loading="savingSettings" @click="saveSettings"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
           <PButton label="Khôi phục mặc định" severity="secondary" outlined @click="resetSecurityDefaults"><template #icon><Icon name="ph:arrow-counter-clockwise" /></template></PButton>
         </div>
       </div>
@@ -391,7 +391,7 @@ watchEffect(() => {
     </section>
 
     <!-- Add / Edit Account Modal -->
-    <PDialog v-model:visible="dialogOpen" modal :header="editing ? 'Sửa tài khoản quản trị' : 'Thêm tài khoản quản trị'" :style="{ width: 'min(32rem, 95vw)' }">
+    <PDialog :visible="dialogOpen" modal :header="editing ? 'Sửa tài khoản quản trị' : 'Thêm tài khoản quản trị'" :style="{ width: 'min(32rem, 95vw)' }" @update:visible="closeAccount">
       <form class="dlg-form" @submit.prevent="saveAccount">
         <AdminField label="Tên hiển thị" required>
           <PInputText v-model="form.name" placeholder="Ví dụ: Anh Cương" maxlength="80" fluid />
@@ -418,7 +418,7 @@ watchEffect(() => {
         </label>
         <div class="page__actions">
           <PButton type="submit" :label="editing ? 'Lưu thay đổi' : 'Tạo tài khoản'" :loading="accountBusy" />
-          <PButton type="button" label="Huỷ" severity="secondary" outlined @click="dialogOpen = false" />
+          <PButton type="button" label="Huỷ" severity="secondary" outlined @click="closeAccount" />
         </div>
       </form>
     </PDialog>
@@ -430,7 +430,7 @@ watchEffect(() => {
 .acc-list { display: grid; }
 .acc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
 .acc-row:last-child { border-bottom: 0; }
-.acc-row__info { min-width: 0; display: grid; gap: 0.25rem; }
+.acc-row__info { flex: 1 1 14rem; min-width: 0; display: grid; gap: 0.25rem; }
 .acc-row__name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .acc-row__meta { font-size: 0.82rem; word-break: break-word; }
 .chip--danger { background: color-mix(in srgb, #c0392b 16%, var(--surface)); color: #b42318; }

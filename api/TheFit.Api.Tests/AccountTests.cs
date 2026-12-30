@@ -21,7 +21,8 @@ public sealed class AccountTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var routes = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
             .Where(e => e.RoutePattern.RawText?.StartsWith("/api/admin", StringComparison.Ordinal) == true
-                        && e.RoutePattern.RawText != "/api/admin/auth/login")
+                        // The only three that work signed out: signing in, and the two halves of a forgotten password.
+                        && e.RoutePattern.RawText is not ("/api/admin/auth/login" or "/api/admin/auth/forgot" or "/api/admin/auth/reset"))
             .SelectMany(e => (e.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
                 .Select(m => (Method: m, Path: Fill(e.RoutePattern.RawText!),
                     Form: e.Metadata.GetMetadata<Microsoft.AspNetCore.Http.Metadata.IAcceptsMetadata>()?.ContentTypes.Any(t => t.StartsWith("multipart/", StringComparison.Ordinal)) == true)))

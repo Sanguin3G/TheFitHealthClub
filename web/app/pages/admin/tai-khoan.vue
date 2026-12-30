@@ -16,25 +16,22 @@ const roleLabels: Record<string, string> = {
 }
 const myRoleLabel = computed(() => roleLabels[me.value?.roles?.[0] ?? 'Owner'] ?? 'Quản lý')
 
-// ── Profile display name ──
-const displayName = ref(me.value?.name ?? '')
-watch(() => me.value?.name, (n) => { if (n !== undefined && !profileBusy.value) displayName.value = n })
-const profileBusy = ref(false)
-async function saveProfile() {
-  const clean = displayName.value.trim()
-  if (!clean) {
+// ── Name and avatar ──
+// '' is the gym's logo, the way the API takes it.
+const profile = ref({ name: me.value?.name ?? '', avatar: me.value?.avatar ?? '' })
+// Three belong to a role, the rest to a job at the gym.
+const avatars = computed(() => [{ key: '', label: 'The Fit (mặc định)' }, ...avatarChoices.filter(a => !a.role || me.value?.roles.includes(a.role))])
+const { save: saveProfile, mark } = useUnsaved(profile, async () => {
+  const name = profile.value.name.trim()
+  if (!name) {
     toast.add({ severity: 'warn', summary: 'Tên hiển thị không được để trống', life: 3000 })
-    return
+    throw new Error('empty name')
   }
-  profileBusy.value = true
-  try {
-    const updated = await api.put<AdminMe>('auth/profile', { name: clean })
-    me.value = updated
-    displayName.value = updated.name
-    toast.add({ severity: 'success', summary: 'Đã cập nhật tên hiển thị', life: 2500 })
-  }
-  finally { profileBusy.value = false }
-}
+  me.value = await api.put<AdminMe>('auth/profile', { name, avatar: profile.value.avatar })
+  toast.add({ severity: 'success', summary: 'Đã cập nhật thông tin hiển thị', life: 2500 })
+  return { name: me.value.name, avatar: me.value.avatar ?? '' }
+})
+mark()
 
 // ── Password ──
 const current = ref('')
@@ -53,6 +50,23 @@ async function changePassword() {
     toast.add({ severity: 'success', summary: 'Đã đổi mật khẩu', detail: 'Các thiết bị khác sẽ tự đăng xuất trong vòng 1 phút. Máy này vẫn giữ đăng nhập.', life: 6000 })
   }
   finally { pwBusy.value = false }
+}
+
+// ── Recovery email: where "Quên mật khẩu?" sends its link. The new address proves itself with a code first. ──
+const rec = reactive({ open: false, email: '', password: '', code: '', sent: false, busy: false })
+function openRecovery() { Object.assign(rec, { open: true, email: me.value?.recoveryEmail ?? '', password: '', code: '', sent: false }) }
+async function saveRecovery(address = rec.email.trim()) {
+  rec.busy = true
+  try {
+    if (rec.sent) await api.post('auth/recovery-email/confirm', { email: address, code: rec.code })
+    else await api.post('auth/recovery-email', { email: address, password: rec.password })
+    if (address && !rec.sent) { rec.sent = true; return }
+    me.value = await api.get<AdminMe>('auth/me')
+    rec.open = false
+    toast.add({ severity: 'success', summary: address ? 'Đã lưu email khôi phục' : 'Đã bỏ email khôi phục', life: 3000 })
+  }
+  catch { /* the reason is already in a toast */ }
+  finally { rec.busy = false }
 }
 
 // ── Other devices ──
@@ -177,6 +191,7 @@ watchEffect(() => {
       'Mật khẩu nên dài (từ 12 ký tự), không dùng lại ở nơi khác.',
       'Sai mật khẩu 5 lần liên tiếp sẽ khóa đăng nhập 15 phút.',
       'Mã khôi phục: cất ở nơi an toàn, không lưu chung với điện thoại; mỗi mã chỉ dùng được một lần.',
+      'Quên mật khẩu? Bấm "Quên mật khẩu?" ở trang đăng nhập để nhận link qua email.',
       'Mất cả điện thoại lẫn mã khôi phục? Người phát triển có thể đặt lại tài khoản từ Railway.',
     ],
   }
@@ -188,7 +203,7 @@ watchEffect(() => {
     <header class="page__head">
       <div>
         <h1>Tài khoản</h1>
-        <p class="muted">Đổi tên hiển thị, mật khẩu và cài đặt xác minh 2 bước cho tài khoản của bạn.</p>
+        <p class="muted">Đổi tên hiển thị, ảnh đại diện, mật khẩu, email khôi phục và cài đặt xác minh 2 bước cho tài khoản của bạn.</p>
       </div>
     </header>
 
@@ -202,11 +217,16 @@ watchEffect(() => {
           <PInputText :model-value="me?.email ?? ''" disabled fluid />
         </AdminField>
         <AdminField label="Tên hiển thị" hint="Hiện ở góc trái màn hình và trong lịch sử thay đổi / bảo mật.">
-          <PInputText v-model="displayName" maxlength="80" placeholder="Ví dụ: Anh Cương" fluid />
+          <PInputText v-model="profile.name" maxlength="80" placeholder="Ví dụ: Anh Cương" fluid />
         </AdminField>
-        <div class="page__actions span-all">
-          <PButton type="submit" label="Lưu tên" :loading="profileBusy" :disabled="!displayName.trim() || displayName.trim() === (me?.name ?? '')"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
-        </div>
+        <fieldset class="avatars span-all">
+          <legend>Ảnh đại diện</legend>
+          <label v-for="a in avatars" :key="a.key" class="avatars__item">
+            <input v-model="profile.avatar" type="radio" name="avatar" :value="a.key">
+            <UserAvatar :avatar="a.key" />
+            <span>{{ a.label }}</span>
+          </label>
+        </fieldset>
       </form>
     </section>
 
@@ -219,6 +239,37 @@ watchEffect(() => {
         <div class="page__actions span-all">
           <PButton type="submit" label="Đổi mật khẩu" :loading="pwBusy" />
           <small class="muted">Các thiết bị khác sẽ tự đăng xuất.</small>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head tf-head">
+        <h2><Icon name="ph:envelope-simple-duotone" /> Khi quên mật khẩu</h2>
+        <span class="chip" :class="me?.resetEmail ? 'chip--good' : 'chip--warn'">
+          <Icon :name="me?.resetEmail ? 'ph:check-circle-fill' : 'ph:warning-circle-fill'" /> {{ me?.resetEmail ? 'Đã sẵn sàng' : 'Cần thêm email' }}
+        </span>
+      </div>
+      <p v-if="me?.resetEmail">Bấm "Quên mật khẩu?" ở trang đăng nhập, link đặt lại sẽ gửi tới <strong>{{ me.resetEmail }}</strong>.</p>
+      <p v-else>
+        Email đăng nhập của bạn là hộp thư của trang web, nằm ngay trong trang quản trị này. Khi quên mật khẩu bạn sẽ không mở được nó,
+        nên hãy thêm một email riêng (vd. Gmail) để nhận link.
+      </p>
+      <div v-if="!rec.open" class="row-actions">
+        <PButton :label="me?.recoveryEmail ? 'Đổi email khôi phục' : 'Thêm email khôi phục'" :severity="me?.resetEmail ? 'secondary' : undefined" :outlined="!!me?.resetEmail" @click="openRecovery" />
+      </div>
+      <form v-else class="form-grid form-grid--2" @submit.prevent="saveRecovery()">
+        <template v-if="!rec.sent">
+          <AdminField label="Email khôi phục"><PInputText v-model="rec.email" type="email" autocomplete="email" placeholder="ten@gmail.com" required fluid /></AdminField>
+          <AdminField label="Mật khẩu hiện tại"><PPassword v-model="rec.password" :feedback="false" toggle-mask autocomplete="current-password" required fluid /></AdminField>
+        </template>
+        <AdminField v-else class="span-all" label="Mã 6 số trong email" :hint="`Vừa gửi tới ${rec.email}. Chưa thấy? Xem cả mục Spam.`">
+          <PInputOtp v-model="rec.code" :length="6" integer-only />
+        </AdminField>
+        <div class="page__actions span-all">
+          <PButton type="submit" :label="rec.sent ? 'Xác nhận' : 'Gửi mã xác nhận'" :loading="rec.busy" :disabled="rec.sent ? rec.code.length < 6 : !rec.email.trim() || !rec.password" />
+          <PButton v-if="me?.recoveryEmail && !rec.sent" label="Bỏ email này" severity="danger" text :disabled="!rec.password || rec.busy" @click="saveRecovery('')" />
+          <PButton label="Huỷ" severity="secondary" text @click="rec.open = false" />
         </div>
       </form>
     </section>
@@ -339,8 +390,16 @@ watchEffect(() => {
 
 <style scoped>
 .tf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0.6rem; }
 .page__actions small { align-self: center; }
+
+.avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.avatars legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.88rem; font-weight: 500; }
+.avatars__item { --avatar: 4.5rem; position: relative; display: grid; justify-items: center; align-content: start; gap: 0.5rem; padding: 0.8rem 0.4rem 0.6rem; border: 1px solid transparent; border-radius: 8px; font-size: 0.8rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.avatars__item input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.avatars__item:hover { background: var(--bg-alt); }
+.avatars__item:has(:checked) { background: var(--bg-alt); border-color: var(--accent); font-weight: 600; }
+.avatars__item:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .tf-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
 .tf-steps > li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }

@@ -141,6 +141,14 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
         }
     }
 
+    /// <summary>On the site's own domain: such mail comes back into the admin's Hộp thư instead of a personal mailbox.</summary>
+    public bool IsOwnDomain(string address)
+    {
+        var domain = address[(address.LastIndexOf('@') + 1)..].Trim();
+        return domain.Equals(ConfiguredSender?.Domain, StringComparison.OrdinalIgnoreCase)
+            || (Uri.TryCreate(SiteUrl, UriKind.Absolute, out var site) && domain.Equals(site.Host, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>Name, logo, address and phone for the email layout; never throws (falls back to the plain name).</summary>
     public async Task<EmailBrand> LoadBrandAsync(CancellationToken ct = default)
     {
@@ -242,13 +250,20 @@ public sealed class Mailer(IConfiguration config, IHttpClientFactory http, IServ
     });
 
     /// <summary>Same, for emails in the shared layout: the site's name, logo and contact details are read in the background too.</summary>
-    public void SendInBackground(MailGroup group, string subject, Func<EmailBrand, EmailContent> compose) => Background(async () =>
+    public void SendInBackground(MailGroup group, string subject, Func<EmailBrand, EmailContent> compose) =>
+        SendInBackground(setup => setup.For(group), subject, compose);
+
+    /// <summary>Same, to one person's own address (password reset links).</summary>
+    public void SendInBackground(string to, string subject, Func<EmailBrand, EmailContent> compose) =>
+        SendInBackground(_ => [to], subject, compose);
+
+    private void SendInBackground(Func<MailSetup, IReadOnlyList<string>> recipients, string subject, Func<EmailBrand, EmailContent> compose) => Background(async () =>
     {
         if (!IsConfigured) return;
         try
         {
             var setup = await LoadSetupAsync();
-            var to = setup.For(group);
+            var to = recipients(setup);
             if (to.Count == 0) return;
             var content = compose(await LoadBrandAsync());
             await DeliverAsync(setup, new OutgoingMail(to, subject, content.Text, content.Html), CancellationToken.None);

@@ -66,7 +66,8 @@ export function useAdminApi() {
         body: body as Record<string, unknown> | FormData | undefined,
         headers: { 'X-Requested-With': 'thefit-admin' },
       })
-      if (method !== 'GET') {
+      // Signing in and test emails save nothing, so they don't count as "Đã lưu lúc".
+      if (method !== 'GET' && !/^(auth\/(login|logout|forgot|reset)|email\/test|reports\/send)/.test(path)) {
         savedAt.value = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
         saveCount.value++
       }
@@ -74,7 +75,7 @@ export function useAdminApi() {
     }
     catch (e) {
       const status = (e as { statusCode?: number }).statusCode
-      if (status === 401 && !path.startsWith('auth/login')) {
+      if (status === 401 && !/^auth\/(login|forgot|reset)/.test(path)) {
         await navigateTo('/admin/login')
       }
       else if (!quiet) {

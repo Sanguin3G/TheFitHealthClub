@@ -58,6 +58,7 @@ const languages = [{ value: 'vi', label: 'Tiếng Việt' }, { value: 'en', labe
 const src = (s: ReviewSource) => sources.find(x => x.value === s)!
 
 const editing = ref<AdminReview | null>(null)
+const closeEditing = useDraft(editing)
 const open = (r?: AdminReview) => {
   editing.value = r
     ? (isPending(r) ? JSON.parse(JSON.stringify(r)) : crud.draft(r))
@@ -136,7 +137,7 @@ async function save() {
       </table>
     </section>
 
-    <PDialog :visible="!!editing" modal :header="editing?.id ? 'Sửa đánh giá' : 'Thêm đánh giá'" :style="{ width: 'min(40rem, 96vw)' }" @update:visible="v => { if (!v) editing = null }">
+    <PDialog :visible="!!editing" modal :header="editing?.id ? 'Sửa đánh giá' : 'Thêm đánh giá'" :style="{ width: 'min(40rem, 96vw)' }" @update:visible="closeEditing">
       <form v-if="editing" class="form-grid" @submit.prevent="save">
         <div class="form-grid form-grid--2">
           <AdminField label="Tên khách" required><PInputText v-model="editing.authorName" fluid required /></AdminField>
@@ -173,7 +174,7 @@ async function save() {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="editing = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeEditing" />
         </div>
       </form>
     </PDialog>
