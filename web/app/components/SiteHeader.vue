@@ -3,6 +3,10 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { data: site } = useSite()
 const nav = useNav()
+const season = useSeason(() => site.value?.seasons)
+const accents = computed(() => (season.value && season.value.look?.accents !== false ? season.value.theme : undefined))
+// Links pick up the season's colour (main.css).
+useHead({ htmlAttrs: { 'data-season': accents } })
 const drawerOpen = ref(false)
 
 const fullBrand = computed(() => site.value?.brandName?.trim() || 'The Fit Gym & Pilates')
@@ -23,8 +27,11 @@ function onBrand() {
   <header class="header cove">
     <div class="wrap header__row">
       <NuxtLink :to="localePath('/')" class="header__brand" :aria-label="fullBrand" @click="onBrand">
-        <img v-if="site?.logoUrl" :src="site.logoUrl" alt="" width="36" height="36" class="header__logo">
-        <span v-else class="header__mark" aria-hidden="true">TF</span>
+        <span class="header__badge">
+          <img v-if="site?.logoUrl" :src="site.logoUrl" alt="" width="36" height="36" class="header__logo">
+          <span v-else class="header__mark" aria-hidden="true">TF</span>
+          <SeasonBadge v-if="accents && season" :theme="accents" :season="season.key" />
+        </span>
         <span class="header__wordmark">
           <span class="header__name">{{ brandParts.main }}</span>
           <span v-if="brandParts.sub" class="header__sub">{{ brandParts.sub }}</span>
@@ -67,6 +74,7 @@ function onBrand() {
 .header__row { display: flex; align-items: center; gap: 0.85rem; height: 4rem; max-width: 78rem; }
 
 .header__brand { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; text-decoration: none; white-space: nowrap; }
+.header__badge { position: relative; flex-shrink: 0; }
 .header__logo { width: 2.25rem; height: 2.25rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--accent), 0 0 12px -2px var(--glow); }
 .header__mark {
   display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
@@ -89,6 +97,8 @@ function onBrand() {
   content: ''; position: absolute; inset: auto 0.5rem -0.2rem; height: 2px; border-radius: 2px;
   background: var(--accent); box-shadow: 0 0 10px var(--glow);
 }
+/* In season the line itself is drawn as something fitting (main.css). */
+:global(html[data-season] .header__link.router-link-exact-active::after) { inset: auto 0.5rem calc(-0.2rem - 4px); height: 10px; border-radius: 0; background: var(--season-line); box-shadow: none; }
 
 .header__tools { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
 .header__menu {

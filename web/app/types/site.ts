@@ -77,6 +77,24 @@ export interface SocialPost {
   eventEndDate: string | null
 }
 
+export type SeasonKey = 'tet' | 'women83' | 'women2010' | 'men1911' | 'summer' | 'winter' | 'noel' | 'newyear' | 'hungvuong' | 'april30' | 'quockhanh'
+
+/** The owner's changes to one seasonal look; null means "use the default" (utils/season.ts). */
+export interface SeasonLook {
+  key: SeasonKey
+  enabled: boolean
+  showGreeting: boolean
+  falling: boolean
+  /** Small piece on the logo and the season's colour on links. */
+  accents: boolean
+  from: string | null
+  until: string | null
+  daysBefore: number | null
+  daysAfter: number | null
+  title: LocalizedText | null
+  wish: LocalizedText | null
+}
+
 export interface Site {
   brandName: string
   tagline: LocalizedText
@@ -95,6 +113,7 @@ export interface Site {
   socials: SocialLinks
   contacts: ContactChannel[]
   announcement: LocalizedText | null
+  seasons?: SeasonLook[]
   googleRating: number | null
   googleReviewCount: number | null
   googleRatingUpdatedOn: string | null

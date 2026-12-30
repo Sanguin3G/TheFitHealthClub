@@ -19,6 +19,26 @@
     "photo": "Photo {n} of {total}"
   },
   "season": {
+    "hungvuong": {
+      "title": "Hùng Kings’ Commemoration Day",
+      "wish": "Remembering the founders of the nation."
+    },
+    "april30": {
+      "title": "Happy 30 April & 1 May holidays",
+      "wish": "Wishing you and your family a happy, healthy holiday."
+    },
+    "quockhanh": {
+      "title": "Happy Vietnam National Day",
+      "wish": "Wishing you and your family a proud and healthy holiday."
+    },
+    "newyear": {
+      "title": "Happy New Year {year}",
+      "wish": "Wishing you and your family a healthy, happy year."
+    },
+    "noel": {
+      "title": "Merry Christmas",
+      "wish": "Wishing you and your family a warm and healthy holiday."
+    },
     "tet": {
       "title": "Chúc mừng năm mới {year}",
       "wish": "Wishing you and your family a warm and healthy Tết."

@@ -18,7 +18,7 @@ namespace TheFit.Api.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -2165,6 +2165,90 @@ namespace TheFit.Api.Data.Migrations
                                 .HasForeignKey("SiteSettingsId");
                         });
 
+                    b.OwnsMany("TheFit.Api.Domain.SeasonLook", "Seasons", b1 =>
+                        {
+                            b1.Property<int>("SiteSettingsId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<bool>("Accents");
+
+                            b1.Property<int?>("DaysAfter");
+
+                            b1.Property<int?>("DaysBefore");
+
+                            b1.Property<bool>("Enabled");
+
+                            b1.Property<bool>("Falling");
+
+                            b1.Property<string>("From");
+
+                            b1.Property<string>("Key")
+                                .IsRequired();
+
+                            b1.Property<bool>("ShowGreeting");
+
+                            b1.Property<string>("Until");
+
+                            b1.HasKey("SiteSettingsId", "__synthesizedOrdinal");
+
+                            b1.ToTable("SiteSettings");
+
+                            b1
+                                .ToJson("Seasons")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("SiteSettingsId");
+
+                            b1.OwnsOne("TheFit.Api.Domain.LocalizedText", "Title", b2 =>
+                                {
+                                    b2.Property<int>("SeasonLookSiteSettingsId");
+
+                                    b2.Property<int>("SeasonLook__synthesizedOrdinal");
+
+                                    b2.Property<string>("En");
+
+                                    b2.Property<string>("Vi")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Zh");
+
+                                    b2.HasKey("SeasonLookSiteSettingsId", "SeasonLook__synthesizedOrdinal");
+
+                                    b2.ToTable("SiteSettings");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SeasonLookSiteSettingsId", "SeasonLook__synthesizedOrdinal");
+                                });
+
+                            b1.OwnsOne("TheFit.Api.Domain.LocalizedText", "Wish", b2 =>
+                                {
+                                    b2.Property<int>("SeasonLookSiteSettingsId");
+
+                                    b2.Property<int>("SeasonLook__synthesizedOrdinal");
+
+                                    b2.Property<string>("En");
+
+                                    b2.Property<string>("Vi")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Zh");
+
+                                    b2.HasKey("SeasonLookSiteSettingsId", "SeasonLook__synthesizedOrdinal");
+
+                                    b2.ToTable("SiteSettings");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("SeasonLookSiteSettingsId", "SeasonLook__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Title");
+
+                            b1.Navigation("Wish");
+                        });
+
                     b.OwnsOne("TheFit.Api.Domain.LocalizedText", "AboutPhilosophy", b1 =>
                         {
                             b1.Property<int>("SiteSettingsId");
@@ -2395,6 +2479,8 @@ namespace TheFit.Api.Data.Migrations
                     b.Navigation("PageTitle");
 
                     b.Navigation("PricingNote");
+
+                    b.Navigation("Seasons");
 
                     b.Navigation("Tagline")
                         .IsRequired();

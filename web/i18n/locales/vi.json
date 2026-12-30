@@ -19,6 +19,26 @@
     "photo": "Ảnh {n} / {total}"
   },
   "season": {
+    "hungvuong": {
+      "title": "Hướng về Giỗ Tổ Hùng Vương",
+      "wish": "Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba."
+    },
+    "april30": {
+      "title": "Mừng lễ 30/4 và 1/5",
+      "wish": "Chúc bạn và gia đình kỳ nghỉ lễ sum vầy, vui khỏe."
+    },
+    "quockhanh": {
+      "title": "Mừng Quốc khánh 2/9",
+      "wish": "Chúc bạn và gia đình kỳ nghỉ lễ vui khỏe, trọn niềm tự hào."
+    },
+    "newyear": {
+      "title": "Chúc mừng năm mới {year}",
+      "wish": "Chúc bạn và gia đình một năm dồi dào sức khỏe, nhiều niềm vui."
+    },
+    "noel": {
+      "title": "Giáng sinh an lành",
+      "wish": "Chúc bạn và gia đình một mùa lễ ấm áp, nhiều sức khỏe."
+    },
     "tet": {
       "title": "Chúc mừng năm mới {name} {year}",
       "wish": "Chúc bạn và gia đình một cái Tết ấm áp, dồi dào sức khỏe."
@@ -39,7 +59,7 @@
   "home": {
     "more": "Xem chi tiết",
     "aboutEyebrow": "Về The Fit",
-    "aboutTitle": "Phòng tập private tại Bãi Cháy · Thành lập {year}",
+    "aboutTitle": "Phòng tập riêng tư tại Bãi Cháy · Thành lập {year}",
     "aboutPhilosophyLabel": "Triết lý",
     "aboutFacilitiesLabel": "Cơ sở vật chất",
     "spaceSummary": "Máy nhập khẩu Impulse, Joinder, phòng Pilates và khu nghỉ · {n} ảnh",
