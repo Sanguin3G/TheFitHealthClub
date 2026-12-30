@@ -2,6 +2,8 @@
 .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 72rem; }
 .page__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; }
 .page__head h1 { font-size: 1.6rem; }
+/* In season, a short run of its motif under every page title. */
+html[data-season] .page__head h1::after { content: ''; display: block; width: 6rem; height: 10px; margin-top: 0.45rem; background: var(--season-line); }
 .page__head p { max-width: 60ch; margin-top: 0.3rem; }
 .page__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .page__actions .p-button, .panel .p-button { gap: 0.4rem; }

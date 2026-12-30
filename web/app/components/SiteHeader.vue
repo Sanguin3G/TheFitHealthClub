@@ -3,10 +3,7 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { data: site } = useSite()
 const nav = useNav()
-const season = useSeason(() => site.value?.seasons)
-const accents = computed(() => (season.value && season.value.look?.accents !== false ? season.value.theme : undefined))
-// Links pick up the season's colour (main.css).
-useHead({ htmlAttrs: { 'data-season': accents } })
+const { season, accents } = useSeasonAccents(() => site.value?.seasons)
 const drawerOpen = ref(false)
 
 const fullBrand = computed(() => site.value?.brandName?.trim() || 'The Fit Gym & Pilates')

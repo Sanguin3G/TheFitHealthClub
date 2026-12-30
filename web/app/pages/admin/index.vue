@@ -14,6 +14,7 @@ const me = useState<{ email: string, name: string, roles?: string[] } | null>('a
 const canSeeAlerts = computed(() => !me.value?.roles || me.value.roles.includes('Owner') || me.value.roles.includes('Developer'))
 const today = vnToday()
 const site = ref<Site>()
+const season = useSeason(() => site.value?.seasons)
 const week = ref<ScheduleWeek>()
 const changes = ref<ChangeEntry[]>([])
 const stats = ref<AdminReportPreview>()
@@ -149,7 +150,8 @@ watchEffect(() => {
 
 <template>
   <div class="page">
-    <header class="page__head">
+    <header class="page__head welcome">
+      <SeasonLayer v-if="site && season" :theme="season.theme" :season="season.key" :falling="season.look?.falling ?? true" />
       <div>
         <h1>{{ greeting }}{{ me?.name ? `, ${me.name}` : '' }}</h1>
         <p class="muted cap">{{ dateLabel }}</p>
@@ -254,7 +256,7 @@ watchEffect(() => {
           <ul v-if="changes.length" class="changes">
             <li v-for="c in changes.slice(0, 6)" :key="c.id">
               <span class="chip">{{ actionLabels[c.action] ?? c.action }}</span>
-              <span class="changes__what">{{ areaLabels[c.area] ?? c.area }}<template v-if="c.title">: {{ c.title }}</template></span>
+              <span class="changes__what" :title="c.title ?? undefined">{{ areaLabels[c.area] ?? c.area }}<template v-if="c.title && c.title !== (areaLabels[c.area] ?? c.area)">: {{ c.title }}</template></span>
               <span class="muted changes__when">{{ ago(c.at) }}</span>
             </li>
           </ul>
@@ -268,8 +270,20 @@ watchEffect(() => {
 
 <style scoped>
 .cap::first-letter { text-transform: uppercase; }
+/* The greeting, with the season's artwork in its corner. Dark in both themes, like the photo it is drawn for. */
+.welcome {
+  position: relative; isolation: isolate; overflow: hidden; align-items: center; min-height: 9.5rem; padding: 1.25rem 1.5rem;
+  color: #f1ede4; background: linear-gradient(100deg, #17231d, #2a3c33); border: 1px solid var(--line); border-bottom: 2px solid var(--accent); border-radius: 8px;
+}
+.welcome > div:last-child { max-width: calc(100% - 10rem); }
+@media (max-width: 599px) { .welcome { padding: 1.1rem; } .welcome > div:last-child { max-width: calc(100% - 7.5rem); } .welcome h1 { font-size: 1.35rem; } }
+.welcome .muted { color: #c3c9c0; }
+.welcome :deep(.season__corner) { width: clamp(8rem, 22vw, 13.5rem); }
+/* The tall ones, small enough that nothing hanging or flying is cut off. */
+.welcome :deep(.season--men .season__corner) { width: clamp(7.5rem, 16vw, 9.5rem); }
+.welcome :deep(.season--april30 .season__corner), .welcome :deep(.season--noel .season__corner) { width: clamp(8rem, 18vw, 11rem); }
 .cols { display: grid; gap: 1.25rem; align-items: start; }
-.col { display: grid; gap: 1.25rem; align-content: start; min-width: 0; }
+.col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; min-width: 0; }
 @media (min-width: 1000px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* One column: what needs doing comes right after today. */
 @media (max-width: 999px) {
@@ -326,7 +340,7 @@ watchEffect(() => {
 .nums small { font-size: 0.75rem; }
 .top { font-size: 0.85rem; }
 
-.changes { list-style: none; margin: 0; padding: 0; display: grid; font-size: 0.9rem; }
+.changes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); font-size: 0.9rem; }
 .changes li { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; border-bottom: 1px dashed var(--line); }
 .changes li:last-child { border-bottom: 0; }
 .changes__what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

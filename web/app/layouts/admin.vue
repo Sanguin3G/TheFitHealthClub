@@ -7,6 +7,9 @@ const route = useRoute()
 const api = useAdminApi()
 const me = useState<AdminMe | null>('admin-me')
 const inspector = useInspector()
+// The admin wears the same seasonal look as the website, with the same dates and switches.
+const { data: site } = useSite()
+const { season, accents } = useSeasonAccents(() => site.value?.seasons)
 const menuOpen = ref(false)
 // Wide screens dock the inspector beside the page and remember the choice.
 // Narrower screens show it as a drawer over the page, so it starts closed there.
@@ -116,12 +119,18 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
       <button type="button" class="admin__burger" aria-label="Mở menu" @click="menuOpen = !menuOpen">
         <Icon :name="menuOpen ? 'ph:x' : 'ph:list'" />
       </button>
-      <span class="admin__brand">The Fit · Quản trị</span>
+      <span class="admin__brand">
+        <span class="admin__logo"><img v-if="site?.logoUrl" :src="site.logoUrl" alt=""><Icon v-else name="ph:barbell-duotone" /><SeasonBadge v-if="accents && season" :theme="accents" :season="season.key" /></span>
+        The Fit · Quản trị
+      </span>
       <button type="button" class="admin__burger push" aria-label="Bảng thông tin" @click="panelOpen = !panelOpen"><Icon name="ph:sidebar-simple" class="flip" /></button>
     </header>
 
     <aside class="admin__side" :class="{ 'is-open': menuOpen }">
-      <p class="admin__brand admin__brand--side"><Icon name="ph:barbell-duotone" /> The Fit · Quản trị</p>
+      <p class="admin__brand admin__brand--side">
+        <span class="admin__logo"><img v-if="site?.logoUrl" :src="site.logoUrl" alt=""><Icon v-else name="ph:barbell-duotone" /><SeasonBadge v-if="accents && season" :theme="accents" :season="season.key" /></span>
+        The Fit · Quản trị
+      </p>
       <nav>
         <template v-for="g in groups" :key="g.label">
           <p v-if="g.label" class="admin__group">{{ g.label }}</p>
@@ -174,8 +183,12 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
   display: flex; flex-direction: column; gap: 0.15rem; padding: 1rem 0.75rem;
   background: var(--surface); border-right: 1px solid var(--line);
 }
-.admin__brand { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; letter-spacing: 0.03em; }
-.admin__brand--side { padding: 0.25rem 0.6rem 1rem; border-bottom: 1px solid var(--line); margin-bottom: 0.25rem; }
+.admin__brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 600; letter-spacing: 0.03em; white-space: nowrap; }
+.admin__logo { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 2rem; height: 2rem; }
+.admin__logo img { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 1px var(--accent); }
+/* Room for the flag it waves on 30/4 and 2/9. */
+:global(.admin__logo:has(.badge--waving)) { margin-left: 0.45rem; }
+.admin__brand--side { padding: 0.5rem 0.6rem 1rem; border-bottom: 1px solid var(--line); margin-bottom: 0.25rem; }
 .admin__group { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0.9rem 0.6rem 0.3rem; }
 .admin__link {
   display: flex; align-items: center; gap: 0.6rem; width: 100%;
@@ -183,7 +196,7 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
   font: inherit; background: none; border: 0; cursor: pointer; text-align: left;
 }
 .admin__link:hover { background: var(--bg-alt); }
-.admin__link.is-active { background: var(--bg-alt); box-shadow: 3px 0 0 var(--accent) inset; font-weight: 600; }
+.admin__link.is-active { background: var(--bg-alt); box-shadow: 3px 0 0 var(--season, var(--accent)) inset; font-weight: 600; }
 .admin__badge--calm { background: var(--accent) !important; }
 .admin__report { font: inherit; display: inline-flex; align-items: center; gap: 0.3rem; background: none; border: 0; color: var(--text); cursor: pointer; padding: 0.15rem 0.4rem; border-radius: 4px; }
 .admin__report:hover { background: var(--surface); }
@@ -220,8 +233,9 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 @media (max-width: 899px) {
   .admin__top {
     position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 0.75rem;
-    padding: 0.6rem 1rem; background: var(--surface); border-bottom: 1px solid var(--line);
+    padding: 0.85rem 1rem 0.6rem; background: var(--surface); border-bottom: 1px solid var(--line);
   }
+  .admin__top .admin__logo { width: 1.75rem; height: 1.75rem; }
   .admin__burger { font-size: 1.3rem; background: none; border: 0; color: var(--text); cursor: pointer; display: grid; }
   .push { margin-left: auto; }
   .admin__side { top: 3.2rem; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 10px 0 30px -15px rgb(0 0 0 / 0.5); }
