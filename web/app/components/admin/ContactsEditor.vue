@@ -106,7 +106,7 @@ const setLabel = (i: number, lang: 'vi' | 'en' | 'zh', v: string) =>
 
 @media (max-width: 899px) {
   .ce__head { display: none; }
-  .ce__row { grid-template-columns: 1fr 1fr; }
+  .ce__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .ce__primary { justify-items: start; }
 }
 </style>

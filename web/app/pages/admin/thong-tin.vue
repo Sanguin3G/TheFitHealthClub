@@ -31,6 +31,7 @@ onMounted(async () => {
   data.aboutPhilosophy ??= emptyText()
   data.facilitiesNote ??= emptyText()
   data.heroSlides ??= []
+  data.seasons ??= []
   s.value = data
 })
 
@@ -211,6 +212,12 @@ async function save() {
     </section>
 
     <section class="panel">
+      <h2><Icon name="ph:calendar-star-duotone" /> Giao diện theo mùa</h2>
+      <p class="muted">Trang chủ tự trang trí và hiện lời chúc ngày lễ trên ảnh bìa, không cần nhớ bật tắt. Thanh thông báo để dành cho tin cần biết như nghỉ lễ, đổi giờ. Bấm Tùy chỉnh để đổi ngày, lời chúc hoặc hiệu ứng. Đổi xong nhớ bấm Lưu thay đổi.</p>
+      <SeasonsEditor v-model="s.seasons" />
+    </section>
+
+    <section class="panel">
       <h2><Icon name="ph:image-duotone" /> Hình ảnh chính</h2>
       <HeroSlidesEditor v-model="s.heroSlides" v-model:seconds="s.heroSlideSeconds" />
       <hr class="hs-divider">
@@ -270,6 +277,8 @@ async function save() {
 </template>
 
 <style scoped>
+/* Opening hours: the time boxes narrow on phones instead of pushing the page wider than the screen. */
+@media (max-width: 599px) { .list { table-layout: fixed; width: 100%; } .list td { padding-inline: 0.2rem; } .list td:nth-child(n + 3) { width: 28%; } .list :deep(input[type='time']) { width: 100%; min-width: 0; padding-inline: 0.4rem; } .list :deep(input[type='time']::-webkit-calendar-picker-indicator) { display: none; } }
 .date-row { display: flex; gap: 0.5rem; align-items: center; }
 .hs-divider { border: 0; border-top: 1px dashed var(--line); margin: 1.25rem 0; }
 .date-row .p-button { white-space: nowrap; flex-shrink: 0; }

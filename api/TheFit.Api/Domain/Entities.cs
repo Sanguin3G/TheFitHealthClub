@@ -49,6 +49,8 @@ public sealed class SiteSettings : ITimestamped
     public LocalizedText Announcement { get; set; } = new();
     public DateOnly? AnnouncementFrom { get; set; }
     public DateOnly? AnnouncementUntil { get; set; }
+    /// <summary>The owner's changes to the seasonal home page looks. A look that isn't here follows the website's defaults.</summary>
+    public List<SeasonLook> Seasons { get; set; } = [];
     /// <summary>Paths under /media, swappable by the owner.</summary>
     public string? LogoUrl { get; set; }
     /// <summary>Homepage cover photos, in order. One photo: a still cover. Two or more: a slow crossfade slideshow.</summary>
@@ -72,6 +74,28 @@ public sealed class SiteSettings : ITimestamped
     public bool NeedsConfirmation { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>One seasonal look as the owner set it. Empty dates and texts mean "use the default"; the defaults and drawings live in the website (utils/season.ts).</summary>
+public sealed class SeasonLook
+{
+    public static readonly string[] Keys = ["tet", "hungvuong", "women83", "april30", "quockhanh", "women2010", "men1911", "newyear", "noel", "summer", "winter"];
+
+    public string Key { get; set; } = "";
+    public bool Enabled { get; set; } = true;
+    public bool ShowGreeting { get; set; } = true;
+    /// <summary>Falling petals, leaves, drizzle or snow.</summary>
+    public bool Falling { get; set; } = true;
+    /// <summary>Small piece on the logo and the season's colour on links.</summary>
+    public bool Accents { get; set; } = true;
+    /// <summary>First and last day as "MM-dd", every year. From after Until runs over New Year. Not used for lunar days.</summary>
+    public string? From { get; set; }
+    public string? Until { get; set; }
+    /// <summary>Lunar days only (Tết, Giỗ Tổ): they move every year, so these count from the day itself.</summary>
+    public int? DaysBefore { get; set; }
+    public int? DaysAfter { get; set; }
+    public LocalizedText? Title { get; set; }
+    public LocalizedText? Wish { get; set; }
 }
 
 public sealed class OpeningHours

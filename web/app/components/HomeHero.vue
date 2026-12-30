@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HeroFocus, Site } from '~/types/site'
+import type { SeasonKey } from '~/types/site'
 import type { SeasonTheme } from '~/utils/season'
 
 const props = defineProps<{ site: Site }>()
@@ -7,9 +8,17 @@ const { t } = useI18n()
 const localized = useLocalized()
 const localePath = useLocalePath()
 const ask = useAsk()
-const season = useSeason()
+const season = useSeason(() => props.site.seasons)
+// The owner's own words first, then the built-in greeting.
+const greeting = computed(() => {
+  const s = season.value
+  if (!s || s.look?.showGreeting === false) return null
+  const text = (part: 'title' | 'wish') => localized(s.look?.[part]) || (s.greets ? t(`season.${s.key}.${part}`, s.params) : '')
+  return text('title') ? { title: text('title'), wish: text('wish') } : null
+})
 // Icon names stay in a .vue file: the icon bundler doesn't look inside .ts files.
-const seasonIcons: Partial<Record<SeasonTheme, string>> = { tet: 'ph:flower-duotone', women: 'ph:flower-tulip-duotone', men: 'ph:barbell-duotone' }
+const seasonIcons: Record<SeasonTheme, string> = { tet: 'ph:flower-duotone', women: 'ph:flower-tulip-duotone', men: 'ph:barbell-duotone', noel: 'ph:tree-evergreen-duotone', winter: 'ph:leaf-duotone', national: 'ph:star-duotone', summer: 'ph:sun-duotone' }
+const dayIcons: Partial<Record<SeasonKey, string>> = { hungvuong: 'ph:flower-lotus-duotone', april30: 'ph:grains-duotone' }
 
 // First sentence is the headline; the rest becomes the serif accent line.
 const tagline = computed(() => {
@@ -82,11 +91,11 @@ onBeforeUnmount(() => {
         >
       </template>
     </div>
-    <SeasonLayer v-if="season" :theme="season.theme" />
+    <SeasonLayer v-if="season" :theme="season.theme" :season="season.key" :falling="season.look?.falling ?? true" />
     <div class="wrap hero__inner">
-      <div v-if="season?.greeting" class="hero__greeting" :class="`hero__greeting--${season.theme}`">
-        <p class="serif hero__wish"><Icon v-if="seasonIcons[season.theme]" :name="seasonIcons[season.theme]!" class="hero__wish-icon" /> {{ t(`season.${season.greeting}.title`, season.params ?? {}) }}</p>
-        <p class="hero__wish-more">{{ t(`season.${season.greeting}.wish`, season.params ?? {}) }}</p>
+      <div v-if="season && greeting" class="hero__greeting" :class="`hero__greeting--${season.theme}`">
+        <p class="serif hero__wish"><Icon :name="dayIcons[season.key] ?? seasonIcons[season.theme]" class="hero__wish-icon" /> {{ greeting.title }}</p>
+        <p v-if="greeting.wish" class="hero__wish-more">{{ greeting.wish }}</p>
       </div>
       <p class="hero__brand">{{ site.brandName }}</p>
       <h1 class="hero__title">
@@ -135,6 +144,9 @@ onBeforeUnmount(() => {
 .hero--photo .hero__wish { color: #f0d199; text-shadow: 0 0 28px rgb(214 170 98 / 0.45); }
 .hero__wish-icon { flex-shrink: 0; font-size: 0.95em; }
 .hero__greeting--tet .hero__wish-icon, .hero__greeting--women .hero__wish-icon { color: #f2a3b5; }
+.hero__greeting--national .hero__wish-icon { color: #f0c63c; }
+.hero__greeting--noel .hero__wish-icon { color: #8fc0a5; }
+.hero__greeting--summer .hero__wish-icon, .hero__greeting--winter .hero__wish-icon { color: #e39a78; }
 .hero__greeting--men .hero__wish-icon { color: #8fc0a5; }
 .hero__wish-more { margin-top: 0.3rem; font-size: 0.95rem; opacity: 0.85; }
 /* Phones: start below the branch in the corner instead of behind it. */

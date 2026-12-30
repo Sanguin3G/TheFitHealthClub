@@ -56,6 +56,36 @@ public sealed class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Seasonal_looks_keep_the_owners_changes_and_drop_bad_values()
+    {
+        var client = await SignedInClient();
+        var settings = await client.GetFromJsonAsync<JsonObject>("/api/admin/settings");
+        Assert.Empty(settings!["seasons"]!.AsArray());
+
+        settings["seasons"] = new JsonArray(
+            new JsonObject { ["key"] = "winter", ["enabled"] = false, ["from"] = "12-15", ["until"] = "02-29" },
+            new JsonObject { ["key"] = "winter", ["enabled"] = true },
+            new JsonObject { ["key"] = "christmas" },
+            new JsonObject { ["key"] = "summer", ["falling"] = false, ["from"] = "06-31", ["until"] = "08-31", ["title"] = new JsonObject { ["vi"] = " " } },
+            new JsonObject { ["key"] = "tet", ["from"] = "01-01", ["until"] = "02-01", ["daysBefore"] = 500, ["daysAfter"] = 9, ["title"] = new JsonObject { ["vi"] = "Đón Tết cùng The Fit" } });
+        (await client.PutAsJsonAsync("/api/admin/settings", settings)).EnsureSuccessStatusCode();
+
+        var site = await client.GetFromJsonAsync<SiteDto>("/api/public/site", Json.Options);
+        Assert.Equal(["winter", "summer", "tet"], site!.Seasons.Select(s => s.Key)); // known looks, once each
+        var (winter, summer, tet) = (site.Seasons[0], site.Seasons[1], site.Seasons[2]);
+        Assert.False(winter.Enabled);
+        Assert.Equal(("12-15", "02-29"), (winter.From, winter.Until));
+        Assert.True(summer is { Enabled: true, ShowGreeting: true, Falling: false, Accents: true, From: null, Until: null, Title: null }); // 31 June and a blank greeting fall back
+        Assert.True(tet is { From: null, Until: null, DaysBefore: 60, DaysAfter: 9 }); // Tết counts from mùng 1
+        Assert.Equal("Đón Tết cùng The Fit", tet.Title!.Vi);
+
+        settings["seasons"] = new JsonArray();
+        (await client.PutAsJsonAsync("/api/admin/settings", settings)).EnsureSuccessStatusCode();
+        site = await client.GetFromJsonAsync<SiteDto>("/api/public/site", Json.Options);
+        Assert.Empty(site!.Seasons);
+    }
+
+    [Fact]
     public async Task Upload_rejects_files_that_are_not_images()
     {
         var client = await SignedInClient();
