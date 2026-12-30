@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import type { HeroFocus, Site } from '~/types/site'
+import type { SeasonTheme } from '~/utils/season'
 
 const props = defineProps<{ site: Site }>()
 const { t } = useI18n()
 const localized = useLocalized()
 const localePath = useLocalePath()
 const ask = useAsk()
+const season = useSeason()
+// Icon names stay in a .vue file: the icon bundler doesn't look inside .ts files.
+const seasonIcons: Partial<Record<SeasonTheme, string>> = { tet: 'ph:flower-duotone', women: 'ph:flower-tulip-duotone', men: 'ph:barbell-duotone' }
 
 // First sentence is the headline; the rest becomes the serif accent line.
 const tagline = computed(() => {
@@ -78,7 +82,12 @@ onBeforeUnmount(() => {
         >
       </template>
     </div>
+    <SeasonLayer v-if="season" :theme="season.theme" />
     <div class="wrap hero__inner">
+      <div v-if="season?.greeting" class="hero__greeting" :class="`hero__greeting--${season.theme}`">
+        <p class="serif hero__wish"><Icon v-if="seasonIcons[season.theme]" :name="seasonIcons[season.theme]!" class="hero__wish-icon" /> {{ t(`season.${season.greeting}.title`, season.params ?? {}) }}</p>
+        <p class="hero__wish-more">{{ t(`season.${season.greeting}.wish`, season.params ?? {}) }}</p>
+      </div>
       <p class="hero__brand">{{ site.brandName }}</p>
       <h1 class="hero__title">
         {{ tagline.lead }}
@@ -116,6 +125,21 @@ onBeforeUnmount(() => {
 }
 .hero__inner { padding-block: clamp(3.5rem, 13vw, 8rem); display: grid; gap: 1.25rem; justify-items: start; }
 .hero__brand { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
+/* Holiday greeting: part of the photo, in the slogan's gold serif, with a soft brass line that fades out. */
+.hero__greeting { position: relative; padding-bottom: 1rem; margin-bottom: 0.5rem; animation: hero-greet 1.1s ease-out both; }
+.hero__greeting::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent 85%);
+}
+.hero__wish { display: flex; align-items: center; gap: 0.6rem; font-size: clamp(1.2rem, 3.4vw, 2.2rem); line-height: 1.25; color: var(--accent); }
+.hero--photo .hero__wish { color: #f0d199; text-shadow: 0 0 28px rgb(214 170 98 / 0.45); }
+.hero__wish-icon { flex-shrink: 0; font-size: 0.95em; }
+.hero__greeting--tet .hero__wish-icon, .hero__greeting--women .hero__wish-icon { color: #f2a3b5; }
+.hero__greeting--men .hero__wish-icon { color: #8fc0a5; }
+.hero__wish-more { margin-top: 0.3rem; font-size: 0.95rem; opacity: 0.85; }
+/* Phones: start below the branch in the corner instead of behind it. */
+@media (max-width: 767px) { .hero__greeting { margin-top: 2.75rem; } }
+@keyframes hero-greet { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
 .hero__title { font-size: clamp(2.1rem, 6.2vw, 3.9rem); max-width: 22ch; letter-spacing: -0.01em; }
 .hero__accent { display: block; color: var(--accent); margin-top: 0.2em; letter-spacing: 0; font-size: 0.72em; }
 .hero__rating { font-size: 0.9rem; color: var(--muted); text-decoration: none; }
@@ -159,5 +183,5 @@ onBeforeUnmount(() => {
 .hero__dot.is-on:hover::after { background: #d0ab70; }
 
 @media (min-width: 768px) { .hero--photo { min-height: min(84vh, 44rem); } }
-@media (prefers-reduced-motion: reduce) { .hero__photo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hero__photo { transition: none; } .hero__greeting { animation: none; } }
 </style>

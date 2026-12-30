@@ -23,10 +23,19 @@ const dismissed = useSessionStorage<string>('thefit-announcement-dismissed', '')
 </template>
 
 <style scoped>
-.notice { background: linear-gradient(180deg, var(--brand-hi), var(--brand)); color: var(--on-brand); font-size: 0.9rem; }
+/* Same materials as the page: the header's cove light falling on the wall, closed by a brass line that fades out. */
+.notice {
+  position: relative; color: var(--text); font-size: 0.9rem;
+  background: radial-gradient(55% 130% at 50% 0, var(--glow), transparent 75%), var(--bg);
+}
+.notice::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 1px;
+  background: linear-gradient(90deg, transparent 8%, var(--accent), transparent 92%); opacity: 0.55;
+}
 .notice__row { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.55rem; }
-.notice__icon { font-size: 1.2rem; flex-shrink: 0; }
-.notice__row p { flex: 1; }
+.notice__icon { font-size: 1.2rem; flex-shrink: 0; color: var(--accent); }
+.notice__row p { flex: 1; text-wrap: balance; }
+@media (min-width: 768px) { .notice__row p { flex: 0 1 auto; } .notice__row { justify-content: center; } .notice__close { margin-left: 0.5rem; } }
 .notice__close { color: inherit; background: none; border: 0; padding: 0.2rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
-.notice__close:hover { background: rgb(255 255 255 / 0.12); }
+.notice__close:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 </style>
