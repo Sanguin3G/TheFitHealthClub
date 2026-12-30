@@ -12,7 +12,7 @@ const { data: site } = useSite()
 const { season, accents } = useSeasonAccents(() => site.value?.seasons)
 const menuOpen = ref(false)
 // Wide screens dock the inspector beside the page and remember the choice.
-// Narrower screens show it as a drawer over the page, so it starts closed there.
+// Narrower screens show it as a drawer over the page, so it starts closed there. Closed, it's a strip of icons (hidden on phones).
 const wide = useMediaQuery('(min-width: 1300px)')
 const docked = useLocalStorage('thefit-admin-inspector', true)
 const drawer = ref(false)
@@ -20,6 +20,7 @@ const panelOpen = computed({
   get: () => (wide.value ? docked.value : drawer.value),
   set: (v: boolean) => { if (wide.value) docked.value = v; else drawer.value = v },
 })
+onKeyStroke('Escape', () => { drawer.value = false })
 const { summary, refresh } = useAdminCounts()
 const reporting = ref(false)
 
@@ -155,12 +156,10 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 
     <div class="admin__content">
       <main class="admin__main">
-        <button v-if="!panelOpen" type="button" class="admin__panel-btn" title="Hiện bảng thông tin" @click="panelOpen = true">
-          <Icon name="ph:sidebar-simple" class="flip" /> Bảng thông tin
-        </button>
         <slot />
       </main>
-      <AdminInspector v-if="panelOpen" class="admin__insp" @close="panelOpen = false" />
+      <div v-if="drawer && !wide" class="admin__scrim" @click="drawer = false" />
+      <AdminInspector v-model="panelOpen" class="admin__insp" />
     </div>
 
     <footer class="admin__status">
@@ -173,13 +172,13 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 </template>
 
 <style scoped>
-.admin { --side: 15rem; --insp: 21rem; --status: 2rem; min-height: 100vh; background: var(--bg); font-size: 0.95rem; }
+.admin { --side: 15rem; --insp: 21rem; --strip: 3.25rem; --status: 2rem; min-height: 100vh; background: var(--bg); font-size: 0.95rem; }
 .admin__top { display: none; }
 .flip { transform: scaleX(-1); }
 
 /* Fixed full-height navigation: never ends partway down the page. */
 .admin__side {
-  position: fixed; z-index: 30; top: 0; left: 0; bottom: var(--status); width: var(--side); overflow-y: auto;
+  position: fixed; z-index: 30; top: 0; left: 0; bottom: var(--status); width: var(--side); overflow-y: auto; scrollbar-width: thin;
   display: flex; flex-direction: column; gap: 0.15rem; padding: 1rem 0.75rem;
   background: var(--surface); border-right: 1px solid var(--line);
 }
@@ -207,13 +206,12 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 .admin__who-text strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin__who-text small { font-size: 0.72rem; color: var(--muted); }
 
-.admin__content { margin-left: var(--side); display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - var(--status)); padding-bottom: var(--status); }
+.admin__content { margin: 0 var(--strip) 0 var(--side); transition: margin-right 0.22s ease; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - var(--status)); padding-bottom: var(--status); }
 .admin__main { position: relative; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; min-width: 0; }
-.admin__panel-btn {
-  position: absolute; top: 1rem; right: 1rem; display: inline-flex; align-items: center; gap: 0.35rem;
-  font: inherit; font-size: 0.8rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer;
-}
-.admin__insp { position: fixed; top: 0; right: 0; bottom: var(--status); width: var(--insp); z-index: 20; }
+.admin__insp { position: fixed; top: 0; right: 0; bottom: var(--status); width: var(--strip); z-index: 20; transition: width 0.22s ease; }
+.admin--panel .admin__insp { width: var(--insp); }
+.admin__scrim { position: fixed; inset: 0; z-index: 19; background: rgb(0 0 0 / 0.4); }
+@media (prefers-reduced-motion: reduce) { .admin__content, .admin__insp { transition: none; } }
 
 .admin__status {
   position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; height: var(--status);
@@ -228,7 +226,7 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 }
 /* Narrower: the inspector floats over the page as a drawer. */
 @media (max-width: 1299px) {
-  .admin__insp { box-shadow: -16px 0 40px -20px rgb(0 0 0 / 0.5); }
+  .admin--panel .admin__insp { box-shadow: -16px 0 40px -20px rgb(0 0 0 / 0.5); }
 }
 @media (max-width: 899px) {
   .admin__top {
@@ -241,9 +239,10 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
   .admin__side { top: 3.2rem; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 10px 0 30px -15px rgb(0 0 0 / 0.5); }
   .admin__side.is-open { transform: none; }
   .admin__brand--side { display: none; }
-  .admin__content { margin-left: 0; }
-  .admin__panel-btn { display: none; }
-  .admin__insp { top: 3.2rem; width: min(var(--insp), 90vw); }
+  .admin__content { margin: 0; }
+  .admin__insp { top: 3.2rem; }
+  .admin--panel .admin__insp { width: min(var(--insp), 90vw); }
+  .admin:not(.admin--panel) .admin__insp { display: none; }
   .admin__status span.muted { display: none; }
 }
 </style>
