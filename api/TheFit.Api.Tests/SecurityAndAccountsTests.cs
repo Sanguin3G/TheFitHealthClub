@@ -29,6 +29,20 @@ public sealed partial class SecurityAndAccountsTests(ApiFactory factory) : IClas
         Assert.Equal("Đỗ Xuân Cương", me["name"]!.GetValue<string>());
         Assert.Contains("Owner", me["roles"]!.AsArray().Select(r => r!.GetValue<string>()));
 
+        // The avatar: one from the list, kept when only the name is saved, and back to the logo with an empty text.
+        async Task<string?> AvatarAfterAsync(object body)
+        {
+            var res = await owner.PutAsJsonAsync("/api/admin/auth/profile", body);
+            res.EnsureSuccessStatusCode();
+            return (await owner.GetFromJsonAsync<JsonObject>("/api/admin/auth/me"))!["avatar"]?.GetValue<string>();
+        }
+        Assert.Null(me["avatar"]);
+        Assert.Equal("owner", await AvatarAfterAsync(new { name = "Đỗ Xuân Cương", avatar = "owner" }));
+        Assert.Equal("owner", await AvatarAfterAsync(new { name = "Đỗ Xuân Cương" }));
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync("/api/admin/auth/profile", new { name = "Đỗ Xuân Cương", avatar = "../x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync("/api/admin/auth/profile", new { name = "Đỗ Xuân Cương", avatar = "dev" })).StatusCode); // another role's
+        Assert.Null(await AvatarAfterAsync(new { name = "Đỗ Xuân Cương", avatar = "" }));
+
         // 2. Owner cannot delete self or demote the sole Owner account.
         var accounts = (await owner.GetFromJsonAsync<JsonArray>("/api/admin/security/accounts"))!;
         var ownerAcc = Assert.Single(accounts, a => a!["email"]!.GetValue<string>() == ApiFactory.AdminEmail)!;
@@ -96,6 +110,12 @@ public sealed partial class SecurityAndAccountsTests(ApiFactory factory) : IClas
         // Staff CAN update their own display name.
         var staffProfile = await staffClient.PutAsJsonAsync("/api/admin/auth/profile", new { name = "Thảo Nguyên" });
         staffProfile.EnsureSuccessStatusCode();
+
+        // A role's avatar goes back to the logo when the role changes.
+        (await staffClient.PutAsJsonAsync("/api/admin/auth/profile", new { name = "Thảo Nguyên", avatar = "content" })).EnsureSuccessStatusCode();
+        var promoted = await owner.PutAsJsonAsync($"/api/admin/security/accounts/{staffId}", new { name = "Thảo Nguyên", role = "Developer" });
+        promoted.EnsureSuccessStatusCode();
+        Assert.Null((await promoted.Content.ReadFromJsonAsync<JsonObject>())!["avatar"]);
 
         // 6. Clean up created Staff account and verify deletion works.
         Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"/api/admin/security/accounts/{staffId}")).StatusCode);

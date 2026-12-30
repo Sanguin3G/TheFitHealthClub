@@ -1,14 +1,17 @@
 <script setup lang="ts">
 // Seasonal touch in the top right corner of the home page photo, behind the text, one piece per season.
 // National symbols and the flowers are real artwork (artists and licences: assets/season/CREDITS.md); the rest is drawn here.
-// Northern Vietnam's winter has no snow: fallen red bàng leaves, mist and drizzle. Snow is for Christmas only.
+// Summer and winter never claim any weather: a December day in Quảng Ninh can be sunny, and rain on the page looks wrong then.
+// They shed what the trees really shed (phượng petals, red bàng leaves). Snow is a Christmas decoration, not a forecast.
 // Decoration only: hidden from screen readers, never clickable.
 import type { SeasonKey } from '~/types/site'
+import type { Zodiac } from '~/utils/lunar'
 import type { SeasonTheme } from '~/utils/season'
 import bang from '~/assets/season/bang.webp'
 import chimlac from '~/assets/season/chimlac.webp'
 import cobay1 from '~/assets/season/cobay1.webp'
 import cobay2 from '~/assets/season/cobay2.webp'
+import congiap from '~/assets/season/congiap.svg'
 import cotco from '~/assets/season/cotco.webp'
 import dao from '~/assets/season/dao.webp'
 import hong from '~/assets/season/hong.webp'
@@ -19,7 +22,7 @@ import phuong from '~/assets/season/phuong.webp'
 import thong from '~/assets/season/thong.webp'
 import trongdong from '~/assets/season/trongdong.webp'
 
-const props = withDefaults(defineProps<{ theme: SeasonTheme, season: SeasonKey, falling?: boolean }>(), { falling: true })
+const props = withDefaults(defineProps<{ theme: SeasonTheme, season: SeasonKey, falling?: boolean, animal?: Zodiac }>(), { falling: true })
 
 // The three national days are different occasions, so each has its own picture, all heritage and nature and nothing political:
 // - Giỗ Tổ, a commemoration: the Đông Sơn bronze drum and its Lạc birds, from the time of the Hùng kings
@@ -43,13 +46,14 @@ const fireworks = [
   { rays: burst(300, 74, 58, 24), c: '#e8c27a' }, { rays: burst(150, 128, 38, 18), c: '#d98a7a' }, { rays: burst(104, 44, 40, 16), c: '#f0dcae' },
 ]
 
+const sheds = computed(() => props.falling && ['tet', 'women', 'summer', 'winter', 'noel'].includes(props.theme))
 // Fixed "random" values, so the server and the browser draw the same thing.
-const bits = computed(() => Array.from({ length: props.season === 'summer' ? 4 : props.theme === 'winter' ? 7 : 9 }, (_, i) => ({
+const bits = computed(() => Array.from({ length: props.theme === 'summer' || props.theme === 'winter' ? 4 : 9 }, (_, i) => ({
   'left': `${(i * 61.8 + 9) % 100}%`,
   '--size': 0.5 + ((i * 37) % 10) / 20,
   '--sway': `${(i % 2 ? 1 : -1) * (1 + ((i * 13) % 4) / 2)}rem`,
-  'animationDuration': props.theme === 'winter' ? `${2.6 + ((i * 29) % 11) / 8}s` : `${11 + ((i * 29) % 9)}s`,
-  'animationDelay': props.theme === 'winter' ? `${-((i * 47) % 40) / 10}s` : `${-((i * 47) % 20)}s`,
+  'animationDuration': `${11 + ((i * 29) % 9)}s`,
+  'animationDelay': `${-((i * 47) % 20)}s`,
 })))
 
 </script>
@@ -58,11 +62,11 @@ const bits = computed(() => Array.from({ length: props.season === 'summer' ? 4 :
   <div class="season" :class="[`season--${theme}`, `season--${season}`]" aria-hidden="true">
     <div class="season__corner">
       <!-- First, so the pieces fall behind the artwork -->
-      <div v-if="falling" class="season__fall">
+      <div v-if="sheds" class="season__fall">
         <span v-for="(b, i) in bits" :key="i" class="season__bit" :style="b" />
       </div>
       <div class="season__art">
-        <svg v-if="season === 'quockhanh'" class="season__drawing season__fireworks" viewBox="0 0 360 180">
+        <svg v-if="season === 'quockhanh' || season === 'newyear'" class="season__drawing season__fireworks" viewBox="0 0 360 180">
           <g v-for="(f, i) in fireworks" :key="i" class="burst" :style="{ animationDelay: `${i * 1.3}s` }" :stroke="f.c" :fill="f.c">
             <template v-for="(ray, n) in f.rays" :key="n">
               <path :d="`M${ray.from.x} ${ray.from.y}L${ray.to.x} ${ray.to.y}`" /><circle :cx="ray.spark.x" :cy="ray.spark.y" r="1.600" stroke="none" />
@@ -88,10 +92,10 @@ const bits = computed(() => Array.from({ length: props.season === 'summer' ? 4 :
             </g>
           </g>
         </svg>
-        <!-- Lucky envelope hung from the peach branch -->
+        <!-- Lucky envelope hung from the peach branch, with the animal of the new year on it as real ones have -->
         <svg v-if="theme === 'tet'" class="season__envelope" viewBox="-16 0 32 74">
           <path d="M0 0V22" class="fine" /><rect x="-14" y="22" width="28" height="42" rx="2" class="red" /><path d="M-14 23L0 36 14 23" class="fine" />
-          <circle v-for="n in 5" :key="n" :transform="`rotate(${n * 72} 0 48)`" cx="0" cy="44.400" r="2.500" class="gold" />
+          <use v-if="animal" :href="`${congiap}#${animal}`" x="-10.500" y="39.500" width="21" height="21" class="zodiac" />
           <path d="M0 64V73" class="fine" />
         </svg>
       </div>
@@ -117,8 +121,8 @@ const bits = computed(() => Array.from({ length: props.season === 'summer' ? 4 :
 .season--april30 .season__plate { width: 80%; margin: 0.4rem -0.8rem 0 auto; }
 .season--april30 .season__bird--1 { top: 66%; left: 56%; width: 31%; }
 .season--april30 .season__bird--2 { top: 104%; left: 26%; width: 23%; }
-.season--quockhanh .season__art { opacity: 1; }
-/* Quốc khánh: fireworks behind the tower. */
+.season--quockhanh .season__art, .season--newyear .season__art { opacity: 1; }
+/* Fireworks: behind the tower on Quốc khánh, on their own at New Year. */
 .season__fireworks { position: absolute; inset: 0.6rem 0 auto auto; overflow: visible; }
 .season--quockhanh .season__plate { position: relative; width: 74%; margin: 1.4rem -0.8rem 0 auto; }
 .burst path { stroke-width: 1.3; stroke-linecap: round; }
@@ -126,15 +130,15 @@ const bits = computed(() => Array.from({ length: props.season === 'summer' ? 4 :
 .season--noel .season__plate { width: 88%; margin: 0.5rem -0.6rem 0 auto; }
 .season__baubles { position: absolute; top: 0.5rem; right: -0.6rem; width: 88%; overflow: visible; stroke: #d0ab70; stroke-width: 1.6; }
 .hang { transform-box: fill-box; transform-origin: 50% 0; animation: season-swing 5s ease-in-out infinite alternate; }
-/* Summer and winter are weather, not celebrations, and stay up for weeks: smaller and softer than the holidays. */
+/* Summer and winter are not celebrations and stay up for weeks: smaller and softer than the holidays. */
 .season--winter .season__plate { width: 46%; margin: 1.4rem 1.2rem 0 auto; opacity: 0.92; animation: season-swing 7s ease-in-out infinite alternate; }
 .season--summer .season__plate { width: 64%; opacity: 0.85; }
 .season__drawing { display: block; width: 100%; stroke: #d0ab70; stroke-width: 1; stroke-linejoin: round; }
-.season__envelope { position: absolute; top: 58%; left: 50%; width: 9%; stroke: #d0ab70; stroke-width: 1; transform-origin: 50% 0; animation: season-swing 5s ease-in-out infinite alternate; }
+.season__envelope { position: absolute; top: 56%; left: 48%; width: 15%; stroke: #d0ab70; stroke-width: 1; transform-origin: 50% 0; animation: season-swing 5s ease-in-out infinite alternate; }
 .season--men .season__plate { position: relative; width: 92%; margin-right: -0.8rem; }
 .season__medal { position: absolute; top: 63%; left: 43%; width: 23%; stroke: #d0ab70; stroke-width: 0.8; transform-origin: 50% 0; animation: season-swing 5s ease-in-out infinite alternate; filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.4)); }
 .fine { fill: none; stroke-width: 0.8; stroke-linecap: round; opacity: 0.75; }
-.gold { fill: #d0ab70; }
+.zodiac { color: #e8c27a; stroke: none; }
 .red { fill: #8a302d; }
 .blue { fill: #2c4d63; }
 
@@ -147,29 +151,15 @@ const bits = computed(() => Array.from({ length: props.season === 'summer' ? 4 :
   background: #c98593; border-radius: 80% 10% 70% 30%;
   animation: season-fall linear infinite;
 }
-.season--quockhanh .season__bit { background: #f0cf82; border-radius: 50%; width: calc(var(--size) * 0.3rem); height: calc(var(--size) * 0.3rem); }
-.season--april30 .season__bit { background: #d9b45f; border-radius: 60% 40%; width: calc(var(--size) * 0.35rem); }
-.season--men .season__bit { background: #6f8f79; border-radius: 100% 0; }
-.season--men .season__bit:nth-of-type(3n) { background: var(--line-gold); }
 .season--summer .season__bit { background: #c4553a; }
 .season--noel .season__bit { background: #fff; border-radius: 50%; width: calc(var(--size) * 0.45rem); height: calc(var(--size) * 0.45rem); filter: blur(0.5px); }
-/* Mưa phùn: hair-thin and slightly slanted, more felt than seen. */
-.season--winter .season__bit { width: 1px; height: calc(var(--size) * 1.3rem); border-radius: 0; background: linear-gradient(180deg, transparent, rgb(205 220 230 / 0.75)); animation-name: season-drizzle; }
-
-/* Light in the corner: cold mist in winter, sun in summer. */
-.season--winter { background: radial-gradient(60% 75% at 100% 0, rgb(168 190 204 / 0.26), rgb(168 190 204 / 0.08) 55%, transparent 80%); }
-.season--summer { background: radial-gradient(55% 75% at 100% 0, rgb(255 196 92 / 0.34), rgb(255 170 80 / 0.1) 45%, transparent 72%); }
+.season--winter .season__bit { background: linear-gradient(135deg, #b5402f, #7d2620); border-radius: 90% 15%; }
 
 @keyframes season-fall {
   from { opacity: 0; transform: translate3d(0, -1rem, 0) rotate(0); }
   15% { opacity: 0.6; }
   65% { opacity: 0.45; }
   to { opacity: 0; transform: translate3d(var(--sway), 20rem, 0) rotate(300deg); }
-}
-@keyframes season-drizzle {
-  from { opacity: 0; transform: rotate(8deg) translate3d(0, -1rem, 0); }
-  20%, 60% { opacity: 0.5; }
-  to { opacity: 0; transform: rotate(8deg) translate3d(0, 18rem, 0); }
 }
 /* Fireworks breathe slowly instead of flashing. */
 @keyframes season-burst { 0%, 100% { opacity: 0.55; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.03); } }

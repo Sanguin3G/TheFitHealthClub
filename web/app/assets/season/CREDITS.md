@@ -17,5 +17,6 @@ Anything national or historical is a real work or photo, never a drawing of ours
 | cobay1.webp | Little egret (cò trắng), cut out | Hansueli Krapf | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and so is our cut-out: [source](https://commons.wikimedia.org/wiki/File:2012-01-16_16-31-58_Spain_Canarias_Jand%C3%ADa.jpg) |
 | cobay2.webp | Little egret (cò trắng), cut out | Jac. Janssen | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://commons.wikimedia.org/wiki/File:20170428_039_Camargue_Kleine_Zilverreiger_(34475145446).jpg) |
 | chimlac.webp | Lạc bird from a Đông Sơn drum, recoloured | Lưu Ly (Vietnamese Wikipedia) | Public domain, [source](https://commons.wikimedia.org/wiki/File:Chim_Trong_Dong.PNG) |
+| congiap.svg | The twelve animals of the lunar years, from Fluent Emoji (high contrast) | Microsoft | [MIT](https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE), [source](https://github.com/microsoft/fluentui-emoji) |
 
 The small extras (baubles, fireworks, lucky envelope, medal ribbon, and what the logo wears) are drawn in `SeasonLayer.vue` and `SeasonBadge.vue`.

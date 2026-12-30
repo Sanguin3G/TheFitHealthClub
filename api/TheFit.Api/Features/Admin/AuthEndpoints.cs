@@ -64,12 +64,15 @@ public static class AuthEndpoints
         auth.MapPost("/2fa/enable", EnableTwoFactor);
         auth.MapPost("/2fa/disable", DisableTwoFactor);
         auth.MapPost("/2fa/recovery-codes", NewRecoveryCodes);
+        auth.MapPasswordRecovery();
     }
 
     public sealed record LoginRequest(string Email, string Password, string? Code, string? RecoveryCode, bool Remember);
     public sealed record LoginResult(bool RequiresTwoFactor);
-    public sealed record MeDto(string Email, string Name, bool TwoFactorEnabled, IList<string> Roles);
-    public sealed record ProfileRequest(string Name);
+    public sealed record MeDto(string Email, string Name, bool TwoFactorEnabled, IList<string> Roles, string? Avatar,
+        string? RecoveryEmail, /* where a reset link goes; null = nowhere */ string? ResetEmail);
+    /// <summary>Avatar null keeps the current one; an empty text goes back to the gym's logo.</summary>
+    public sealed record ProfileRequest(string Name, string? Avatar = null);
     public sealed record PasswordRequest(string Current, string Next);
     public sealed record CodeRequest(string Code);
     public sealed record TwoFactorDto(bool Enabled, string? SharedKey, string? AuthenticatorUri, int RecoveryCodesLeft);
@@ -185,7 +188,7 @@ public static class AuthEndpoints
             {
                 await alerts.RaiseAsync("login-failed", AlertLevel.Warning,
                     "Nhiều lần nhập sai mật khẩu trang quản trị",
-                    "Nếu bạn quên mật khẩu, có thể đặt lại qua biến Admin__ResetPassword trên Railway. Nếu không phải bạn: có người đang thử đoán mật khẩu, hãy bật Xác minh 2 bước.",
+                    "Nếu bạn quên mật khẩu, bấm \"Quên mật khẩu?\" ở trang đăng nhập. Nếu không phải bạn: có người đang thử đoán mật khẩu, hãy bật Xác minh 2 bước.",
                     $"{req.Email} · {AlertLog.Who(http)}",
                     groupWindow: TimeSpan.FromHours(24));
             }
@@ -209,14 +212,18 @@ public static class AuthEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> Me(HttpContext http, UserManager<AppUser> users)
+    private static async Task<MeDto> MeAsync(AppUser user, UserManager<AppUser> users, Mailer mailer) =>
+        new(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user), user.Avatar,
+            user.RecoveryEmail, PasswordRecovery.ResetAddress(user, mailer));
+
+    private static async Task<IResult> Me(HttpContext http, UserManager<AppUser> users, Mailer mailer)
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
-        return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user)));
+        return Results.Ok(await MeAsync(user, users, mailer));
     }
 
-    private static async Task<IResult> UpdateProfile(ProfileRequest req, HttpContext http, UserManager<AppUser> users, SecurityLog securityLog)
+    private static async Task<IResult> UpdateProfile(ProfileRequest req, HttpContext http, UserManager<AppUser> users, Mailer mailer, SecurityLog securityLog)
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
@@ -224,13 +231,19 @@ public static class AuthEndpoints
         if (name.Length is 0 or > 80)
             return Results.ValidationProblem(ContentEndpoints.Error("name", "Tên hiển thị từ 1 đến 80 ký tự."));
 
+        if (!string.IsNullOrEmpty(req.Avatar) && !Avatars.Fits(req.Avatar, await users.GetRolesAsync(user)))
+            return Results.ValidationProblem(ContentEndpoints.Error("avatar", "Ảnh đại diện này không có trong danh sách của vai trò này."));
+
+        var renamed = user.DisplayName != name;
         user.DisplayName = name;
+        if (req.Avatar is not null) user.Avatar = req.Avatar.Length == 0 ? null : req.Avatar;
         var res = await users.UpdateAsync(user);
         if (!res.Succeeded)
             return Results.ValidationProblem(res.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));
 
-        await securityLog.RecordAsync("profile-updated", user.Email!, user.DisplayName, $"Đổi tên hiển thị thành \"{name}\"", http);
-        return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user)));
+        if (renamed)
+            await securityLog.RecordAsync("profile-updated", user.Email!, user.DisplayName, $"Đổi tên hiển thị thành \"{name}\"", http);
+        return Results.Ok(await MeAsync(user, users, mailer));
     }
 
     private static async Task<IResult> ChangePassword(PasswordRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, SecurityLog securityLog)

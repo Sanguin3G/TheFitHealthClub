@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Something seasonal for the logo to wear: a hat sits on its head, a scarf goes round its neck, a wreath frames it, a lotus holds it.
+// Something seasonal for the logo to wear: a hat sits on its head, a wreath frames it, a lotus holds it.
 // Drawn over the round logo (radius 18, centre 0,0); the owner's logo itself is never changed.
 import type { SeasonKey } from '~/types/site'
 import type { SeasonTheme } from '~/utils/season'
@@ -11,6 +11,7 @@ const waving = computed(() => props.theme === 'national' && props.season !== 'hu
 const arc = (deg: number, r = 18.5) => ({ x: Math.cos(deg * Math.PI / 180) * r, y: Math.sin(deg * Math.PI / 180) * r })
 const wreath = [100, 122, 144, 166, 188, 210].map((a, i) => ({ ...arc(a), a: a + 90, s: 1 - i * 0.07 }))
 const blossoms = [{ ...arc(-2), s: 0.92 }, { ...arc(33), s: 0.72 }]
+const leaves = [{ a: -82, s: 0.68, c: '#8f3426' }, { a: 34, s: 0.76, c: '#b5402f' }]
 const lotus = [{ a: -68, s: 0.85, c: '#cf7f94' }, { a: 68, s: 0.85, c: '#cf7f94' }, { a: -36, s: 0.95, c: '#dc93a5' }, { a: 36, s: 0.95, c: '#dc93a5' }, { a: 0, s: 1, c: '#eab1be' }]
 </script>
 
@@ -58,11 +59,18 @@ const lotus = [{ a: -68, s: 0.85, c: '#cf7f94' }, { a: 68, s: 0.85, c: '#cf7f94'
       <path d="M-3 1C-8-3.500-15-4-20-1-15 4-8 4.500-3 1ZM3 1C8-3.500 15-4 20-1 15 4 8 4.500 3 1Z" fill="#4f7d5e" />
       <path v-for="p in lotus" :key="p.a" d="M0 2C-5-1-5-7 0-12.500 5-7 5-1 0 2Z" :transform="`rotate(${p.a}) scale(${p.s})`" :fill="p.c" />
     </g>
-    <!-- Knitted scarf round the neck -->
+    <!-- Party hat -->
+    <g v-else-if="theme === 'newyear'" transform="rotate(16)">
+      <path d="M-8.500-14.800L0-27.500 8.500-14.800Q0-11.400-8.500-14.800Z" fill="#2f5d4b" />
+      <path d="M-6-18.500Q0-15.800 6-18.500M-3.500-22.300Q0-20.600 3.500-22.300" fill="none" stroke-width="1.500" />
+      <circle cy="-27.800" r="2" fill="#e2c48d" stroke="none" />
+    </g>
+    <!-- Two red bàng leaves caught on the rim -->
     <g v-else>
-      <path d="M5 15.500L3.500 27.500 9.500 28.500 11.500 14Z" fill="#8f3b2c" /><path d="M4 23.500L10.300 24.500M4.500 20L10.800 21M4.700 28V30.500M6.500 28.300V30.800M8.400 28.500V31" class="thin" />
-      <path d="M-17.500 5C-13 15.500 12 16 17.500 5L18.500 10.500C12.500 22-12.500 22-18.500 10.500Z" fill="#a84b37" />
-      <path d="M-13 11.500L-14 16M-8 14L-8.600 18.300M-2.500 15L-2.700 19.200M3 15L3.300 19.200M8.300 13.800L9 18.200M13.200 11.300L14.200 15.700" class="thin" />
+      <g v-for="l in leaves" :key="l.a" :transform="`translate(14 19.500) rotate(${l.a}) scale(${l.s})`">
+        <path d="M0 1C-2.500-1.500-7-7-6-12.500-5-17-1.500-18 0-19.500 1.500-18 5-17 6-12.500 7-7 2.500-1.500 0 1Z" :fill="l.c" />
+        <path d="M0 3V-16.500M0-4L-3.600-8M0-4L3.600-8M0-9L-3.600-12.800M0-9L3.600-12.800" class="thin" opacity="0.7" />
+      </g>
     </g>
     <!-- Raised arm with the flag: official 2:3 proportions, colours and star, held upright and never covered -->
     <g v-if="waving">

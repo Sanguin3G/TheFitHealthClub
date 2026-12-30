@@ -96,11 +96,13 @@ const zaloLink = (phone: string) => `https://zalo.me/${phone.replace(/\D/g, '').
 async function updateRequest(r: AdminRequest, patch: Partial<AdminRequest>) {
   const saved = await api.put<AdminRequest>(`contact-requests/${r.id}`, { status: patch.status ?? r.status, adminNote: patch.adminNote ?? r.adminNote })
   requests.value = requests.value.map(x => (x.id === r.id ? saved : x))
+  toast.add({ severity: 'success', summary: 'Đã lưu', life: 1500 })
   refresh()
 }
 async function updateReport(r: AdminProblemReport, status: ReportStatus) {
   const saved = await api.put<AdminProblemReport>(`problem-reports/${r.id}`, { status, adminNote: r.adminNote })
   reports.value = reports.value.map(x => (x.id === r.id ? saved : x))
+  toast.add({ severity: 'success', summary: 'Đã lưu', life: 1500 })
   refresh()
 }
 
@@ -176,7 +178,7 @@ watchEffect(() => {
           <PSelect :model-value="r.status" :options="requestStatuses" option-label="label" option-value="value" size="small" @update:model-value="(v: RequestStatus) => updateRequest(r, { status: v })">
             <template #option="{ option }"><span class="opt"><Icon :name="option.icon" /> {{ option.label }}</span></template>
           </PSelect>
-          <PInputText :model-value="r.adminNote ?? ''" placeholder="Ghi chú riêng (vd. hẹn tập thử thứ 7)" size="small" class="item__note" @change="(e: Event) => updateRequest(r, { adminNote: (e.target as HTMLInputElement).value })" />
+          <PInputText :model-value="r.adminNote ?? ''" placeholder="Ghi chú riêng, tự lưu (vd. hẹn tập thử thứ 7)" size="small" class="item__note" @change="(e: Event) => updateRequest(r, { adminNote: (e.target as HTMLInputElement).value })" />
         </div>
       </article>
     </section>

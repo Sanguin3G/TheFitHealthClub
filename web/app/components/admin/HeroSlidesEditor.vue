@@ -3,7 +3,7 @@ import type { AdminMedia, StoredImage } from '~/types/admin'
 import type { HeroFocus, HeroSlide } from '~/types/site'
 
 // Homepage cover photos. One photo = a still cover; two or more = a slow slideshow.
-// Saved with the rest of the page ("Lưu thay đổi").
+// Saved with the rest of the page (the bar at the bottom).
 const slides = defineModel<HeroSlide[]>({ required: true })
 const seconds = defineModel<number>('seconds', { required: true })
 

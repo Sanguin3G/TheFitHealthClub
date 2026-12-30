@@ -49,7 +49,8 @@ public static class SecurityEndpoints
         bool TwoFactorEnabled,
         bool IsLockedOut,
         DateTimeOffset? LastLoginAt,
-        bool IsSelf);
+        bool IsSelf,
+        string? Avatar);
 
     public sealed record CreateAccountRequest(string Name, string Email, string Role, string Password);
     /// <summary>Email null or unchanged keeps the sign-in email; a new one becomes the sign-in for next time.</summary>
@@ -161,7 +162,8 @@ public static class SecurityEndpoints
                 u.TwoFactorEnabled,
                 u.LockoutEnabled && u.LockoutEnd > now,
                 u.LastLoginAt,
-                u.Id == selfId));
+                u.Id == selfId,
+                u.Avatar));
         }
         return Results.Ok(dtos);
     }
@@ -197,7 +199,7 @@ public static class SecurityEndpoints
             await securityLog.RecordAsync("account-created", actor.Email!, actor.DisplayName, $"Thêm tài khoản {name} ({email}) · vai trò {RoleLabel(role)}", http);
         await AccountChangedAsync(alerts, actor, http, $"Có tài khoản quản trị mới: {name} ({RoleLabel(role)})");
 
-        return Results.Ok(new AccountDto(user.Id, user.Email, user.DisplayName, role, false, false, null, false));
+        return Results.Ok(new AccountDto(user.Id, user.Email, user.DisplayName, role, false, false, null, false, user.Avatar));
     }
 
     private static async Task<IResult> UpdateAccount(
@@ -247,6 +249,8 @@ public static class SecurityEndpoints
         }
 
         target.DisplayName = name;
+        if (target.Avatar is { } avatar && !Avatars.Fits(avatar, [role]))
+            target.Avatar = null; // it stood for the old role
         var updateRes = await users.UpdateAsync(target);
         if (!updateRes.Succeeded)
             return Results.ValidationProblem(updateRes.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));
@@ -302,7 +306,8 @@ public static class SecurityEndpoints
             target.TwoFactorEnabled,
             target.LockoutEnabled && target.LockoutEnd > now,
             target.LastLoginAt,
-            isSelf));
+            isSelf,
+            target.Avatar));
     }
 
     private static async Task<IResult> DeleteAccount(

@@ -18,6 +18,20 @@
     "rating": "{rating} · {count} đánh giá trên Google",
     "photo": "Ảnh {n} / {total}"
   },
+  "zodiac": {
+    "rat": "chuột",
+    "buffalo": "trâu",
+    "tiger": "hổ",
+    "cat": "mèo",
+    "dragon": "rồng",
+    "snake": "rắn",
+    "horse": "ngựa",
+    "goat": "dê",
+    "monkey": "khỉ",
+    "rooster": "gà",
+    "dog": "chó",
+    "pig": "lợn"
+  },
   "season": {
     "hungvuong": {
       "title": "Hướng về Giỗ Tổ Hùng Vương",

@@ -71,6 +71,7 @@ watchEffect(() => {
 })
 
 const editing = ref<AdminSocialPost | null>(null)
+const closeEditing = useDraft(editing)
 function open(p?: AdminSocialPost) {
   editing.value = p
     ? crud.draft(p)
@@ -179,7 +180,7 @@ async function save() {
       </table>
     </section>
 
-    <PDialog :visible="!!editing" modal :header="editing?.id ? 'Sửa bài đăng' : 'Thêm bài đăng mạng xã hội'" :style="{ width: 'min(44rem, 96vw)' }" @update:visible="v => { if (!v) editing = null }">
+    <PDialog :visible="!!editing" modal :header="editing?.id ? 'Sửa bài đăng' : 'Thêm bài đăng mạng xã hội'" :style="{ width: 'min(44rem, 96vw)' }" @update:visible="closeEditing">
       <form v-if="editing" class="form-grid" @submit.prevent="save">
         <AdminField label="Link bài viết / video" required hint="Dán link Facebook, TikTok, Instagram hoặc YouTube.">
           <PInputText v-model="editing!.url" placeholder="https://www.facebook.com/..." fluid required @update:model-value="detectFromUrl($event ?? '')" />
@@ -224,7 +225,7 @@ async function save() {
 
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="editing = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeEditing" />
         </div>
       </form>
     </PDialog>

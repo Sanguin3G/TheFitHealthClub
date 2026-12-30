@@ -50,6 +50,7 @@ const blank = (): AdminCoach => ({
   yearsExperience: null, languages: ['vi'], sortOrder: crud.items.value.length + 1, isVisible: true, needsConfirmation: false,
 })
 const editing = ref<AdminCoach | null>(null)
+const closeEditing = useDraft(editing)
 const saving = ref(false)
 const open = (c?: AdminCoach) => { editing.value = c ? crud.draft(c) : blank() }
 async function save() {
@@ -100,7 +101,7 @@ async function save() {
       </table>
     </section>
 
-    <PDialog :visible="!!editing" modal :header="editing?.id ? 'Sửa huấn luyện viên' : 'Thêm huấn luyện viên'" :style="{ width: 'min(46rem, 96vw)' }" @update:visible="v => { if (!v) editing = null }">
+    <PDialog :visible="!!editing" modal :header="editing?.id ? 'Sửa huấn luyện viên' : 'Thêm huấn luyện viên'" :style="{ width: 'min(46rem, 96vw)' }" @update:visible="closeEditing">
       <form v-if="editing" class="form-grid" @submit.prevent="save">
         <ImagePicker v-model="editing.photoUrl" label="Ảnh chân dung" hint="Ảnh dọc (4:5) trông đẹp nhất." />
         <div class="form-grid form-grid--2">
@@ -120,7 +121,7 @@ async function save() {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" :loading="saving" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="editing = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeEditing" />
         </div>
       </form>
     </PDialog>

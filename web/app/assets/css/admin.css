@@ -1,10 +1,17 @@
 /* Shared admin page pieces: page header, panels, plain lists and the form grid. */
-.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 72rem; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 80rem; margin-inline: auto; } /* centred, also when the right panel is folded away */
 .page__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; }
 .page__head h1 { font-size: 1.6rem; }
+/* In season, a short run of its motif under every page title. */
+html[data-season] .page__head h1::after { content: ''; display: block; width: 6rem; height: 10px; margin-top: 0.45rem; background: var(--season-line); }
 .page__head p { max-width: 60ch; margin-top: 0.3rem; }
 .page__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .page__actions .p-button, .panel .p-button { gap: 0.4rem; }
+/* Pop-ups: Lưu and Huỷ stay at the bottom edge however long the form is. */
+.p-dialog-content:has(> form > .page__actions, > .form-grid > .page__actions) { padding-bottom: 0; } /* else the form shows through below them */
+.p-dialog-content form > .page__actions, .p-dialog-content > .form-grid > .page__actions {
+  position: sticky; z-index: 2; bottom: 0; padding-block: 0.8rem; background: var(--p-dialog-background); border-top: 1px solid var(--line);
+}
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
 .panel > h2, .panel__head > h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; }

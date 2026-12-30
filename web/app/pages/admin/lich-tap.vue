@@ -196,6 +196,7 @@ const options = computed<CalendarOptions>(() => ({
 // ── Class type dialog ──
 const swatches = ['#a8743a', '#4f7a6a', '#7a5c8f', '#b0553f', '#3f6a8f', '#8a8a3a', '#5c5c5c']
 const type = ref<AdminClassType | null>(null)
+const closeType = useDraft(type)
 const openType = (t?: AdminClassType) => {
   type.value = t ? types.draft(t) : { id: 0, name: emptyText(), description: emptyText(), defaultCapacity: 4, defaultDurationMinutes: 60, color: swatches[types.items.value.length % swatches.length]!, sortOrder: types.items.value.length + 1, isVisible: true, needsConfirmation: false }
 }
@@ -203,6 +204,7 @@ async function saveType() { if (type.value) { await types.save(type.value); type
 
 // ── Weekly slot dialog (with "also add to other days") ──
 const slot = ref<AdminSlot | null>(null)
+const closeSlot = useDraft(slot)
 const copyTo = ref<Day[]>([])
 const openSlot = (s?: AdminSlot, day: Day = 'Monday', start = '07:00:00', duration?: number) => {
   const first = types.items.value[0]
@@ -230,6 +232,7 @@ watch(() => slot.value?.classTypeId, (id, old) => {
 
 // ── One-off change dialog ──
 const ex = ref<AdminException | null>(null)
+const closeEx = useDraft(ex)
 const openException = (e?: AdminException, slotId?: number, date?: string) => {
   ex.value = e ? JSON.parse(JSON.stringify(e)) : { id: 0, classSlotId: slotId ?? slots.items.value[0]?.id ?? 0, date: date ?? today, kind: 'Cancelled', newStartTime: null, newCoachId: null, note: emptyText() }
   ex.value!.note ??= emptyText()
@@ -247,6 +250,7 @@ async function undoException(e: AdminException) {
 
 // ── Special days, with holiday presets ──
 const sd = ref<AdminSpecialHours | null>(null)
+const closeSd = useDraft(sd)
 const openSpecial = (s?: AdminSpecialHours) => {
   sd.value = s ? JSON.parse(JSON.stringify(s)) : { id: 0, date: today, isClosed: true, opens: null, closes: null, note: emptyText() }
 }
@@ -256,17 +260,8 @@ async function saveSpecial() {
   sd.value = null
   if (mode.value === 'dated') loadWeek(currentFrom.value)
 }
-// Public holidays for the coming year (Tết 2027: mùng 1 = 06/02/2027; state holiday 04–10/02). Tick the days the gym closes.
-const presets = [
-  { date: '2027-01-01', vi: 'Tết Dương lịch', en: 'New Year\'s Day', zh: '元旦' },
-  { date: '2027-02-05', vi: 'Nghỉ Tết (29 Tết, giao thừa)', en: 'Tết Eve', zh: '越南春节除夕' },
-  { date: '2027-02-06', vi: 'Nghỉ Tết (Mùng 1)', en: 'Tết holiday (day 1)', zh: '越南春节 初一' },
-  { date: '2027-02-07', vi: 'Nghỉ Tết (Mùng 2)', en: 'Tết holiday (day 2)', zh: '越南春节 初二' },
-  { date: '2027-02-08', vi: 'Nghỉ Tết (Mùng 3)', en: 'Tết holiday (day 3)', zh: '越南春节 初三' },
-  { date: '2027-04-30', vi: 'Ngày Thống nhất 30/4', en: 'Reunification Day', zh: '南方解放日' },
-  { date: '2027-05-01', vi: 'Quốc tế Lao động 1/5', en: 'Labour Day', zh: '劳动节' },
-  { date: '2027-09-02', vi: 'Quốc khánh 2/9', en: 'National Day', zh: '国庆节' },
-]
+// The coming 12 months of public holidays, worked out from the calendar. Tick the days the gym closes.
+const presets = publicHolidays(today)
 const presetOpen = ref(false)
 const picked = ref<string[]>([])
 const taken = (d: string) => special.items.value.some(s => s.date === d)
@@ -426,7 +421,7 @@ watchEffect(() => {
     </section>
 
     <!-- Dialogs -->
-    <PDialog :visible="!!slot" modal :header="slot?.id ? 'Sửa lớp hằng tuần' : 'Thêm lớp hằng tuần'" :style="{ width: 'min(42rem, 96vw)' }" @update:visible="v => { if (!v) slot = null }">
+    <PDialog :visible="!!slot" modal :header="slot?.id ? 'Sửa lớp hằng tuần' : 'Thêm lớp hằng tuần'" :style="{ width: 'min(42rem, 96vw)' }" @update:visible="closeSlot">
       <form v-if="slot" class="form-grid" @submit.prevent="saveSlot">
         <div class="form-grid form-grid--2">
           <AdminField label="Loại lớp" required><PSelect v-model="slot.classTypeId" :options="types.items.value" :option-label="(t: AdminClassType) => t.name.vi" option-value="id" fluid /></AdminField>
@@ -447,13 +442,13 @@ watchEffect(() => {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="slot = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeSlot" />
           <PButton v-if="slot.id" label="Xóa lớp này" severity="danger" text class="push-right" @click="slots.remove(slot, slotLabel(slot)).then(ok => { if (ok) slot = null })" />
         </div>
       </form>
     </PDialog>
 
-    <PDialog :visible="!!ex" modal header="Huỷ hoặc đổi một buổi" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="v => { if (!v) ex = null }">
+    <PDialog :visible="!!ex" modal header="Huỷ hoặc đổi một buổi" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="closeEx">
       <form v-if="ex" class="form-grid" @submit.prevent="saveException">
         <AdminField label="Lớp" required><PSelect v-model="ex.classSlotId" :options="slots.items.value" :option-label="slotLabel" option-value="id" fluid /></AdminField>
         <AdminField label="Ngày" required hint="Phải đúng thứ của lớp đã chọn."><PInputText v-model="ex.date" type="date" fluid /></AdminField>
@@ -468,13 +463,13 @@ watchEffect(() => {
         <LocalizedField v-model="ex.note!" label="Lý do (hiện cho khách)" hint="Ví dụ: HLV bận việc, bảo trì máy." />
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Đóng" severity="secondary" outlined @click="ex = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeEx" />
           <PButton v-if="ex.id" label="Bỏ thay đổi, học như thường" severity="secondary" text class="push-right" @click="undoException(ex)" />
         </div>
       </form>
     </PDialog>
 
-    <PDialog :visible="!!sd" modal header="Ngày nghỉ / giờ đặc biệt" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="v => { if (!v) sd = null }">
+    <PDialog :visible="!!sd" modal header="Ngày nghỉ / giờ đặc biệt" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="closeSd">
       <form v-if="sd" class="form-grid" @submit.prevent="saveSpecial">
         <AdminField label="Ngày" required><PInputText v-model="sd.date" type="date" fluid /></AdminField>
         <div class="flag-row">
@@ -488,17 +483,17 @@ watchEffect(() => {
         <LocalizedField v-model="sd.note" label="Ghi chú (hiện cho khách)" hint="Ví dụ: Nghỉ Tết Nguyên đán." />
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="sd = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeSd" />
         </div>
       </form>
     </PDialog>
 
-    <PDialog v-model:visible="presetOpen" modal header="Thêm ngày lễ năm 2027" :style="{ width: 'min(34rem, 96vw)' }">
+    <PDialog v-model:visible="presetOpen" modal header="Thêm ngày lễ trong 12 tháng tới" :style="{ width: 'min(34rem, 96vw)' }">
       <div class="form-grid">
-        <p class="muted">Đánh dấu những ngày phòng tập nghỉ. Nhà nước cho nghỉ Tết 04/02–10/02/2027 (mùng 1 là 06/02); bạn chọn ngày nghỉ của phòng tập. Mọi lớp trong ngày nghỉ tự huỷ.</p>
+        <p class="muted">Đánh dấu những ngày phòng tập nghỉ. Lịch nghỉ Tết và Quốc khánh của Nhà nước mỗi năm một khác; ngày nghỉ của phòng tập do bạn chọn. Mọi lớp trong ngày nghỉ tự huỷ.</p>
         <label v-for="p in presets" :key="p.date" class="preset" :class="{ 'is-taken': taken(p.date) }">
           <PCheckbox v-model="picked" :value="p.date" :disabled="taken(p.date)" />
-          <strong>{{ fmtDate(p.date) }}</strong> {{ p.vi }}
+          <strong>{{ fmtDate(p.date) }}</strong> <span>{{ p.vi }}</span>
           <span v-if="taken(p.date)" class="chip">Đã có</span>
         </label>
         <div class="page__actions">
@@ -508,7 +503,7 @@ watchEffect(() => {
       </div>
     </PDialog>
 
-    <PDialog :visible="!!type" modal :header="type?.id ? 'Sửa loại lớp' : 'Thêm loại lớp'" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="v => { if (!v) type = null }">
+    <PDialog :visible="!!type" modal :header="type?.id ? 'Sửa loại lớp' : 'Thêm loại lớp'" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="closeType">
       <form v-if="type" class="form-grid" @submit.prevent="saveType">
         <LocalizedField v-model="type.name" label="Tên lớp" required hint="Ví dụ: Mat Pilates, Reformer cơ bản" />
         <LocalizedField v-model="type.description" label="Mô tả ngắn" multiline :rows="2" />
@@ -528,7 +523,7 @@ watchEffect(() => {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="type = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeType" />
         </div>
       </form>
     </PDialog>

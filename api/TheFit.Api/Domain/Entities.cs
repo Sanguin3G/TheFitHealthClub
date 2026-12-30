@@ -84,7 +84,7 @@ public sealed class SeasonLook
     public string Key { get; set; } = "";
     public bool Enabled { get; set; } = true;
     public bool ShowGreeting { get; set; } = true;
-    /// <summary>Falling petals, leaves, drizzle or snow.</summary>
+    /// <summary>Falling petals, leaves or Christmas snow, for the looks that have them.</summary>
     public bool Falling { get; set; } = true;
     /// <summary>Small piece on the logo and the season's colour on links.</summary>
     public bool Accents { get; set; } = true;

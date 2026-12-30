@@ -9,7 +9,6 @@ definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 const api = useAdminApi()
 const toast = useToast()
 const s = ref<AdminSettings>()
-const saving = ref(false)
 
 const dayNames: Record<Day, string> = { Monday: 'Thứ 2', Tuesday: 'Thứ 3', Wednesday: 'Thứ 4', Thursday: 'Thứ 5', Friday: 'Thứ 6', Saturday: 'Thứ 7', Sunday: 'Chủ nhật' }
 const ownerNames = computed({
@@ -33,6 +32,7 @@ onMounted(async () => {
   data.heroSlides ??= []
   data.seasons ??= []
   s.value = data
+  mark()
 })
 
 const inspector = useInspector()
@@ -59,32 +59,28 @@ watchEffect(() => {
   }
 })
 
-async function save() {
-  if (!s.value) return
-  saving.value = true
-  try {
-    const clean = (t: typeof s.value.ctaText) => (t?.vi?.trim() ? t : null)
-    const body = {
-      ...s.value,
-      ctaText: clean(s.value.ctaText),
-      pageTitle: clean(s.value.pageTitle),
-      aboutStory: clean(s.value.aboutStory),
-      aboutPhilosophy: clean(s.value.aboutPhilosophy),
-      facilitiesNote: clean(s.value.facilitiesNote),
-    }
-    const saved = await api.put<AdminSettings>('settings', body)
-    s.value = {
-      ...saved,
-      ctaText: saved.ctaText ?? emptyText(),
-      pageTitle: saved.pageTitle ?? emptyText(),
-      aboutStory: saved.aboutStory ?? emptyText(),
-      aboutPhilosophy: saved.aboutPhilosophy ?? emptyText(),
-      facilitiesNote: saved.facilitiesNote ?? emptyText(),
-    }
-    toast.add({ severity: 'success', summary: 'Đã lưu thông tin chung', life: 2500 })
+const { save, saving, mark } = useUnsaved(s, async () => {
+  if (!s.value) return s.value
+  const clean = (t: typeof s.value.ctaText) => (t?.vi?.trim() ? t : null)
+  const body = {
+    ...s.value,
+    ctaText: clean(s.value.ctaText),
+    pageTitle: clean(s.value.pageTitle),
+    aboutStory: clean(s.value.aboutStory),
+    aboutPhilosophy: clean(s.value.aboutPhilosophy),
+    facilitiesNote: clean(s.value.facilitiesNote),
   }
-  finally { saving.value = false }
-}
+  const saved = await api.put<AdminSettings>('settings', body)
+  toast.add({ severity: 'success', summary: 'Đã lưu thông tin chung', life: 2500 })
+  return {
+    ...saved,
+    ctaText: saved.ctaText ?? emptyText(),
+    pageTitle: saved.pageTitle ?? emptyText(),
+    aboutStory: saved.aboutStory ?? emptyText(),
+    aboutPhilosophy: saved.aboutPhilosophy ?? emptyText(),
+    facilitiesNote: saved.facilitiesNote ?? emptyText(),
+  }
+})
 </script>
 
 <template>
@@ -94,14 +90,11 @@ async function save() {
         <h1>Thông tin chung</h1>
         <p class="muted">Tên, khẩu hiệu, liên hệ, địa chỉ, giờ mở cửa và hình ảnh chính của trang.</p>
       </div>
-      <div class="page__actions">
-        <PButton type="submit" label="Lưu thay đổi" :loading="saving"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
-      </div>
     </header>
 
     <div v-if="s.needsConfirmation" class="confirm-banner">
       <Icon name="ph:seal-question-duotone" />
-      <p>Thông tin trên trang này được lấy từ Facebook và Google Maps. Xem qua từng mục bên dưới; nếu đúng hết, bấm <strong>Đúng rồi</strong>. Nếu cần sửa, sửa xong bấm Lưu.</p>
+      <p>Thông tin trên trang này được lấy từ Facebook và Google Maps. Xem qua từng mục bên dưới; nếu đúng hết, bấm <strong>Đúng rồi</strong>. Nếu cần sửa, sửa xong bấm Lưu ở cuối màn hình.</p>
       <PButton label="Đúng rồi" size="small" :loading="saving" @click="s.needsConfirmation = false; save()"><template #icon><Icon name="ph:check-bold" /></template></PButton>
     </div>
 
@@ -269,9 +262,6 @@ async function save() {
 
     <section class="panel">
       <label class="flag-row"><PCheckbox v-model="s.needsConfirmation" binary /> Vẫn cần kiểm tra lại</label>
-      <div class="page__actions">
-        <PButton type="submit" label="Lưu thay đổi" :loading="saving"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
-      </div>
     </section>
   </form>
 </template>

@@ -18,6 +18,20 @@
     "rating": "{rating} · Google 上 {count} 条评价",
     "photo": "第 {n} 张，共 {total} 张"
   },
+  "zodiac": {
+    "rat": "鼠",
+    "buffalo": "牛",
+    "tiger": "虎",
+    "cat": "猫",
+    "dragon": "龙",
+    "snake": "蛇",
+    "horse": "马",
+    "goat": "羊",
+    "monkey": "猴",
+    "rooster": "鸡",
+    "dog": "狗",
+    "pig": "猪"
+  },
   "season": {
     "hungvuong": {
       "title": "雄王祭祖日",
@@ -40,7 +54,7 @@
       "wish": "祝您和家人节日温馨，身体健康。"
     },
     "tet": {
-      "title": "{year} 越南春节（Tết）快乐",
+      "title": "{year} {animal}年越南春节（Tết）快乐",
       "wish": "祝您和家人身体健康，幸福团圆。"
     },
     "women83": {

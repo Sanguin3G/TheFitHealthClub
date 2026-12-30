@@ -36,14 +36,11 @@ const form = ref({
   inboundDailyLimit: 50,
   ...DEFAULTS,
 })
-const saved = ref('')
-const saving = ref(false)
 const showCustomRules = ref(false)
 const showInboundProtection = ref(false)
 
-function fill(d: AdminEmailSettings) {
-  data.value = d
-  form.value = {
+function editable(d: AdminEmailSettings): typeof form.value {
+  return {
     senderName: d.senderName ?? '',
     notifyEmails: [...d.notifyEmails],
     alertEmails: [...d.alertEmails],
@@ -63,21 +60,18 @@ function fill(d: AdminEmailSettings) {
     securityNotifyOwner: d.securityNotifyOwner,
     securityNotifyDeveloper: d.securityNotifyDeveloper,
   }
-  saved.value = JSON.stringify(form.value)
 }
-onMounted(async () => fill(await api.get<AdminEmailSettings>('email')))
-const dirty = computed(() => !!data.value && JSON.stringify(form.value) !== saved.value)
+onMounted(async () => {
+  data.value = await api.get<AdminEmailSettings>('email')
+  form.value = editable(data.value)
+  mark()
+})
 
-async function save() {
-  saving.value = true
-  try {
-    fill(await api.put<AdminEmailSettings>('email', form.value))
-    toast.add({ severity: 'success', summary: 'Đã lưu cài đặt email', life: 2500 })
-    return true
-  }
-  catch { return false }
-  finally { saving.value = false }
-}
+const { dirty, save, mark } = useUnsaved(form, async () => {
+  data.value = await api.put<AdminEmailSettings>('email', form.value)
+  toast.add({ severity: 'success', summary: 'Đã lưu cài đặt email', life: 2500 })
+  return editable(data.value)
+})
 
 function resetRuleDefaults() {
   Object.assign(form.value, DEFAULTS)
@@ -224,9 +218,6 @@ inspector.value = {
 
       <p class="muted">Báo cáo tuần / tháng: chọn người nhận ở <NuxtLink to="/admin/bao-cao">Báo cáo & Xuất file</NuxtLink>.</p>
 
-      <div class="page__actions">
-        <PButton label="Lưu" :loading="saving" :disabled="!dirty" @click="save"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
-      </div>
     </section>
 
     <!-- Notification frequency & quiet-hours rules -->
@@ -308,7 +299,6 @@ inspector.value = {
         </div>
 
         <div class="page__actions">
-          <PButton label="Lưu" :loading="saving" :disabled="!dirty" @click="save"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
           <PButton label="Khôi phục mặc định" severity="secondary" outlined @click="resetRuleDefaults"><template #icon><Icon name="ph:arrow-counter-clockwise" /></template></PButton>
         </div>
       </div>
@@ -394,9 +384,6 @@ inspector.value = {
         </div>
       </div>
 
-      <div class="page__actions">
-        <PButton label="Lưu" :loading="saving" :disabled="!dirty" @click="save"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
-      </div>
     </section>
   </div>
 </template>
