@@ -3,7 +3,7 @@
 // anything left empty there follows the defaults below.
 import type { SeasonKey, SeasonLook } from '~/types/site'
 
-export type SeasonTheme = 'winter' | 'tet' | 'women' | 'men' | 'summer' | 'noel' | 'national'
+export type SeasonTheme = 'winter' | 'tet' | 'women' | 'men' | 'summer' | 'noel' | 'newyear' | 'national'
 
 interface SeasonDefault {
   key: SeasonKey
@@ -33,7 +33,7 @@ export const seasonDefaults: SeasonDefault[] = [
   { key: 'quockhanh', theme: 'national', from: '08-27', until: '09-03', greets: true },
   { key: 'women2010', theme: 'women', from: '10-15', until: '10-20', greets: true },
   { key: 'men1911', theme: 'men', from: '11-14', until: '11-19', greets: true },
-  { key: 'newyear', theme: 'winter', from: '12-30', until: '01-03', greets: true },
+  { key: 'newyear', theme: 'newyear', from: '01-01', until: '01-03', greets: true },
   { key: 'noel', theme: 'noel', from: '12-12', until: '12-26', greets: true },
   // The weather in Quảng Ninh, not the calendar: a long summer and a short, mild winter.
   { key: 'summer', theme: 'summer', from: '05-02', until: '09-30', greets: false },

@@ -17,7 +17,7 @@ const greeting = computed(() => {
   return text('title') ? { title: text('title'), wish: text('wish') } : null
 })
 // Icon names stay in a .vue file: the icon bundler doesn't look inside .ts files.
-const seasonIcons: Record<SeasonTheme, string> = { tet: 'ph:flower-duotone', women: 'ph:flower-tulip-duotone', men: 'ph:barbell-duotone', noel: 'ph:tree-evergreen-duotone', winter: 'ph:leaf-duotone', national: 'ph:star-duotone', summer: 'ph:sun-duotone' }
+const seasonIcons: Record<SeasonTheme, string> = { tet: 'ph:flower-duotone', women: 'ph:flower-tulip-duotone', men: 'ph:barbell-duotone', noel: 'ph:tree-evergreen-duotone', winter: 'ph:leaf-duotone', newyear: 'ph:sparkle-duotone', national: 'ph:star-duotone', summer: 'ph:sun-duotone' }
 const dayIcons: Partial<Record<SeasonKey, string>> = { hungvuong: 'ph:flower-lotus-duotone', april30: 'ph:grains-duotone' }
 
 // First sentence is the headline; the rest becomes the serif accent line.

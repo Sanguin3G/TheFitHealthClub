@@ -8,18 +8,18 @@ import { isMoving, movingDays, movingRange, seasonDefaults, seasonOn } from '~/u
 const looks = defineModel<SeasonLook[]>({ required: true })
 
 const nextYear = Number(vnToday().slice(0, 4)) + (vnToday().slice(5) > '06-30' ? 1 : 0)
-const info: Record<SeasonKey, { icon: string, name: string, art: string, falling: string, logo: string, greeting?: string, wish?: string }> = {
+const info: Record<SeasonKey, { icon: string, name: string, art: string, falling?: string, logo: string, greeting?: string, wish?: string }> = {
   tet: { icon: 'ph:flower-duotone', name: 'Tết Nguyên đán', art: 'Cành đào, bao lì xì', falling: 'Cánh hoa rơi', logo: 'Cành đào, bao lì xì', greeting: 'Chúc mừng năm mới Đinh Mùi 2027', wish: 'Chúc bạn và gia đình một cái Tết ấm áp, dồi dào sức khỏe.' },
   women83: { icon: 'ph:flower-tulip-duotone', name: 'Quốc tế Phụ nữ 8/3', art: 'Cành hồng, nơ', falling: 'Cánh hoa rơi', logo: 'Nơ', greeting: 'Mừng Ngày Quốc tế Phụ nữ 8/3', wish: 'Chúc các chị em luôn khỏe, đẹp và tự tin.' },
   women2010: { icon: 'ph:flower-tulip-duotone', name: 'Phụ nữ Việt Nam 20/10', art: 'Cành hồng, nơ', falling: 'Cánh hoa rơi', logo: 'Nơ', greeting: 'Mừng Ngày Phụ nữ Việt Nam 20/10', wish: 'Chúc các chị em luôn khỏe, đẹp và tự tin.' },
-  men1911: { icon: 'ph:barbell-duotone', name: 'Quốc tế Nam giới 19/11', art: 'Cành nguyệt quế, huy chương vàng nữ thần Chiến thắng', falling: 'Lá rơi', logo: 'Vòng nguyệt quế', greeting: 'Mừng Ngày Quốc tế Nam giới 19/11', wish: 'Chúc các anh em luôn khỏe mạnh, bền bỉ và tự tin.' },
-  summer: { icon: 'ph:sun-duotone', name: 'Mùa hè', art: 'Hoa phượng, nắng ấm', falling: 'Cánh phượng rơi', logo: 'Nón lá' },
-  hungvuong: { icon: 'ph:flower-lotus-duotone', name: 'Giỗ Tổ Hùng Vương', art: 'Trống đồng Đông Sơn, chim Lạc', falling: 'Cánh sen rơi', logo: 'Hoa sen', greeting: 'Hướng về Giỗ Tổ Hùng Vương', wish: 'Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba.' },
-  april30: { icon: 'ph:grains-duotone', name: 'Lễ 30/4 và 1/5', art: 'Cò trắng, bông lúa chín', falling: 'Hạt lúa rơi', logo: 'Nón lá, tay vẫy cờ', greeting: 'Mừng lễ 30/4 và 1/5', wish: 'Chúc bạn và gia đình kỳ nghỉ lễ sum vầy, vui khỏe.' },
-  quockhanh: { icon: 'ph:star-duotone', name: 'Quốc khánh 2/9', art: 'Cột cờ Hà Nội, pháo hoa', falling: 'Tia sáng vàng rơi', logo: 'Nón lá, tay vẫy cờ', greeting: 'Mừng Quốc khánh 2/9', wish: 'Chúc bạn và gia đình kỳ nghỉ lễ vui khỏe, trọn niềm tự hào.' },
-  newyear: { icon: 'ph:sparkle-duotone', name: 'Năm mới (Tết Dương lịch)', art: 'Như Mùa đông', falling: 'Mưa phùn', logo: 'Khăn len', greeting: `Chúc mừng năm mới ${nextYear}`, wish: 'Chúc bạn và gia đình một năm dồi dào sức khỏe, nhiều niềm vui.' },
+  men1911: { icon: 'ph:barbell-duotone', name: 'Quốc tế Nam giới 19/11', art: 'Cành nguyệt quế, huy chương vàng nữ thần Chiến thắng', logo: 'Vòng nguyệt quế', greeting: 'Mừng Ngày Quốc tế Nam giới 19/11', wish: 'Chúc các anh em luôn khỏe mạnh, bền bỉ và tự tin.' },
+  summer: { icon: 'ph:sun-duotone', name: 'Mùa hè', art: 'Hoa phượng', falling: 'Cánh phượng rơi', logo: 'Nón lá' },
+  hungvuong: { icon: 'ph:flower-lotus-duotone', name: 'Giỗ Tổ Hùng Vương', art: 'Trống đồng Đông Sơn, chim Lạc', logo: 'Hoa sen', greeting: 'Hướng về Giỗ Tổ Hùng Vương', wish: 'Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba.' },
+  april30: { icon: 'ph:grains-duotone', name: 'Lễ 30/4 và 1/5', art: 'Cò trắng, bông lúa chín', logo: 'Nón lá, tay vẫy cờ', greeting: 'Mừng lễ 30/4 và 1/5', wish: 'Chúc bạn và gia đình kỳ nghỉ lễ sum vầy, vui khỏe.' },
+  quockhanh: { icon: 'ph:star-duotone', name: 'Quốc khánh 2/9', art: 'Cột cờ Hà Nội, pháo hoa', logo: 'Nón lá, tay vẫy cờ', greeting: 'Mừng Quốc khánh 2/9', wish: 'Chúc bạn và gia đình kỳ nghỉ lễ vui khỏe, trọn niềm tự hào.' },
+  newyear: { icon: 'ph:sparkle-duotone', name: 'Năm mới (Tết Dương lịch)', art: 'Pháo hoa', logo: 'Mũ dự tiệc', greeting: `Chúc mừng năm mới ${nextYear}`, wish: 'Chúc bạn và gia đình một năm dồi dào sức khỏe, nhiều niềm vui.' },
   noel: { icon: 'ph:tree-evergreen-duotone', name: 'Giáng sinh', art: 'Cành thông, quả châu', falling: 'Tuyết rơi nhẹ', logo: 'Mũ Noel', greeting: 'Giáng sinh an lành', wish: 'Chúc bạn và gia đình một mùa lễ ấm áp, nhiều sức khỏe.' },
-  winter: { icon: 'ph:leaf-duotone', name: 'Mùa đông', art: 'Lá bàng đỏ, sương mờ', falling: 'Mưa phùn', logo: 'Khăn len' },
+  winter: { icon: 'ph:leaf-duotone', name: 'Mùa đông', art: 'Lá bàng đỏ', falling: 'Lá bàng rơi', logo: 'Lá bàng đỏ' },
 }
 
 const stored = (key: SeasonKey) => looks.value.find(x => x.key === key)
@@ -127,7 +127,7 @@ const setText = (key: SeasonKey, field: 'title' | 'wish', value: LocalizedText |
                 </AdminField>
               </div>
     
-              <div class="flag-row"><label><PToggleSwitch :model-value="look(d.key).falling" @update:model-value="patch(d.key, { falling: $event })" /> {{ info[d.key].falling }}</label>
+              <div class="flag-row"><label v-if="info[d.key].falling"><PToggleSwitch :model-value="look(d.key).falling" @update:model-value="patch(d.key, { falling: $event })" /> {{ info[d.key].falling }}</label>
                 <label><PToggleSwitch :model-value="look(d.key).accents" @update:model-value="patch(d.key, { accents: $event })" /> {{ info[d.key].logo }} trên logo, gạch chân link theo mùa</label>
               <label><PToggleSwitch :model-value="look(d.key).showGreeting" @update:model-value="patch(d.key, { showGreeting: $event })" /> Hiện lời chúc trên ảnh bìa</label></div>
               <div v-if="look(d.key).showGreeting" class="form-grid">
