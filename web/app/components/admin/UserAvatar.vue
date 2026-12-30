@@ -24,7 +24,7 @@ const marble = `url(#${id})`
         <g v-if="choice.key === 'owner'"><!-- the logo's kettlebell, wearing a crown -->
           <path :fill="marble" d="M36 53C26 43 26 27 39 25H61C74 27 74 43 64 53L56.5 49C63 42 63 34.5 57 34.5H43C37 34.5 37 42 43.5 49Z"/>
           <path :fill="marble" d="M50 45C67 45 77 55 77 67 77 76 73 83 67 87H33C27 83 23 76 23 67 23 55 33 45 50 45Z"/>
-          <path class="s" d="M27 76C42 80 60 74 72 55 80 66 78 80 67 87H33C30.5 84 28 80 27 76Z"/>
+          <path class="s" d="M24.5 74C38 81 62 81 75.5 74 74 79.5 71.5 84 67 87H33C28.5 84 26 79.5 24.5 74Z"/>
           <path class="g" d="M34 26 29.5 9 41.5 15.5 50 5 58.5 15.5 70.5 9 66 26C56 23 44 23 34 26Z"/>
         </g>
         <g v-else-if="choice.key === 'dev'"><!-- a laptop with code -->
