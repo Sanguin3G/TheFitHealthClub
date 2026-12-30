@@ -206,7 +206,7 @@ const { save, saving, mark } = useUnsaved(s, async () => {
 
     <section class="panel">
       <h2><Icon name="ph:calendar-star-duotone" /> Giao diện theo mùa</h2>
-      <p class="muted">Trang chủ tự trang trí và hiện lời chúc ngày lễ trên ảnh bìa, không cần nhớ bật tắt. Thanh thông báo để dành cho tin cần biết như nghỉ lễ, đổi giờ. Bấm Tùy chỉnh để đổi ngày, lời chúc hoặc hiệu ứng. Đổi xong nhớ bấm Lưu thay đổi.</p>
+      <p class="muted">Trang chủ tự trang trí và hiện lời chúc ngày lễ trên ảnh bìa, không cần nhớ bật tắt. Thanh thông báo để dành cho tin cần biết như nghỉ lễ, đổi giờ. Bấm Tùy chỉnh để đổi ngày, lời chúc hoặc hiệu ứng. Đổi xong nhớ bấm Lưu ở cuối màn hình.</p>
       <SeasonsEditor v-model="s.seasons" />
     </section>
 
