@@ -42,6 +42,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TimePro
             e.Property(x => x.LogoUrl).HasMaxLength(300);
             e.Property(x => x.HeroSlideSeconds).HasDefaultValue(6);
             e.OwnsMany(x => x.HeroSlides, o => o.ToJson());
+            e.OwnsMany(x => x.Seasons, o =>
+            {
+                o.ToJson();
+                o.OwnsOne(s => s.Title);
+                o.OwnsOne(s => s.Wish);
+            });
             e.Property(x => x.ShareImageUrl).HasMaxLength(300);
             e.OwnsOne(x => x.Tagline, o => o.ToJson());
             e.OwnsOne(x => x.CtaText, o => o.ToJson());

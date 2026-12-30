@@ -1,5 +1,5 @@
 // Shapes the admin API returns and accepts (the API's entity JSON, camelCase).
-import type { ContactChannel, Day, HeroSlide, LocalizedText, MediaCategory, OpeningHours, ReviewSource, SocialCategory, SocialPlatform } from './site'
+import type { ContactChannel, Day, HeroSlide, LocalizedText, MediaCategory, OpeningHours, ReviewSource, SeasonLook, SocialCategory, SocialPlatform } from './site'
 
 interface Editable { id: number, sortOrder: number, isVisible: boolean, needsConfirmation: boolean }
 
@@ -20,6 +20,7 @@ export interface AdminSettings {
   announcement: LocalizedText
   announcementFrom: string | null
   announcementUntil: string | null
+  seasons: SeasonLook[]
   logoUrl: string | null
   heroSlides: HeroSlide[]
   heroSlideSeconds: number

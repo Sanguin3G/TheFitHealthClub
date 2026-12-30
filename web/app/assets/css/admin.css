@@ -37,6 +37,7 @@
 .row-actions .p-button { padding: 0.35rem 0.5rem; }
 .flag-row { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
 .flag-row label { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.flag-row .p-toggleswitch { flex-shrink: 0; }
 
 /* Rows that fill the inspector when clicked */
 .is-selectable { cursor: pointer; }

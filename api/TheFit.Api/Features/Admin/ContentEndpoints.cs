@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using TheFit.Api.Data;
 using TheFit.Api.Domain;
@@ -234,6 +235,7 @@ public static partial class ContentEndpoints
         t.OpeningHours = f.OpeningHours;
         t.AnnouncementEnabled = f.AnnouncementEnabled; t.Announcement = f.Announcement;
         t.AnnouncementFrom = f.AnnouncementFrom; t.AnnouncementUntil = f.AnnouncementUntil;
+        t.Seasons = CleanSeasons(f.Seasons ?? []);
         t.LogoUrl = f.LogoUrl; t.ShareImageUrl = f.ShareImageUrl;
         // Only our own uploads, at most 8 (each one is a full-screen photo to download), focus from the fixed list.
         t.HeroSlides = (f.HeroSlides ?? [])
@@ -255,6 +257,30 @@ public static partial class ContentEndpoints
         await db.SaveChangesAsync();
         return Results.Ok(t);
     }
+
+    /// <summary>Keeps looks the website knows, once each. Anything invalid or blank becomes null, which means "use the default".</summary>
+    private static List<SeasonLook> CleanSeasons(List<SeasonLook> looks) => looks
+        .Where(s => SeasonLook.Keys.Contains(s.Key))
+        .DistinctBy(s => s.Key)
+        .Select(s =>
+        {
+            var isLunar = s.Key is "tet" or "hungvuong";
+            var hasDates = !isLunar && IsMonthDay(s.From) && IsMonthDay(s.Until);
+            return new SeasonLook
+            {
+                Key = s.Key, Enabled = s.Enabled, ShowGreeting = s.ShowGreeting, Falling = s.Falling, Accents = s.Accents,
+                From = hasDates ? s.From : null, Until = hasDates ? s.Until : null,
+                DaysBefore = isLunar && s.DaysBefore is { } before ? Math.Clamp(before, 0, 60) : null,
+                DaysAfter = isLunar && s.DaysAfter is { } after ? Math.Clamp(after, 0, 30) : null,
+                Title = string.IsNullOrWhiteSpace(s.Title?.Vi) ? null : s.Title,
+                Wish = string.IsNullOrWhiteSpace(s.Wish?.Vi) ? null : s.Wish,
+            };
+        })
+        .ToList();
+
+    // Checked against a leap year, so 02-29 is allowed.
+    private static bool IsMonthDay(string? value) =>
+        DateOnly.TryParseExact($"2028-{value}", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
 
     /// <summary>Accepts one image, returns its processed URL. Add it to the gallery or use it as logo/coach photo.</summary>
     private static IResult Upload(IFormFile file, MediaPaths media)
