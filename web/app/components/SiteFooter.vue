@@ -29,7 +29,7 @@ const report = useReport()
       </ul>
     </div>
     <p class="wrap muted footer__copy">
-      © {{ new Date().getFullYear() }} {{ site.brandName }}
+      © {{ gymToday().slice(0, 4) }} {{ site.brandName }}
       · <NuxtLink :to="localePath({ name: 'privacy' })" class="footer__link"><Icon name="ph:shield-check-duotone" /> {{ t('privacy.link') }}</NuxtLink>
       · <button type="button" class="footer__report" @click="report.open()"><Icon name="ph:bug-beetle-duotone" /> {{ t('report.link') }}</button>
     </p>

@@ -2,6 +2,7 @@
 import type { HeroFocus, Site } from '~/types/site'
 import type { SeasonKey } from '~/types/site'
 import type { SeasonTheme } from '~/utils/season'
+import zodiac from '~/assets/season/congiap.svg'
 
 const props = defineProps<{ site: Site }>()
 const { t } = useI18n()
@@ -13,7 +14,7 @@ const season = useSeason(() => props.site.seasons)
 const greeting = computed(() => {
   const s = season.value
   if (!s || s.look?.showGreeting === false) return null
-  const text = (part: 'title' | 'wish') => localized(s.look?.[part]) || (s.greets ? t(`season.${s.key}.${part}`, s.params) : '')
+  const text = (part: 'title' | 'wish') => localized(s.look?.[part]) || (s.greets ? t(`season.${s.key}.${part}`, { ...s.params, animal: s.animal ? t(`zodiac.${s.animal}`) : '' }) : '')
   return text('title') ? { title: text('title'), wish: text('wish') } : null
 })
 // Icon names stay in a .vue file: the icon bundler doesn't look inside .ts files.
@@ -91,10 +92,10 @@ onBeforeUnmount(() => {
         >
       </template>
     </div>
-    <SeasonLayer v-if="season" :theme="season.theme" :season="season.key" :falling="season.look?.falling ?? true" />
+    <SeasonLayer v-if="season" :theme="season.theme" :season="season.key" :falling="season.look?.falling ?? true" :animal="season.animal" />
     <div class="wrap hero__inner">
       <div v-if="season && greeting" class="hero__greeting" :class="`hero__greeting--${season.theme}`">
-        <p class="serif hero__wish"><Icon :name="dayIcons[season.key] ?? seasonIcons[season.theme]" class="hero__wish-icon" /> {{ greeting.title }}</p>
+        <p class="serif hero__wish"><svg v-if="season.animal" class="hero__wish-icon hero__zodiac" viewBox="0 0 32 32" aria-hidden="true"><use :href="`${zodiac}#${season.animal}`" /></svg><Icon v-else :name="dayIcons[season.key] ?? seasonIcons[season.theme]" class="hero__wish-icon" /> {{ greeting.title }}</p>
         <p v-if="greeting.wish" class="hero__wish-more">{{ greeting.wish }}</p>
       </div>
       <p class="hero__brand">{{ site.brandName }}</p>
@@ -143,6 +144,7 @@ onBeforeUnmount(() => {
 .hero__wish { display: flex; align-items: center; gap: 0.6rem; font-size: clamp(1.2rem, 3.4vw, 2.2rem); line-height: 1.25; color: var(--accent); }
 .hero--photo .hero__wish { color: #f0d199; text-shadow: 0 0 28px rgb(214 170 98 / 0.45); }
 .hero__wish-icon { flex-shrink: 0; font-size: 0.95em; }
+.hero__greeting .hero__wish .hero__zodiac { width: 1.35em; height: 1.35em; color: #e8c27a; }
 .hero__greeting--tet .hero__wish-icon, .hero__greeting--women .hero__wish-icon { color: #f2a3b5; }
 .hero__greeting--national .hero__wish-icon { color: #f0c63c; }
 .hero__greeting--noel .hero__wish-icon { color: #8fc0a5; }

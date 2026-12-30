@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { LocalizedText, SeasonKey, SeasonLook } from '~/types/site'
+import type { Zodiac } from '~/utils/lunar'
+import { lunarYear } from '~/utils/lunar'
 import { isMoving, movingDays, movingRange, seasonDefaults, seasonOn } from '~/utils/season'
 
 // Seasonal looks of the home page: on/off, dates, greeting and effects for each one.
@@ -8,8 +10,11 @@ import { isMoving, movingDays, movingRange, seasonDefaults, seasonOn } from '~/u
 const looks = defineModel<SeasonLook[]>({ required: true })
 
 const nextYear = Number(vnToday().slice(0, 4)) + (vnToday().slice(5) > '06-30' ? 1 : 0)
+// Tết: the name and animal of the year that starts, for the next one coming up.
+const tetYear = vnToday() > (movingRange('tet', Number(vnToday().slice(0, 4)))?.until ?? '') ? Number(vnToday().slice(0, 4)) + 1 : Number(vnToday().slice(0, 4))
+const animals: Record<Zodiac, string> = { rat: 'chuột', buffalo: 'trâu', tiger: 'hổ', cat: 'mèo', dragon: 'rồng', snake: 'rắn', horse: 'ngựa', goat: 'dê', monkey: 'khỉ', rooster: 'gà', dog: 'chó', pig: 'lợn' }
 const info: Record<SeasonKey, { icon: string, name: string, art: string, falling?: string, logo: string, greeting?: string, wish?: string }> = {
-  tet: { icon: 'ph:flower-duotone', name: 'Tết Nguyên đán', art: 'Cành đào, bao lì xì', falling: 'Cánh hoa rơi', logo: 'Cành đào, bao lì xì', greeting: 'Chúc mừng năm mới Đinh Mùi 2027', wish: 'Chúc bạn và gia đình một cái Tết ấm áp, dồi dào sức khỏe.' },
+  tet: { icon: 'ph:flower-duotone', name: 'Tết Nguyên đán', art: `Cành đào, bao lì xì in hình con giáp (Tết tới: ${animals[lunarYear(tetYear).animal]})`, falling: 'Cánh hoa rơi', logo: 'Cành đào, bao lì xì', greeting: `Chúc mừng năm mới ${lunarYear(tetYear).name} ${tetYear}`, wish: 'Chúc bạn và gia đình một cái Tết ấm áp, dồi dào sức khỏe.' },
   women83: { icon: 'ph:flower-tulip-duotone', name: 'Quốc tế Phụ nữ 8/3', art: 'Cành hồng, nơ', falling: 'Cánh hoa rơi', logo: 'Nơ', greeting: 'Mừng Ngày Quốc tế Phụ nữ 8/3', wish: 'Chúc các chị em luôn khỏe, đẹp và tự tin.' },
   women2010: { icon: 'ph:flower-tulip-duotone', name: 'Phụ nữ Việt Nam 20/10', art: 'Cành hồng, nơ', falling: 'Cánh hoa rơi', logo: 'Nơ', greeting: 'Mừng Ngày Phụ nữ Việt Nam 20/10', wish: 'Chúc các chị em luôn khỏe, đẹp và tự tin.' },
   men1911: { icon: 'ph:barbell-duotone', name: 'Quốc tế Nam giới 19/11', art: 'Cành nguyệt quế, huy chương vàng nữ thần Chiến thắng', logo: 'Vòng nguyệt quế', greeting: 'Mừng Ngày Quốc tế Nam giới 19/11', wish: 'Chúc các anh em luôn khỏe mạnh, bền bỉ và tự tin.' },
@@ -131,7 +136,7 @@ const setText = (key: SeasonKey, field: 'title' | 'wish', value: LocalizedText |
                 <label><PToggleSwitch :model-value="look(d.key).accents" @update:model-value="patch(d.key, { accents: $event })" /> {{ info[d.key].logo }} trên logo, gạch chân link theo mùa</label>
               <label><PToggleSwitch :model-value="look(d.key).showGreeting" @update:model-value="patch(d.key, { showGreeting: $event })" /> Hiện lời chúc trên ảnh bìa</label></div>
               <div v-if="look(d.key).showGreeting" class="form-grid">
-                <LocalizedField :model-value="look(d.key).title ?? null" label="Lời chúc" :hint="d.greets ? `Để trống để dùng lời có sẵn: &quot;${info[d.key].greeting}&quot;${['tet', 'newyear'].includes(d.key) ? ' (năm tự đổi)' : ''}. Nên ngắn, dưới 40 ký tự.` : 'Mùa này không có lời chúc sẵn. Để trống thì không hiện.'" @update:model-value="setText(d.key, 'title', $event)" />
+                <LocalizedField :model-value="look(d.key).title ?? null" label="Lời chúc" :hint="d.greets ? `Để trống để dùng lời có sẵn: &quot;${info[d.key].greeting}&quot;${['tet', 'newyear'].includes(d.key) ? ' (năm tự đổi; lời tự viết thì không)' : ''}. Nên ngắn, dưới 40 ký tự.` : 'Mùa này không có lời chúc sẵn. Để trống thì không hiện.'" @update:model-value="setText(d.key, 'title', $event)" />
                 <LocalizedField :model-value="look(d.key).wish ?? null" label="Dòng nhỏ bên dưới" :hint="d.greets ? `Để trống để dùng lời có sẵn: &quot;${info[d.key].wish}&quot;` : 'Không bắt buộc.'" @update:model-value="setText(d.key, 'wish', $event)" />
               </div>
               <p class="muted">Hình trang trí: {{ info[d.key].art }}. Lưu trước rồi bấm Xem thử để thấy thay đổi.</p>

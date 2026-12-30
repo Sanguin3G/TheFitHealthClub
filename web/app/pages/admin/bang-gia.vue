@@ -22,7 +22,7 @@ onMounted(async () => {
 const plansOf = (s: AdminService) => plans.items.value.filter(p => p.serviceId === s.id).sort((a, b) => a.sortOrder - b.sortOrder)
 const vnd = new Intl.NumberFormat('vi-VN')
 const money = (v: number | null) => (v == null ? 'Liên hệ' : `${vnd.format(v)}₫`)
-const today = new Date().toISOString().slice(0, 10)
+const today = vnToday()
 const promoActive = (p: AdminPlan) => p.promoPriceVnd != null && (!p.promoUntil || p.promoUntil >= today)
 
 const icons = [

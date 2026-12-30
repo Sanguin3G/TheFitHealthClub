@@ -5,11 +5,13 @@
 // They shed what the trees really shed (phượng petals, red bàng leaves). Snow is a Christmas decoration, not a forecast.
 // Decoration only: hidden from screen readers, never clickable.
 import type { SeasonKey } from '~/types/site'
+import type { Zodiac } from '~/utils/lunar'
 import type { SeasonTheme } from '~/utils/season'
 import bang from '~/assets/season/bang.webp'
 import chimlac from '~/assets/season/chimlac.webp'
 import cobay1 from '~/assets/season/cobay1.webp'
 import cobay2 from '~/assets/season/cobay2.webp'
+import congiap from '~/assets/season/congiap.svg'
 import cotco from '~/assets/season/cotco.webp'
 import dao from '~/assets/season/dao.webp'
 import hong from '~/assets/season/hong.webp'
@@ -20,7 +22,7 @@ import phuong from '~/assets/season/phuong.webp'
 import thong from '~/assets/season/thong.webp'
 import trongdong from '~/assets/season/trongdong.webp'
 
-const props = withDefaults(defineProps<{ theme: SeasonTheme, season: SeasonKey, falling?: boolean }>(), { falling: true })
+const props = withDefaults(defineProps<{ theme: SeasonTheme, season: SeasonKey, falling?: boolean, animal?: Zodiac }>(), { falling: true })
 
 // The three national days are different occasions, so each has its own picture, all heritage and nature and nothing political:
 // - Giỗ Tổ, a commemoration: the Đông Sơn bronze drum and its Lạc birds, from the time of the Hùng kings
@@ -90,10 +92,10 @@ const bits = computed(() => Array.from({ length: props.theme === 'summer' || pro
             </g>
           </g>
         </svg>
-        <!-- Lucky envelope hung from the peach branch -->
+        <!-- Lucky envelope hung from the peach branch, with the animal of the new year on it as real ones have -->
         <svg v-if="theme === 'tet'" class="season__envelope" viewBox="-16 0 32 74">
           <path d="M0 0V22" class="fine" /><rect x="-14" y="22" width="28" height="42" rx="2" class="red" /><path d="M-14 23L0 36 14 23" class="fine" />
-          <circle v-for="n in 5" :key="n" :transform="`rotate(${n * 72} 0 48)`" cx="0" cy="44.400" r="2.500" class="gold" />
+          <use v-if="animal" :href="`${congiap}#${animal}`" x="-10.500" y="39.500" width="21" height="21" class="zodiac" />
           <path d="M0 64V73" class="fine" />
         </svg>
       </div>
@@ -132,11 +134,11 @@ const bits = computed(() => Array.from({ length: props.theme === 'summer' || pro
 .season--winter .season__plate { width: 46%; margin: 1.4rem 1.2rem 0 auto; opacity: 0.92; animation: season-swing 7s ease-in-out infinite alternate; }
 .season--summer .season__plate { width: 64%; opacity: 0.85; }
 .season__drawing { display: block; width: 100%; stroke: #d0ab70; stroke-width: 1; stroke-linejoin: round; }
-.season__envelope { position: absolute; top: 58%; left: 50%; width: 9%; stroke: #d0ab70; stroke-width: 1; transform-origin: 50% 0; animation: season-swing 5s ease-in-out infinite alternate; }
+.season__envelope { position: absolute; top: 56%; left: 48%; width: 15%; stroke: #d0ab70; stroke-width: 1; transform-origin: 50% 0; animation: season-swing 5s ease-in-out infinite alternate; }
 .season--men .season__plate { position: relative; width: 92%; margin-right: -0.8rem; }
 .season__medal { position: absolute; top: 63%; left: 43%; width: 23%; stroke: #d0ab70; stroke-width: 0.8; transform-origin: 50% 0; animation: season-swing 5s ease-in-out infinite alternate; filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.4)); }
 .fine { fill: none; stroke-width: 0.8; stroke-linecap: round; opacity: 0.75; }
-.gold { fill: #d0ab70; }
+.zodiac { color: #e8c27a; stroke: none; }
 .red { fill: #8a302d; }
 .blue { fill: #2c4d63; }
 

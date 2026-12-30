@@ -18,6 +18,20 @@
     "rating": "{rating} · {count} reviews on Google",
     "photo": "Photo {n} of {total}"
   },
+  "zodiac": {
+    "rat": "Rat",
+    "buffalo": "Buffalo",
+    "tiger": "Tiger",
+    "cat": "Cat",
+    "dragon": "Dragon",
+    "snake": "Snake",
+    "horse": "Horse",
+    "goat": "Goat",
+    "monkey": "Monkey",
+    "rooster": "Rooster",
+    "dog": "Dog",
+    "pig": "Pig"
+  },
   "season": {
     "hungvuong": {
       "title": "Hùng Kings’ Commemoration Day",
@@ -40,7 +54,7 @@
       "wish": "Wishing you and your family a warm and healthy holiday."
     },
     "tet": {
-      "title": "Chúc mừng năm mới {year}",
+      "title": "Happy Tết {year}, Year of the {animal}",
       "wish": "Wishing you and your family a warm and healthy Tết."
     },
     "women83": {
