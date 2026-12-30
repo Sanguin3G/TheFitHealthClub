@@ -249,6 +249,8 @@ public static class SecurityEndpoints
         }
 
         target.DisplayName = name;
+        if (target.Avatar is { } avatar && !Avatars.Fits(avatar, [role]))
+            target.Avatar = null; // it stood for the old role
         var updateRes = await users.UpdateAsync(target);
         if (!updateRes.Succeeded)
             return Results.ValidationProblem(updateRes.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));

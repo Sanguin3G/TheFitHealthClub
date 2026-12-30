@@ -23,6 +23,8 @@ const profileBusy = ref(false)
 // '' is the gym's logo, the way the API takes it.
 const avatar = ref(me.value?.avatar ?? '')
 watch(() => me.value?.avatar, (a) => { if (!profileBusy.value) avatar.value = a ?? '' })
+// Three belong to a role, the rest to a job at the gym.
+const avatars = computed(() => [{ key: '', label: 'The Fit (mặc định)' }, ...avatarChoices.filter(a => !a.role || me.value?.roles.includes(a.role))])
 const profileChanged = computed(() => displayName.value.trim() !== (me.value?.name ?? '') || avatar.value !== (me.value?.avatar ?? ''))
 async function saveProfile() {
   const clean = displayName.value.trim()
@@ -210,7 +212,7 @@ watchEffect(() => {
         </AdminField>
         <fieldset class="avatars span-all">
           <legend>Ảnh đại diện</legend>
-          <label v-for="a in [{ key: '', label: 'The Fit (mặc định)' }, ...avatarChoices]" :key="a.key" class="avatars__item">
+          <label v-for="a in avatars" :key="a.key" class="avatars__item">
             <input v-model="avatar" type="radio" name="avatar" :value="a.key">
             <UserAvatar :avatar="a.key" />
             <span>{{ a.label }}</span>
@@ -356,7 +358,7 @@ watchEffect(() => {
 
 .avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; border: 0; margin: 0; padding: 0; min-width: 0; }
 .avatars legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.88rem; font-weight: 500; }
-.avatars__item { --avatar: 3.5rem; position: relative; display: grid; justify-items: center; align-content: start; gap: 0.5rem; padding: 0.8rem 0.4rem 0.6rem; border: 1px solid transparent; border-radius: 8px; font-size: 0.8rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.avatars__item { --avatar: 4.5rem; position: relative; display: grid; justify-items: center; align-content: start; gap: 0.5rem; padding: 0.8rem 0.4rem 0.6rem; border: 1px solid transparent; border-radius: 8px; font-size: 0.8rem; line-height: 1.3; text-align: center; cursor: pointer; }
 .avatars__item input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .avatars__item:hover { background: var(--bg-alt); }
 .avatars__item:has(:checked) { background: var(--bg-alt); border-color: var(--accent); font-weight: 600; }

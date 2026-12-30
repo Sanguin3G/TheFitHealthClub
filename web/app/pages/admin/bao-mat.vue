@@ -431,7 +431,7 @@ watchEffect(() => {
 .acc-list { display: grid; }
 .acc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
 .acc-row:last-child { border-bottom: 0; }
-.acc-row__info { min-width: 0; display: grid; gap: 0.25rem; }
+.acc-row__info { flex: 1 1 14rem; min-width: 0; display: grid; gap: 0.25rem; }
 .acc-row__name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .acc-row__meta { font-size: 0.82rem; word-break: break-word; }
 .chip--danger { background: color-mix(in srgb, #c0392b 16%, var(--surface)); color: #b42318; }

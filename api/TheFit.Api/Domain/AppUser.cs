@@ -7,15 +7,22 @@ public sealed class AppUser : IdentityUser
 {
     public string DisplayName { get; set; } = "";
     public DateTimeOffset? LastLoginAt { get; set; }
-    /// <summary>One of <see cref="Avatars.Keys"/>; null shows the gym's logo.</summary>
+    /// <summary>One of <see cref="Avatars"/>; null shows the gym's logo.</summary>
     public string? Avatar { get; set; }
 }
 
 /// <summary>The avatars an admin can pick from. The drawings are in the website (UserAvatar.vue).</summary>
 public static class Avatars
 {
-    public static readonly string[] Keys =
-        ["owner", "manager", "reception", "gym", "pilates", "mat", "boxing", "cardio", "content", "marketing", "dev"];
+    /// <summary>Each key with the role it stands for; null is a job anyone may pick.</summary>
+    private static readonly Dictionary<string, string?> RoleOf = new()
+    {
+        ["owner"] = Roles.Owner, ["dev"] = Roles.Developer, ["content"] = Roles.Staff,
+        ["manager"] = null, ["gym"] = null, ["pilates"] = null, ["boxing"] = null,
+    };
+
+    public static bool Fits(string key, IEnumerable<string> roles) =>
+        RoleOf.TryGetValue(key, out var role) && (role is null || roles.Contains(role));
 }
 
 public static class Roles

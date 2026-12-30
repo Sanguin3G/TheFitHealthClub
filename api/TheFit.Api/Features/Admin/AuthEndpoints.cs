@@ -225,8 +225,8 @@ public static class AuthEndpoints
         if (name.Length is 0 or > 80)
             return Results.ValidationProblem(ContentEndpoints.Error("name", "Tên hiển thị từ 1 đến 80 ký tự."));
 
-        if (!string.IsNullOrEmpty(req.Avatar) && !Avatars.Keys.Contains(req.Avatar))
-            return Results.ValidationProblem(ContentEndpoints.Error("avatar", "Ảnh đại diện này không có trong danh sách."));
+        if (!string.IsNullOrEmpty(req.Avatar) && !Avatars.Fits(req.Avatar, await users.GetRolesAsync(user)))
+            return Results.ValidationProblem(ContentEndpoints.Error("avatar", "Ảnh đại diện này không có trong danh sách của vai trò này."));
 
         var renamed = user.DisplayName != name;
         user.DisplayName = name;

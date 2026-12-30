@@ -1,16 +1,14 @@
-/** The avatars an admin can pick, by role and by job. Keys match Avatars.Keys in the API; no key at all means the gym's logo. */
-export interface AvatarChoice { key: string, label: string, from: string, to: string, ink: string }
+import type { AdminRole } from '~/types/admin'
+
+/** The avatars an admin can pick, each in its own colour. Keys and roles match Avatars in the API; no key at all means the gym's logo. */
+export interface AvatarChoice { key: string, label: string, light: string, dark: string, /** Only for people with this role. */ role?: AdminRole }
 
 export const avatarChoices: AvatarChoice[] = [
-  { key: 'owner', label: 'Chủ phòng tập', from: '#7a5a26', to: '#2c1f0d', ink: '#ffe3a3' },
-  { key: 'manager', label: 'Quản lý', from: '#35594a', to: '#14231c', ink: '#eadbb8' },
-  { key: 'reception', label: 'Lễ tân, tư vấn', from: '#2f5a66', to: '#10222a', ink: '#cfe6ea' },
-  { key: 'gym', label: 'HLV Gym', from: '#3d4a45', to: '#151b19', ink: '#f0d39a' },
-  { key: 'pilates', label: 'HLV Pilates', from: '#7b4a57', to: '#2b161d', ink: '#f6d3d9' },
-  { key: 'mat', label: 'Mat Pilates, thư giãn', from: '#5b4f78', to: '#1f1a2e', ink: '#e4d8f5' },
-  { key: 'boxing', label: 'HLV Boxing', from: '#8a3b2c', to: '#30120c', ink: '#ffd2b8' },
-  { key: 'cardio', label: 'Sức khỏe, cardio', from: '#2f6b56', to: '#0f261e', ink: '#c9f0da' },
-  { key: 'content', label: 'Ảnh & nội dung', from: '#4d5a33', to: '#1a2010', ink: '#e8ecc0' },
-  { key: 'marketing', label: 'Truyền thông', from: '#8a5a2a', to: '#2e1c0b', ink: '#ffdcae' },
-  { key: 'dev', label: 'Kỹ thuật', from: '#33506e', to: '#111c2a', ink: '#cfe0f5' },
+  { key: 'owner', label: 'Chủ phòng tập', light: '#a8792f', dark: '#4a300d', role: 'Owner' },
+  { key: 'dev', label: 'Người phát triển', light: '#3f6ea3', dark: '#14283f', role: 'Developer' },
+  { key: 'content', label: 'Quản lý nội dung', light: '#7a5aa6', dark: '#2a1b42', role: 'Staff' },
+  { key: 'manager', label: 'Quản lý', light: '#2f7d62', dark: '#0f3126' },
+  { key: 'gym', label: 'HLV Gym', light: '#5b6660', dark: '#1c2320' },
+  { key: 'pilates', label: 'HLV Pilates', light: '#b8637a', dark: '#4a1c2a' },
+  { key: 'boxing', label: 'HLV Boxing', light: '#b9402f', dark: '#4a120b' },
 ]
