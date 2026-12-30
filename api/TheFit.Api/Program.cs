@@ -58,6 +58,8 @@ builder.Services
     .AddDefaultTokenProviders()
     .AddErrorDescriber<VietnameseIdentityErrors>();
 
+builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = PasswordRecovery.LinkLifetime);
+
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
 // Every signed-in browser re-checks the account once a minute (the default is 30), so a password change,
 // "Đăng xuất mọi thiết bị khác" or an emergency reset signs the other devices out almost at once.

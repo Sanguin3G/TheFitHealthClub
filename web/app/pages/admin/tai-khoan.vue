@@ -61,6 +61,23 @@ async function changePassword() {
   finally { pwBusy.value = false }
 }
 
+// ── Recovery email: where "Quên mật khẩu?" sends its link. The new address proves itself with a code first. ──
+const rec = reactive({ open: false, email: '', password: '', code: '', sent: false, busy: false })
+function openRecovery() { Object.assign(rec, { open: true, email: me.value?.recoveryEmail ?? '', password: '', code: '', sent: false }) }
+async function saveRecovery(address = rec.email.trim()) {
+  rec.busy = true
+  try {
+    if (rec.sent) await api.post('auth/recovery-email/confirm', { email: address, code: rec.code })
+    else await api.post('auth/recovery-email', { email: address, password: rec.password })
+    if (address && !rec.sent) { rec.sent = true; return }
+    me.value = await api.get<AdminMe>('auth/me')
+    rec.open = false
+    toast.add({ severity: 'success', summary: address ? 'Đã lưu email khôi phục' : 'Đã bỏ email khôi phục', life: 3000 })
+  }
+  catch { /* the reason is already in a toast */ }
+  finally { rec.busy = false }
+}
+
 // ── Other devices ──
 const othersBusy = ref(false)
 async function signOutOthers() {
@@ -183,6 +200,7 @@ watchEffect(() => {
       'Mật khẩu nên dài (từ 12 ký tự), không dùng lại ở nơi khác.',
       'Sai mật khẩu 5 lần liên tiếp sẽ khóa đăng nhập 15 phút.',
       'Mã khôi phục: cất ở nơi an toàn, không lưu chung với điện thoại; mỗi mã chỉ dùng được một lần.',
+      'Quên mật khẩu? Bấm "Quên mật khẩu?" ở trang đăng nhập để nhận link qua email.',
       'Mất cả điện thoại lẫn mã khôi phục? Người phát triển có thể đặt lại tài khoản từ Railway.',
     ],
   }
@@ -194,7 +212,7 @@ watchEffect(() => {
     <header class="page__head">
       <div>
         <h1>Tài khoản</h1>
-        <p class="muted">Đổi tên hiển thị, ảnh đại diện, mật khẩu và cài đặt xác minh 2 bước cho tài khoản của bạn.</p>
+        <p class="muted">Đổi tên hiển thị, ảnh đại diện, mật khẩu, email khôi phục và cài đặt xác minh 2 bước cho tài khoản của bạn.</p>
       </div>
     </header>
 
@@ -233,6 +251,37 @@ watchEffect(() => {
         <div class="page__actions span-all">
           <PButton type="submit" label="Đổi mật khẩu" :loading="pwBusy" />
           <small class="muted">Các thiết bị khác sẽ tự đăng xuất.</small>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head tf-head">
+        <h2><Icon name="ph:envelope-simple-duotone" /> Khi quên mật khẩu</h2>
+        <span class="chip" :class="me?.resetEmail ? 'chip--good' : 'chip--warn'">
+          <Icon :name="me?.resetEmail ? 'ph:check-circle-fill' : 'ph:warning-circle-fill'" /> {{ me?.resetEmail ? 'Đã sẵn sàng' : 'Cần thêm email' }}
+        </span>
+      </div>
+      <p v-if="me?.resetEmail">Bấm "Quên mật khẩu?" ở trang đăng nhập, link đặt lại sẽ gửi tới <strong>{{ me.resetEmail }}</strong>.</p>
+      <p v-else>
+        Email đăng nhập của bạn là hộp thư của trang web, nằm ngay trong trang quản trị này. Khi quên mật khẩu bạn sẽ không mở được nó,
+        nên hãy thêm một email riêng (vd. Gmail) để nhận link.
+      </p>
+      <div v-if="!rec.open" class="row-actions">
+        <PButton :label="me?.recoveryEmail ? 'Đổi email khôi phục' : 'Thêm email khôi phục'" :severity="me?.resetEmail ? 'secondary' : undefined" :outlined="!!me?.resetEmail" @click="openRecovery" />
+      </div>
+      <form v-else class="form-grid form-grid--2" @submit.prevent="saveRecovery()">
+        <template v-if="!rec.sent">
+          <AdminField label="Email khôi phục"><PInputText v-model="rec.email" type="email" autocomplete="email" placeholder="ten@gmail.com" required fluid /></AdminField>
+          <AdminField label="Mật khẩu hiện tại"><PPassword v-model="rec.password" :feedback="false" toggle-mask autocomplete="current-password" required fluid /></AdminField>
+        </template>
+        <AdminField v-else class="span-all" label="Mã 6 số trong email" :hint="`Vừa gửi tới ${rec.email}. Chưa thấy? Xem cả mục Spam.`">
+          <PInputOtp v-model="rec.code" :length="6" integer-only />
+        </AdminField>
+        <div class="page__actions span-all">
+          <PButton type="submit" :label="rec.sent ? 'Xác nhận' : 'Gửi mã xác nhận'" :loading="rec.busy" :disabled="rec.sent ? rec.code.length < 6 : !rec.email.trim() || !rec.password" />
+          <PButton v-if="me?.recoveryEmail && !rec.sent" label="Bỏ email này" severity="danger" text :disabled="!rec.password || rec.busy" @click="saveRecovery('')" />
+          <PButton label="Huỷ" severity="secondary" text @click="rec.open = false" />
         </div>
       </form>
     </section>

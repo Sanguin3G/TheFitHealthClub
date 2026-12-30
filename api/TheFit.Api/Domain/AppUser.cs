@@ -9,6 +9,8 @@ public sealed class AppUser : IdentityUser
     public DateTimeOffset? LastLoginAt { get; set; }
     /// <summary>One of <see cref="Avatars"/>; null shows the gym's logo.</summary>
     public string? Avatar { get; set; }
+    /// <summary>Where "Quên mật khẩu?" sends the link instead of the sign-in email. Confirmed with a code before it is saved.</summary>
+    public string? RecoveryEmail { get; set; }
 }
 
 /// <summary>The avatars an admin can pick from. The drawings are in the website (UserAvatar.vue).</summary>

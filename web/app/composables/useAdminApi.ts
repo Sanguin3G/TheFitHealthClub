@@ -74,7 +74,7 @@ export function useAdminApi() {
     }
     catch (e) {
       const status = (e as { statusCode?: number }).statusCode
-      if (status === 401 && !path.startsWith('auth/login')) {
+      if (status === 401 && !/^auth\/(login|forgot|reset)/.test(path)) {
         await navigateTo('/admin/login')
       }
       else if (!quiet) {

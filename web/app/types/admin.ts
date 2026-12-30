@@ -243,6 +243,9 @@ export interface AdminMe {
   roles: string[]
   /** One of avatarChoices; null is the gym's logo. */
   avatar: string | null
+  recoveryEmail: string | null
+  /** Where a password reset link goes; null means it can't be sent anywhere yet. */
+  resetEmail: string | null
 }
 
 /** Who is emailed about new-device sign-ins and admin account changes. */
