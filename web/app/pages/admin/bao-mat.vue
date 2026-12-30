@@ -302,6 +302,7 @@ watchEffect(() => {
 
       <div v-if="accounts.length" class="acc-list">
         <div v-for="a in accounts" :key="a.id" class="acc-row">
+          <UserAvatar :avatar="a.avatar" />
           <div class="acc-row__info">
             <p class="acc-row__name">
               <strong>{{ a.name || a.email }}</strong>

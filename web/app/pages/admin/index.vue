@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AdminReportPreview, ChangeEntry } from '~/types/admin'
+import type { AdminMe, AdminReportPreview, ChangeEntry } from '~/types/admin'
 import type { Occurrence, ScheduleWeek, Site } from '~/types/site'
 
 // Owner's home screen, read top to bottom:
@@ -10,7 +10,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 
 const api = useAdminApi()
 const { summary, refresh } = useAdminCounts()
-const me = useState<{ email: string, name: string, roles?: string[] } | null>('admin-me')
+const me = useState<AdminMe | null>('admin-me')
 const canSeeAlerts = computed(() => !me.value?.roles || me.value.roles.includes('Owner') || me.value.roles.includes('Developer'))
 const today = vnToday()
 const site = ref<Site>()
@@ -152,6 +152,7 @@ watchEffect(() => {
   <div class="page">
     <header class="page__head welcome">
       <SeasonLayer v-if="site && season" :theme="season.theme" :season="season.key" :falling="season.look?.falling ?? true" />
+      <UserAvatar :avatar="me?.avatar" class="welcome__avatar" />
       <div>
         <h1>{{ greeting }}{{ me?.name ? `, ${me.name}` : '' }}</h1>
         <p class="muted cap">{{ dateLabel }}</p>
@@ -272,11 +273,12 @@ watchEffect(() => {
 .cap::first-letter { text-transform: uppercase; }
 /* The greeting, with the season's artwork in its corner. Dark in both themes, like the photo it is drawn for. */
 .welcome {
-  position: relative; isolation: isolate; overflow: hidden; align-items: center; min-height: 9.5rem; padding: 1.25rem 1.5rem;
+  position: relative; isolation: isolate; overflow: hidden; align-items: center; justify-content: start; flex-wrap: nowrap; column-gap: 1.1rem; min-height: 9.5rem; padding: 1.25rem 1.5rem;
   color: #f1ede4; background: linear-gradient(100deg, #17231d, #2a3c33); border: 1px solid var(--line); border-bottom: 2px solid var(--accent); border-radius: 8px;
 }
-.welcome > div:last-child { max-width: calc(100% - 10rem); }
-@media (max-width: 599px) { .welcome { padding: 1.1rem; } .welcome > div:last-child { max-width: calc(100% - 7.5rem); } .welcome h1 { font-size: 1.35rem; } }
+.welcome__avatar { --avatar: 4rem; }
+.welcome > div:last-child { max-width: calc(100% - 15rem); }
+@media (max-width: 599px) { .welcome { padding: 1.1rem; } .welcome__avatar { --avatar: 2.75rem; align-self: start; } .welcome { column-gap: 0.8rem; } .welcome > div:last-child { max-width: calc(100% - 9.5rem); } .welcome h1 { font-size: 1.35rem; } }
 .welcome .muted { color: #c3c9c0; }
 .welcome :deep(.season__corner) { width: clamp(8rem, 22vw, 13.5rem); }
 /* The tall ones, small enough that nothing hanging or flying is cut off. */

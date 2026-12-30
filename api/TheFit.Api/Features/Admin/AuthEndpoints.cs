@@ -68,8 +68,9 @@ public static class AuthEndpoints
 
     public sealed record LoginRequest(string Email, string Password, string? Code, string? RecoveryCode, bool Remember);
     public sealed record LoginResult(bool RequiresTwoFactor);
-    public sealed record MeDto(string Email, string Name, bool TwoFactorEnabled, IList<string> Roles);
-    public sealed record ProfileRequest(string Name);
+    public sealed record MeDto(string Email, string Name, bool TwoFactorEnabled, IList<string> Roles, string? Avatar);
+    /// <summary>Avatar null keeps the current one; an empty text goes back to the gym's logo.</summary>
+    public sealed record ProfileRequest(string Name, string? Avatar = null);
     public sealed record PasswordRequest(string Current, string Next);
     public sealed record CodeRequest(string Code);
     public sealed record TwoFactorDto(bool Enabled, string? SharedKey, string? AuthenticatorUri, int RecoveryCodesLeft);
@@ -213,7 +214,7 @@ public static class AuthEndpoints
     {
         var user = await users.GetUserAsync(http.User);
         if (user is null) return Results.Unauthorized();
-        return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user)));
+        return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user), user.Avatar));
     }
 
     private static async Task<IResult> UpdateProfile(ProfileRequest req, HttpContext http, UserManager<AppUser> users, SecurityLog securityLog)
@@ -224,13 +225,19 @@ public static class AuthEndpoints
         if (name.Length is 0 or > 80)
             return Results.ValidationProblem(ContentEndpoints.Error("name", "Tên hiển thị từ 1 đến 80 ký tự."));
 
+        if (!string.IsNullOrEmpty(req.Avatar) && !Avatars.Keys.Contains(req.Avatar))
+            return Results.ValidationProblem(ContentEndpoints.Error("avatar", "Ảnh đại diện này không có trong danh sách."));
+
+        var renamed = user.DisplayName != name;
         user.DisplayName = name;
+        if (req.Avatar is not null) user.Avatar = req.Avatar.Length == 0 ? null : req.Avatar;
         var res = await users.UpdateAsync(user);
         if (!res.Succeeded)
             return Results.ValidationProblem(res.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));
 
-        await securityLog.RecordAsync("profile-updated", user.Email!, user.DisplayName, $"Đổi tên hiển thị thành \"{name}\"", http);
-        return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user)));
+        if (renamed)
+            await securityLog.RecordAsync("profile-updated", user.Email!, user.DisplayName, $"Đổi tên hiển thị thành \"{name}\"", http);
+        return Results.Ok(new MeDto(user.Email!, user.DisplayName, user.TwoFactorEnabled, await users.GetRolesAsync(user), user.Avatar));
     }
 
     private static async Task<IResult> ChangePassword(PasswordRequest req, HttpContext http, UserManager<AppUser> users, SignInManager<AppUser> signIn, SecurityLog securityLog)

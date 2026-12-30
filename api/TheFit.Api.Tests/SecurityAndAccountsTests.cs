@@ -29,6 +29,19 @@ public sealed partial class SecurityAndAccountsTests(ApiFactory factory) : IClas
         Assert.Equal("Đỗ Xuân Cương", me["name"]!.GetValue<string>());
         Assert.Contains("Owner", me["roles"]!.AsArray().Select(r => r!.GetValue<string>()));
 
+        // The avatar: one from the list, kept when only the name is saved, and back to the logo with an empty text.
+        async Task<string?> AvatarAfterAsync(object body)
+        {
+            var res = await owner.PutAsJsonAsync("/api/admin/auth/profile", body);
+            res.EnsureSuccessStatusCode();
+            return (await owner.GetFromJsonAsync<JsonObject>("/api/admin/auth/me"))!["avatar"]?.GetValue<string>();
+        }
+        Assert.Null(me["avatar"]);
+        Assert.Equal("owner", await AvatarAfterAsync(new { name = "Đỗ Xuân Cương", avatar = "owner" }));
+        Assert.Equal("owner", await AvatarAfterAsync(new { name = "Đỗ Xuân Cương" }));
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PutAsJsonAsync("/api/admin/auth/profile", new { name = "Đỗ Xuân Cương", avatar = "../x" })).StatusCode);
+        Assert.Null(await AvatarAfterAsync(new { name = "Đỗ Xuân Cương", avatar = "" }));
+
         // 2. Owner cannot delete self or demote the sole Owner account.
         var accounts = (await owner.GetFromJsonAsync<JsonArray>("/api/admin/security/accounts"))!;
         var ownerAcc = Assert.Single(accounts, a => a!["email"]!.GetValue<string>() == ApiFactory.AdminEmail)!;

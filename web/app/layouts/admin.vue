@@ -142,13 +142,13 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
         </template>
       </nav>
       <div class="admin__account">
-        <div v-if="me" class="admin__who">
-          <Icon name="ph:user-duotone" />
+        <NuxtLink v-if="me" to="/admin/tai-khoan" class="admin__who" title="Đổi tên, ảnh đại diện, mật khẩu">
+          <UserAvatar :avatar="me.avatar" />
           <div class="admin__who-text">
             <strong>{{ me.name || me.email }}</strong>
             <small v-if="myRoleLabel">{{ myRoleLabel }}</small>
           </div>
-        </div>
+        </NuxtLink>
         <a href="/" target="_blank" class="admin__link"><Icon name="ph:arrow-square-out" /> Xem trang web</a>
         <button type="button" class="admin__link" @click="logout"><Icon name="ph:sign-out" /> Đăng xuất</button>
       </div>
@@ -201,7 +201,8 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
 .admin__report:hover { background: var(--surface); }
 .admin__badge { margin-left: auto; min-width: 1.3rem; padding: 0 0.35rem; border-radius: 999px; background: #c0392b; color: #fff; font-size: 0.72rem; text-align: center; line-height: 1.3rem; }
 .admin__account { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--line); display: grid; gap: 0.1rem; }
-.admin__who { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.6rem; color: var(--text); font-size: 0.85rem; }
+.admin__who { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.6rem; border-radius: 6px; color: var(--text); font-size: 0.85rem; text-decoration: none; }
+.admin__who:hover { background: var(--bg-alt); }
 .admin__who-text { display: grid; line-height: 1.25; min-width: 0; }
 .admin__who-text strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin__who-text small { font-size: 0.72rem; color: var(--muted); }

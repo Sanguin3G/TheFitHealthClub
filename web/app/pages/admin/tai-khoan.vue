@@ -20,6 +20,10 @@ const myRoleLabel = computed(() => roleLabels[me.value?.roles?.[0] ?? 'Owner'] ?
 const displayName = ref(me.value?.name ?? '')
 watch(() => me.value?.name, (n) => { if (n !== undefined && !profileBusy.value) displayName.value = n })
 const profileBusy = ref(false)
+// '' is the gym's logo, the way the API takes it.
+const avatar = ref(me.value?.avatar ?? '')
+watch(() => me.value?.avatar, (a) => { if (!profileBusy.value) avatar.value = a ?? '' })
+const profileChanged = computed(() => displayName.value.trim() !== (me.value?.name ?? '') || avatar.value !== (me.value?.avatar ?? ''))
 async function saveProfile() {
   const clean = displayName.value.trim()
   if (!clean) {
@@ -28,10 +32,10 @@ async function saveProfile() {
   }
   profileBusy.value = true
   try {
-    const updated = await api.put<AdminMe>('auth/profile', { name: clean })
+    const updated = await api.put<AdminMe>('auth/profile', { name: clean, avatar: avatar.value })
     me.value = updated
     displayName.value = updated.name
-    toast.add({ severity: 'success', summary: 'Đã cập nhật tên hiển thị', life: 2500 })
+    toast.add({ severity: 'success', summary: 'Đã cập nhật thông tin hiển thị', life: 2500 })
   }
   finally { profileBusy.value = false }
 }
@@ -188,7 +192,7 @@ watchEffect(() => {
     <header class="page__head">
       <div>
         <h1>Tài khoản</h1>
-        <p class="muted">Đổi tên hiển thị, mật khẩu và cài đặt xác minh 2 bước cho tài khoản của bạn.</p>
+        <p class="muted">Đổi tên hiển thị, ảnh đại diện, mật khẩu và cài đặt xác minh 2 bước cho tài khoản của bạn.</p>
       </div>
     </header>
 
@@ -204,8 +208,16 @@ watchEffect(() => {
         <AdminField label="Tên hiển thị" hint="Hiện ở góc trái màn hình và trong lịch sử thay đổi / bảo mật.">
           <PInputText v-model="displayName" maxlength="80" placeholder="Ví dụ: Anh Cương" fluid />
         </AdminField>
+        <fieldset class="avatars span-all">
+          <legend>Ảnh đại diện</legend>
+          <label v-for="a in [{ key: '', label: 'The Fit (mặc định)' }, ...avatarChoices]" :key="a.key" class="avatars__item">
+            <input v-model="avatar" type="radio" name="avatar" :value="a.key">
+            <UserAvatar :avatar="a.key" />
+            <span>{{ a.label }}</span>
+          </label>
+        </fieldset>
         <div class="page__actions span-all">
-          <PButton type="submit" label="Lưu tên" :loading="profileBusy" :disabled="!displayName.trim() || displayName.trim() === (me?.name ?? '')"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
+          <PButton type="submit" label="Lưu" :loading="profileBusy" :disabled="!displayName.trim() || !profileChanged"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
         </div>
       </form>
     </section>
@@ -341,6 +353,14 @@ watchEffect(() => {
 .tf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .page__actions small { align-self: center; }
+
+.avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.avatars legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.88rem; font-weight: 500; }
+.avatars__item { --avatar: 3.5rem; position: relative; display: grid; justify-items: center; align-content: start; gap: 0.5rem; padding: 0.8rem 0.4rem 0.6rem; border: 1px solid transparent; border-radius: 8px; font-size: 0.8rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.avatars__item input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.avatars__item:hover { background: var(--bg-alt); }
+.avatars__item:has(:checked) { background: var(--bg-alt); border-color: var(--accent); font-weight: 600; }
+.avatars__item:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .tf-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
 .tf-steps > li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }

@@ -7,6 +7,15 @@ public sealed class AppUser : IdentityUser
 {
     public string DisplayName { get; set; } = "";
     public DateTimeOffset? LastLoginAt { get; set; }
+    /// <summary>One of <see cref="Avatars.Keys"/>; null shows the gym's logo.</summary>
+    public string? Avatar { get; set; }
+}
+
+/// <summary>The avatars an admin can pick from. The drawings are in the website (UserAvatar.vue).</summary>
+public static class Avatars
+{
+    public static readonly string[] Keys =
+        ["owner", "manager", "reception", "gym", "pilates", "mat", "boxing", "cardio", "content", "marketing", "dev"];
 }
 
 public static class Roles

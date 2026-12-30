@@ -241,6 +241,8 @@ export interface AdminMe {
   name: string
   twoFactorEnabled: boolean
   roles: string[]
+  /** One of avatarChoices; null is the gym's logo. */
+  avatar: string | null
 }
 
 /** Who is emailed about new-device sign-ins and admin account changes. */
@@ -290,6 +292,7 @@ export interface AdminAccount {
   isLockedOut: boolean
   lastLoginAt: string | null
   isSelf: boolean
+  avatar: string | null
 }
 
 export const emptyText = (): LocalizedText => ({ vi: '', en: '', zh: '' })
