@@ -18,6 +18,24 @@
     "rating": "{rating} · Google 上 {count} 条评价",
     "photo": "第 {n} 张，共 {total} 张"
   },
+  "season": {
+    "tet": {
+      "title": "{year} 越南春节（Tết）快乐",
+      "wish": "祝您和家人身体健康，幸福团圆。"
+    },
+    "women83": {
+      "title": "三八国际妇女节快乐",
+      "wish": "祝每位女性健康、美丽、自信。"
+    },
+    "women2010": {
+      "title": "越南妇女节快乐",
+      "wish": "祝每位女性健康、美丽、自信。"
+    },
+    "men1911": {
+      "title": "国际男人节快乐",
+      "wish": "祝每位男性健康、强壮、自信。"
+    }
+  },
   "home": {
     "more": "查看详情",
     "aboutEyebrow": "关于 The Fit",

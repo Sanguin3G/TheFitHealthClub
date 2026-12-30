@@ -18,6 +18,24 @@
     "rating": "{rating} · {count} reviews on Google",
     "photo": "Photo {n} of {total}"
   },
+  "season": {
+    "tet": {
+      "title": "Chúc mừng năm mới {year}",
+      "wish": "Wishing you and your family a warm and healthy Tết."
+    },
+    "women83": {
+      "title": "Happy International Women’s Day",
+      "wish": "Wishing you health, strength and confidence."
+    },
+    "women2010": {
+      "title": "Happy Vietnamese Women’s Day",
+      "wish": "Wishing you health, strength and confidence."
+    },
+    "men1911": {
+      "title": "Happy International Men’s Day",
+      "wish": "Wishing you health, strength and confidence."
+    }
+  },
   "home": {
     "more": "See details",
     "aboutEyebrow": "About The Fit",

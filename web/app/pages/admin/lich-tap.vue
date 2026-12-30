@@ -259,10 +259,10 @@ async function saveSpecial() {
 // Public holidays for the coming year (Tết 2027: mùng 1 = 06/02/2027; state holiday 04–10/02). Tick the days the gym closes.
 const presets = [
   { date: '2027-01-01', vi: 'Tết Dương lịch', en: 'New Year\'s Day', zh: '元旦' },
-  { date: '2027-02-05', vi: 'Nghỉ Tết (30 Tết)', en: 'Lunar New Year\'s Eve', zh: '除夕' },
-  { date: '2027-02-06', vi: 'Nghỉ Tết (Mùng 1)', en: 'Lunar New Year', zh: '春节 初一' },
-  { date: '2027-02-07', vi: 'Nghỉ Tết (Mùng 2)', en: 'Lunar New Year', zh: '春节 初二' },
-  { date: '2027-02-08', vi: 'Nghỉ Tết (Mùng 3)', en: 'Lunar New Year', zh: '春节 初三' },
+  { date: '2027-02-05', vi: 'Nghỉ Tết (29 Tết, giao thừa)', en: 'Tết Eve', zh: '越南春节除夕' },
+  { date: '2027-02-06', vi: 'Nghỉ Tết (Mùng 1)', en: 'Tết holiday (day 1)', zh: '越南春节 初一' },
+  { date: '2027-02-07', vi: 'Nghỉ Tết (Mùng 2)', en: 'Tết holiday (day 2)', zh: '越南春节 初二' },
+  { date: '2027-02-08', vi: 'Nghỉ Tết (Mùng 3)', en: 'Tết holiday (day 3)', zh: '越南春节 初三' },
   { date: '2027-04-30', vi: 'Ngày Thống nhất 30/4', en: 'Reunification Day', zh: '南方解放日' },
   { date: '2027-05-01', vi: 'Quốc tế Lao động 1/5', en: 'Labour Day', zh: '劳动节' },
   { date: '2027-09-02', vi: 'Quốc khánh 2/9', en: 'National Day', zh: '国庆节' },

@@ -18,6 +18,24 @@
     "rating": "{rating} · {count} đánh giá trên Google",
     "photo": "Ảnh {n} / {total}"
   },
+  "season": {
+    "tet": {
+      "title": "Chúc mừng năm mới {name} {year}",
+      "wish": "Chúc bạn và gia đình một cái Tết ấm áp, dồi dào sức khỏe."
+    },
+    "women83": {
+      "title": "Mừng Ngày Quốc tế Phụ nữ 8/3",
+      "wish": "Chúc các chị em luôn khỏe, đẹp và tự tin."
+    },
+    "women2010": {
+      "title": "Mừng Ngày Phụ nữ Việt Nam 20/10",
+      "wish": "Chúc các chị em luôn khỏe, đẹp và tự tin."
+    },
+    "men1911": {
+      "title": "Mừng Ngày Quốc tế Nam giới 19/11",
+      "wish": "Chúc các anh em luôn khỏe mạnh, bền bỉ và tự tin."
+    }
+  },
   "home": {
     "more": "Xem chi tiết",
     "aboutEyebrow": "Về The Fit",
