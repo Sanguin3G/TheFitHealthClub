@@ -28,6 +28,8 @@ useSeoMeta({ ogTitle: homeTitle, ogLocale: () => locale.value })
 if (site.value) {
   const s = site.value
   useSchemaOrg([
+    // The name Google prints above the address in its results. The short one is its second choice.
+    defineWebSite({ name: s.brandName, alternateName: 'The Fit' }),
     defineLocalBusiness({
       '@type': 'SportsActivityLocation',
       name: s.brandName,
