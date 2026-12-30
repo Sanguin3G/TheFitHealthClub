@@ -182,7 +182,7 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
     <footer class="admin__status">
       <span v-if="dirty"><Icon name="ph:pencil-simple-line-duotone" /> Chưa lưu</span>
       <span v-else><Icon name="ph:check-circle-duotone" /> {{ api.savedAt.value ? `Đã lưu lúc ${api.savedAt.value}` : 'Chưa có thay đổi trong phiên này' }}</span>
-      <span class="muted">Nút bật tắt và mũi tên trong danh sách lưu ngay. Khi sửa nội dung, bấm Lưu.</span>
+      <span class="muted">Khi có thay đổi chưa lưu, thanh Lưu hiện ngay phía trên dòng này.</span>
       <button type="button" class="admin__report" @click="reporting = true"><Icon name="ph:bug-beetle-duotone" /> Báo lỗi</button>
     </footer>
     <AdminReportDialog v-model="reporting" />
