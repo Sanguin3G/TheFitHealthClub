@@ -66,7 +66,8 @@ export function useAdminApi() {
         body: body as Record<string, unknown> | FormData | undefined,
         headers: { 'X-Requested-With': 'thefit-admin' },
       })
-      if (method !== 'GET') {
+      // Signing in and test emails save nothing, so they don't count as "Đã lưu lúc".
+      if (method !== 'GET' && !/^(auth\/(login|logout|forgot|reset)|email\/test|reports\/send)/.test(path)) {
         savedAt.value = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
         saveCount.value++
       }

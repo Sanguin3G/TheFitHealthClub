@@ -3,7 +3,8 @@
 // anything left empty there follows the defaults below.
 import type { SeasonKey, SeasonLook } from '~/types/site'
 import type { Zodiac } from './lunar'
-import { addDays, hungVuongDays, lunarYear, tetDays } from './lunar'
+import { addDays } from '~/composables/useFormat'
+import { hungVuongDays, lunarYear, tetDays } from './lunar'
 
 export type SeasonTheme = 'winter' | 'tet' | 'women' | 'men' | 'summer' | 'noel' | 'newyear' | 'national'
 

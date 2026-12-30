@@ -55,6 +55,7 @@ export function useCrud<T extends { id: number }>(path: string) {
     reordered.forEach((x, k) => { (x as { sortOrder?: number }).sortOrder = k + 1 })
     items.value = [...items.value].sort((a, b) =>
       ((a as { sortOrder?: number }).sortOrder ?? 0) - ((b as { sortOrder?: number }).sortOrder ?? 0))
+    toast.add({ severity: 'success', summary: 'Đã lưu thứ tự', life: 1500 })
   }
 
   /** "Đúng rồi": the owner checked a seeded item and it's correct. */

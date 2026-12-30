@@ -17,6 +17,7 @@ onMounted(async () => {
   await Promise.all([services.load(), plans.load(), goals.load(), faqs.load()])
   const loaded = await api.get<AdminSettings>('settings')
   settings.value = { ...loaded, pricingNote: loaded.pricingNote ?? emptyText() }
+  mark()
 })
 
 const plansOf = (s: AdminService) => plans.items.value.filter(p => p.serviceId === s.id).sort((a, b) => a.sortOrder - b.sortOrder)
@@ -38,6 +39,7 @@ const icons = [
 
 // Service dialog
 const service = ref<AdminService | null>(null)
+const closeService = useDraft(service)
 const openService = (s?: AdminService) => {
   service.value = s
     ? services.draft(s)
@@ -64,6 +66,7 @@ async function removeService(s: AdminService) {
 
 // Plan dialog
 const plan = ref<AdminPlan | null>(null)
+const closePlan = useDraft(plan)
 const openPlan = (s: AdminService, p?: AdminPlan) => {
   plan.value = p
     ? plans.draft(p)
@@ -121,6 +124,7 @@ const goalIcons = [
   { value: 'ph:baby-duotone', label: 'Sau sinh' }, { value: 'ph:target-duotone', label: 'Mục tiêu' },
 ]
 const goal = ref<AdminGoal | null>(null)
+const closeGoal = useDraft(goal)
 const openGoal = (g?: AdminGoal) => {
   goal.value = g ? goals.draft(g) : { id: 0, name: emptyText(), icon: 'ph:target-duotone', advice: null, serviceIds: [], sortOrder: goals.items.value.length + 1, isVisible: true, needsConfirmation: false }
   goal.value!.advice ??= emptyText()
@@ -134,6 +138,7 @@ const serviceName = (id: number) => services.items.value.find(s => s.id === id)?
 
 // ── FAQ ──
 const faq = ref<AdminFaq | null>(null)
+const closeFaq = useDraft(faq)
 const openFaq = (f?: AdminFaq) => {
   faq.value = f ? faqs.draft(f) : { id: 0, question: emptyText(), answer: emptyText(), sortOrder: faqs.items.value.length + 1, isVisible: true, needsConfirmation: false }
 }
@@ -144,17 +149,12 @@ async function saveFaq() {
 }
 
 // ── Trial note (stored in the general settings) ──
-const savingNote = ref(false)
-async function saveNote() {
-  if (!settings.value) return
-  savingNote.value = true
-  try {
-    const saved = await api.put<AdminSettings>('settings', { ...settings.value, pricingNote: blankToNull(settings.value.pricingNote) })
-    settings.value = { ...saved, pricingNote: saved.pricingNote ?? emptyText() }
-    toast.add({ severity: 'success', summary: 'Đã lưu lời mời tập thử', life: 2500 })
-  }
-  finally { savingNote.value = false }
-}
+const { mark } = useUnsaved(settings, async () => {
+  if (!settings.value) return settings.value
+  const saved = await api.put<AdminSettings>('settings', { ...settings.value, pricingNote: blankToNull(settings.value.pricingNote) })
+  toast.add({ severity: 'success', summary: 'Đã lưu lời mời tập thử', life: 2500 })
+  return { ...saved, pricingNote: saved.pricingNote ?? emptyText() }
+})
 
 const perSession = computed(() => {
   const p = plan.value
@@ -290,13 +290,12 @@ const perSession = computed(() => {
     <!-- Trial note -->
     <section v-if="settings" class="panel">
       <h2><Icon name="ph:hand-waving-duotone" /> Lời mời tập thử (cuối trang Bảng giá)</h2>
-      <form class="form-grid" @submit.prevent="saveNote">
+      <div class="form-grid">
         <LocalizedField v-model="settings.pricingNote!" label="Nội dung" multiline :rows="2" hint="Hiện dưới dòng &quot;Chưa chắc chọn gói nào?&quot;. Để trống để dùng câu mặc định." />
-        <div><PButton type="submit" label="Lưu lời mời" size="small" :loading="savingNote" /></div>
-      </form>
+      </div>
     </section>
 
-    <PDialog :visible="!!goal" modal :header="goal?.id ? 'Sửa mục tiêu' : 'Thêm mục tiêu'" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="v => { if (!v) goal = null }">
+    <PDialog :visible="!!goal" modal :header="goal?.id ? 'Sửa mục tiêu' : 'Thêm mục tiêu'" :style="{ width: 'min(38rem, 96vw)' }" @update:visible="closeGoal">
       <form v-if="goal" class="form-grid" @submit.prevent="saveGoal">
         <LocalizedField v-model="goal.name" label="Tên mục tiêu" required hint="Ngắn gọn, ví dụ: Giảm mỡ, Đau lưng." />
         <AdminField label="Biểu tượng">
@@ -315,12 +314,12 @@ const perSession = computed(() => {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="goal = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeGoal" />
         </div>
       </form>
     </PDialog>
 
-    <PDialog :visible="!!faq" modal :header="faq?.id ? 'Sửa câu hỏi' : 'Thêm câu hỏi'" :style="{ width: 'min(40rem, 96vw)' }" @update:visible="v => { if (!v) faq = null }">
+    <PDialog :visible="!!faq" modal :header="faq?.id ? 'Sửa câu hỏi' : 'Thêm câu hỏi'" :style="{ width: 'min(40rem, 96vw)' }" @update:visible="closeFaq">
       <form v-if="faq" class="form-grid" @submit.prevent="saveFaq">
         <LocalizedField v-model="faq.question" label="Câu hỏi" required />
         <LocalizedField v-model="faq.answer" label="Trả lời" required multiline :rows="3" />
@@ -330,12 +329,12 @@ const perSession = computed(() => {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="faq = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeFaq" />
         </div>
       </form>
     </PDialog>
 
-    <PDialog :visible="!!service" modal :header="service?.id ? 'Sửa dịch vụ' : 'Thêm dịch vụ'" :style="{ width: 'min(46rem, 96vw)' }" @update:visible="v => { if (!v) service = null }">
+    <PDialog :visible="!!service" modal :header="service?.id ? 'Sửa dịch vụ' : 'Thêm dịch vụ'" :style="{ width: 'min(46rem, 96vw)' }" @update:visible="closeService">
       <form v-if="service" class="form-grid" @submit.prevent="saveService">
         <LocalizedField v-model="service.name" label="Tên dịch vụ" required />
         <LocalizedField v-model="service.description" label="Mô tả ngắn" multiline :rows="2" hint="Dòng đầu tiên trong thẻ của dịch vụ." />
@@ -360,12 +359,12 @@ const perSession = computed(() => {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="service = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeService" />
         </div>
       </form>
     </PDialog>
 
-    <PDialog :visible="!!plan" modal :header="plan?.id ? 'Sửa gói tập' : 'Thêm gói tập'" :style="{ width: 'min(42rem, 96vw)' }" @update:visible="v => { if (!v) plan = null }">
+    <PDialog :visible="!!plan" modal :header="plan?.id ? 'Sửa gói tập' : 'Thêm gói tập'" :style="{ width: 'min(42rem, 96vw)' }" @update:visible="closePlan">
       <form v-if="plan" class="form-grid" @submit.prevent="savePlan">
         <LocalizedField v-model="plan.name" label="Tên gói" required hint="Ví dụ: 12 buổi, 3 tháng" />
         <div class="form-grid form-grid--2">
@@ -384,7 +383,7 @@ const perSession = computed(() => {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="plan = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closePlan" />
         </div>
       </form>
     </PDialog>

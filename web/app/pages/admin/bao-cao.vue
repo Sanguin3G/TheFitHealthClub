@@ -13,7 +13,6 @@ const toast = useToast()
 const period = ref<'weekly' | 'monthly'>('weekly')
 const preview = ref<AdminReportPreview>()
 const settings = ref<AdminReportSettings>()
-const saving = ref(false)
 const sending = ref<'weekly' | 'monthly' | null>(null)
 const exportFrom = ref('')
 const exportTo = ref('')
@@ -37,6 +36,7 @@ onMounted(async () => {
     api.get<AdminReportSettings>('reports/settings'),
     api.get<AdminReportPreview>(`reports/preview?period=${period.value}`),
   ])
+  mark()
 })
 watch(period, loadPreview)
 
@@ -52,15 +52,12 @@ const weekdays: { value: Day, label: string }[] = [
 const monthDays = Array.from({ length: 28 }, (_, i) => ({ value: i + 1, label: `Ngày ${i + 1}` }))
 const hours = Array.from({ length: 17 }, (_, i) => ({ value: i + 6, label: `${String(i + 6).padStart(2, '0')}:00` }))
 
-async function saveSettings() {
-  if (!settings.value) return
-  saving.value = true
-  try {
-    settings.value = await api.put<AdminReportSettings>('reports/settings', settings.value)
-    toast.add({ severity: 'success', summary: 'Đã lưu cài đặt báo cáo', life: 2500 })
-  }
-  finally { saving.value = false }
-}
+const { mark } = useUnsaved(settings, async () => {
+  if (!settings.value) return settings.value
+  const saved = await api.put<AdminReportSettings>('reports/settings', settings.value)
+  toast.add({ severity: 'success', summary: 'Đã lưu cài đặt báo cáo', life: 2500 })
+  return saved
+})
 
 async function sendNow(which: 'weekly' | 'monthly') {
   if (!settings.value) return
@@ -363,7 +360,6 @@ watchEffect(() => {
       </div>
 
       <div class="page__actions">
-        <PButton label="Lưu cài đặt" :loading="saving" @click="saveSettings"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
         <PButton label="Gửi thử báo cáo tuần" severity="secondary" outlined :loading="sending === 'weekly'" @click="sendNow('weekly')"><template #icon><Icon name="ph:paper-plane-tilt" /></template></PButton>
         <PButton label="Gửi thử báo cáo tháng" severity="secondary" outlined :loading="sending === 'monthly'" @click="sendNow('monthly')"><template #icon><Icon name="ph:paper-plane-tilt" /></template></PButton>
       </div>

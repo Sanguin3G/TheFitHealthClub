@@ -16,31 +16,22 @@ const roleLabels: Record<string, string> = {
 }
 const myRoleLabel = computed(() => roleLabels[me.value?.roles?.[0] ?? 'Owner'] ?? 'Quản lý')
 
-// ── Profile display name ──
-const displayName = ref(me.value?.name ?? '')
-watch(() => me.value?.name, (n) => { if (n !== undefined && !profileBusy.value) displayName.value = n })
-const profileBusy = ref(false)
+// ── Name and avatar ──
 // '' is the gym's logo, the way the API takes it.
-const avatar = ref(me.value?.avatar ?? '')
-watch(() => me.value?.avatar, (a) => { if (!profileBusy.value) avatar.value = a ?? '' })
+const profile = ref({ name: me.value?.name ?? '', avatar: me.value?.avatar ?? '' })
 // Three belong to a role, the rest to a job at the gym.
 const avatars = computed(() => [{ key: '', label: 'The Fit (mặc định)' }, ...avatarChoices.filter(a => !a.role || me.value?.roles.includes(a.role))])
-const profileChanged = computed(() => displayName.value.trim() !== (me.value?.name ?? '') || avatar.value !== (me.value?.avatar ?? ''))
-async function saveProfile() {
-  const clean = displayName.value.trim()
-  if (!clean) {
+const { save: saveProfile, mark } = useUnsaved(profile, async () => {
+  const name = profile.value.name.trim()
+  if (!name) {
     toast.add({ severity: 'warn', summary: 'Tên hiển thị không được để trống', life: 3000 })
-    return
+    throw new Error('empty name')
   }
-  profileBusy.value = true
-  try {
-    const updated = await api.put<AdminMe>('auth/profile', { name: clean, avatar: avatar.value })
-    me.value = updated
-    displayName.value = updated.name
-    toast.add({ severity: 'success', summary: 'Đã cập nhật thông tin hiển thị', life: 2500 })
-  }
-  finally { profileBusy.value = false }
-}
+  me.value = await api.put<AdminMe>('auth/profile', { name, avatar: profile.value.avatar })
+  toast.add({ severity: 'success', summary: 'Đã cập nhật thông tin hiển thị', life: 2500 })
+  return { name: me.value.name, avatar: me.value.avatar ?? '' }
+})
+mark()
 
 // ── Password ──
 const current = ref('')
@@ -226,19 +217,16 @@ watchEffect(() => {
           <PInputText :model-value="me?.email ?? ''" disabled fluid />
         </AdminField>
         <AdminField label="Tên hiển thị" hint="Hiện ở góc trái màn hình và trong lịch sử thay đổi / bảo mật.">
-          <PInputText v-model="displayName" maxlength="80" placeholder="Ví dụ: Anh Cương" fluid />
+          <PInputText v-model="profile.name" maxlength="80" placeholder="Ví dụ: Anh Cương" fluid />
         </AdminField>
         <fieldset class="avatars span-all">
           <legend>Ảnh đại diện</legend>
           <label v-for="a in avatars" :key="a.key" class="avatars__item">
-            <input v-model="avatar" type="radio" name="avatar" :value="a.key">
+            <input v-model="profile.avatar" type="radio" name="avatar" :value="a.key">
             <UserAvatar :avatar="a.key" />
             <span>{{ a.label }}</span>
           </label>
         </fieldset>
-        <div class="page__actions span-all">
-          <PButton type="submit" label="Lưu" :loading="profileBusy" :disabled="!displayName.trim() || !profileChanged"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
-        </div>
       </form>
     </section>
 
@@ -402,7 +390,7 @@ watchEffect(() => {
 
 <style scoped>
 .tf-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0.6rem; }
 .page__actions small { align-self: center; }
 
 .avatars { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 0.5rem; border: 0; margin: 0; padding: 0; min-width: 0; }

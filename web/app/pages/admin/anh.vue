@@ -62,6 +62,7 @@ watchEffect(() => {
 
 // Edit dialog
 const editing = ref<AdminMedia | null>(null)
+const closeEditing = useDraft(editing)
 const open = (m: AdminMedia) => { editing.value = crud.draft(m) }
 async function saveEdit() {
   if (!editing.value) return
@@ -118,7 +119,7 @@ async function saveEdit() {
       </table>
     </section>
 
-    <PDialog :visible="!!editing" modal header="Sửa ảnh" :style="{ width: 'min(40rem, 95vw)' }" @update:visible="v => { if (!v) editing = null }">
+    <PDialog :visible="!!editing" modal header="Sửa ảnh" :style="{ width: 'min(40rem, 95vw)' }" @update:visible="closeEditing">
       <form v-if="editing" class="form-grid" @submit.prevent="saveEdit">
         <img :src="editing.url" alt="" class="dialog-img">
         <LocalizedField v-model="editing.alt" label="Chú thích" hint="Hiện dưới ảnh và đọc cho người khiếm thị." />
@@ -130,7 +131,7 @@ async function saveEdit() {
         </div>
         <div class="page__actions">
           <PButton type="submit" label="Lưu" />
-          <PButton label="Huỷ" severity="secondary" outlined @click="editing = null" />
+          <PButton label="Huỷ" severity="secondary" outlined @click="closeEditing" />
         </div>
       </form>
     </PDialog>

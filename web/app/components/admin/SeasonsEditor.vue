@@ -6,7 +6,7 @@ import { isMoving, movingDays, movingRange, seasonDefaults, seasonOn } from '~/u
 
 // Seasonal looks of the home page: on/off, dates, greeting and effects for each one.
 // Only looks the owner changed are stored; the rest follow the website's defaults.
-// Saved with the rest of the page ("Lưu thay đổi").
+// Saved with the rest of the page (the bar at the bottom).
 const looks = defineModel<SeasonLook[]>({ required: true })
 
 const nextYear = Number(vnToday().slice(0, 4)) + (vnToday().slice(5) > '06-30' ? 1 : 0)

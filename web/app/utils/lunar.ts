@@ -1,3 +1,5 @@
+import { addDays } from '~/composables/useFormat'
+
 // Everything that follows the Vietnamese lunar calendar (UTC+7): these days move every year.
 // Not taken from a Chinese calendar on purpose: the two can differ by a day, and do in 2030 (Tết is 2 February,
 // Chinese New Year 3 February). Worked out by astronomy up to 2050; a year past the end simply has no lunar days.
@@ -22,12 +24,6 @@ export type Zodiac = (typeof chi)[number][1]
 export const lunarYear = (year: number): { name: string, animal: Zodiac } => {
   const [branch, animal] = chi[year % 12]!
   return { name: `${can[year % 10]} ${branch}`, animal }
-}
-
-export const addDays = (date: string, days: number) => {
-  const d = new Date(`${date}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
 }
 
 export interface Holiday { date: string, vi: string, en: string, zh: string }

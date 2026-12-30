@@ -102,7 +102,17 @@ onMounted(refresh)
 useIntervalFn(refresh, 60_000)
 watch(api.saveCount, refresh)
 
+// Settings waiting for "Lưu" on the open page (see useUnsaved).
+const unsaved = useSaveBar()
+const dirty = computed(() => unsaved.value?.dirty.value ?? false)
+onKeyStroke('s', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || !unsaved.value) return
+  e.preventDefault()
+  if (dirty.value) unsaved.value.save()
+})
+
 async function logout() {
+  if (unsaved.value && !(await unsaved.value.leave())) return
   await api.post('auth/logout')
   me.value = null
   await navigateTo('/admin/login')
@@ -157,14 +167,22 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
     <div class="admin__content">
       <main class="admin__main">
         <slot />
+        <Transition name="savebar">
+          <div v-if="unsaved && dirty" class="savebar" role="region" aria-label="Thay đổi chưa lưu">
+            <span><Icon name="ph:pencil-simple-line-duotone" /> Có thay đổi chưa lưu</span>
+            <PButton label="Bỏ thay đổi" severity="secondary" outlined :disabled="unsaved.saving.value" @click="unsaved.discard()" />
+            <PButton label="Lưu" :loading="unsaved.saving.value" @click="unsaved.save()"><template #icon><Icon name="ph:floppy-disk" /></template></PButton>
+          </div>
+        </Transition>
       </main>
       <div v-if="drawer && !wide" class="admin__scrim" @click="drawer = false" />
       <AdminInspector v-model="panelOpen" class="admin__insp" />
     </div>
 
     <footer class="admin__status">
-      <span><Icon name="ph:check-circle-duotone" /> {{ api.savedAt.value ? `Đã lưu lúc ${api.savedAt.value}` : 'Chưa có thay đổi trong phiên này' }}</span>
-      <span class="muted">Thay đổi hiện lên trang web ngay sau khi lưu.</span>
+      <span v-if="dirty"><Icon name="ph:pencil-simple-line-duotone" /> Chưa lưu</span>
+      <span v-else><Icon name="ph:check-circle-duotone" /> {{ api.savedAt.value ? `Đã lưu lúc ${api.savedAt.value}` : 'Chưa có thay đổi trong phiên này' }}</span>
+      <span class="muted">Nút bật tắt và mũi tên trong danh sách lưu ngay. Khi sửa nội dung, bấm Lưu.</span>
       <button type="button" class="admin__report" @click="reporting = true"><Icon name="ph:bug-beetle-duotone" /> Báo lỗi</button>
     </footer>
     <AdminReportDialog v-model="reporting" />
@@ -220,6 +238,23 @@ useHead({ title: 'Quản trị · The Fit', meta: [{ name: 'robots', content: 'n
   background: var(--bg-alt); border-top: 1px solid var(--line);
 }
 .admin__status span { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+/* Stays at the bottom edge of the page while anything is unsaved, wherever the change was made. */
+.savebar {
+  position: sticky; z-index: 15; bottom: calc(var(--status) + 0.75rem); max-width: 80rem; margin: 1.5rem auto 0;
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem 0.6rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.55);
+}
+.savebar span { display: inline-flex; align-items: center; gap: 0.45rem; margin-right: auto; font-weight: 600; }
+.savebar .p-button { gap: 0.4rem; white-space: nowrap; }
+@media (max-width: 480px) { /* the strip right below says "Chưa lưu" */
+  .savebar { padding-left: 0.75rem; }
+  .savebar > span { display: none; }
+  .savebar .p-button { flex: 1; }
+}
+.savebar-enter-active, .savebar-leave-active { transition: opacity 0.18s ease, transform 0.18s ease; }
+.savebar-enter-from, .savebar-leave-to { opacity: 0; transform: translateY(0.75rem); }
+@media (prefers-reduced-motion: reduce) { .savebar-enter-active, .savebar-leave-active { transition: none; } }
 
 /* Wide screens: the inspector docks beside the page. */
 @media (min-width: 1300px) {
